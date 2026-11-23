@@ -156,7 +156,7 @@ test('synthetic migration, scoped approval, revoked access, consent, 50 dispatch
   assert.equal((await db.emergencySmsRequest.findUniqueOrThrow({ where: { id: refundId } })).refund_paisa, 3500);
   await db.emergencySmsAccess.updateMany({ where: { branch_id: branch.id }, data: { revoked_at: new Date() } });
   assert.equal((await POST(req(verifier.id, { action: 'operate', step: 'CONFIRM', id: requestId }))).status, 403);
-  delete process.env.EMERGENCY_SMS_MODE;
+  process.env.EMERGENCY_SMS_MODE = 'disabled';
   assert.equal((await data(await GET(req()))).enabled, false);
   assert.equal(await runSandboxBatch(), false);
 });

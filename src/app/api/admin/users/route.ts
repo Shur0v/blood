@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getPrisma } from '@/src/backend/config/db';
 import { ADMIN_ROLES, getSessionFromRequest, hasRequiredRole } from '@/src/backend/utils/session';
+import { parseAdminRegion, regionCountryFilter } from '@/src/lib/adminRegions';
 
 const QuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -10,6 +11,7 @@ const QuerySchema = z.object({
   search: z.string().optional(),
   country: z.string().optional(),
   city: z.string().optional(),
+  bloodGroup: z.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']).optional(),
 });
 
 async function handleGET(req: Request) {
@@ -23,21 +25,29 @@ async function handleGET(req: Request) {
 
   try {
     const url = new URL(req.url);
+    const region = parseAdminRegion(url.searchParams.get('region'));
+    if (!region) return NextResponse.json({ success: false, message: 'Invalid dashboard region.' }, { status: 400 });
     const parsed = QuerySchema.safeParse({
       page: url.searchParams.get('page') || '1',
       limit: url.searchParams.get('limit') || '20',
       search: url.searchParams.get('search') || undefined,
       country: url.searchParams.get('country') || undefined,
       city: url.searchParams.get('city') || undefined,
+      bloodGroup: url.searchParams.get('bloodGroup') || undefined,
     });
 
     if (!parsed.success) {
       return NextResponse.json({ success: false, message: 'Invalid query params' }, { status: 400 });
     }
 
-    const { page, limit, search, country, city } = parsed.data;
-    const where = search
-      ? {
+    const { page, limit, search, country, city, bloodGroup } = parsed.data;
+    const scopedCountry = region !== 'global' ? regionCountryFilter(region) :
+      country ? { equals: country, mode: 'insensitive' as const } : undefined;
+    const where = {
+      ...(scopedCountry ? { location_country: scopedCountry } : {}),
+      ...(city ? { location_city: { equals: city, mode: 'insensitive' as const } } : {}),
+      ...(bloodGroup ? { blood_group: bloodGroup } : {}),
+      ...(search ? {
           OR: [
             { name: { contains: search, mode: 'insensitive' as const } },
             { profile_code: { equals: search.trim(), mode: 'insensitive' as const } },
@@ -46,14 +56,8 @@ async function handleGET(req: Request) {
             { mobile: { contains: search, mode: 'insensitive' as const } },
             { location_city: { contains: search, mode: 'insensitive' as const } },
           ],
-          ...(country ? { location_country: { equals: country, mode: 'insensitive' as const } } : {}),
-          ...(city ? { location_city: { equals: city, mode: 'insensitive' as const } } : {}),
-        }
-      : {
-          ...(country ? { location_country: { equals: country, mode: 'insensitive' as const } } : {}),
-          ...(city ? { location_city: { equals: city, mode: 'insensitive' as const } } : {}),
-        }
-      ;
+        } : {}),
+    };
 
     const prisma = getPrisma();
 

@@ -15,7 +15,6 @@ import dynamic from "next/dynamic";
 
 import { usePathname, useRouter } from "next/navigation";
 import DonorDiscoveryPanel from './DonorDiscoveryPanel';
-import EmergencyAccountEntry from './EmergencyAccountEntry';
 import LocalizedSeoFooter from "../components/LocalizedSeoFooter";
 import ManagedNativeAdSlot from "../components/ManagedNativeAdSlot";
 
@@ -439,7 +438,6 @@ export function HomeExperience({ forcedCountry, locationDirectory, regionalFoote
       <main>
         {isProfileView && sessionUser && (
           <div className="profile-page-shell mx-auto w-full max-w-7xl px-0 py-4 sm:px-4 sm:py-24">
-            <EmergencyAccountEntry />
             {(isSessionLoading || (isProfileLoading && !profileData) || (profileData && profileData.id !== sessionUser.id)) ? (
               <div className="rounded-3xl border border-border/20 bg-glass p-8 text-center text-sm font-semibold text-text/70">
                 Loading your profile...
@@ -485,7 +483,7 @@ export function HomeExperience({ forcedCountry, locationDirectory, regionalFoote
             <HomeSectionVisibility name="process"><div><ProcessSteps /></div></HomeSectionVisibility>
             <HomeSectionVisibility name="reminder"><div><DonorReminder onSignUpClick={() => setIsAuthModalOpen(true)} showSignUpButton={!sessionUser} /></div></HomeSectionVisibility>
             <HomeSectionVisibility name="slider"><div>{sliderContent||<ImageSlider />}</div></HomeSectionVisibility>
-            <HomeSectionVisibility name="fund"><div><MedicalAidFund /></div></HomeSectionVisibility>
+            <HomeSectionVisibility name="fund"><div><MedicalAidFund country={forcedCountry} /></div></HomeSectionVisibility>
             <HomeSectionVisibility name="about"><div><AboutBloodNet onTermsClick={() => handlePageChange("terms-conditions")} /></div></HomeSectionVisibility>
             <HomeSectionVisibility name="activity"><div><FloatingDonorTags forcedCountry={forcedCountry}/></div></HomeSectionVisibility>
             <HomeSectionVisibility name="impact"><div><ImpactData /></div></HomeSectionVisibility>
@@ -507,7 +505,7 @@ export function HomeExperience({ forcedCountry, locationDirectory, regionalFoote
             <div><ProcessSteps /></div>
             <div><DonorReminder onSignUpClick={() => setIsAuthModalOpen(true)} showSignUpButton={!sessionUser} /></div>
             <div>{sliderContent||<ImageSlider />}</div>
-            <div><MedicalAidFund /></div>
+            <div><MedicalAidFund country={forcedCountry} /></div>
             <div><AboutBloodNet onTermsClick={() => handlePageChange("terms-conditions")} /></div>
             <div><FloatingDonorTags forcedCountry={forcedCountry}/></div>
             <div><ImpactData /></div>
@@ -547,7 +545,7 @@ export function HomeExperience({ forcedCountry, locationDirectory, regionalFoote
         />
       )}
 
-      {!isProfileView && (currentPage === 'home' || currentPage === 'organ') && <DonorDiscoveryPanel forcedCountry={forcedCountry} emergencySms={currentPage === "home" && !forcedCountry}>{locationDirectory}</DonorDiscoveryPanel>}
+      {!isProfileView && (currentPage === 'home' || currentPage === 'organ') && <DonorDiscoveryPanel forcedCountry={forcedCountry} emergencySms={currentPage === "home"}>{locationDirectory}</DonorDiscoveryPanel>}
 
       <PolicyModal
         isOpen={policyModal.isOpen}

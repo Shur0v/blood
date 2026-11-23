@@ -128,6 +128,8 @@ export async function POST(req: Request) {
     await securityRateLimit('emergency-sms-action', userId, 35, 60_000);
     const parsed = mutation.safeParse(await securityJson(req, 4096));
     if (!parsed.success) throw new MedicalError('দেওয়া তথ্য পরীক্ষা করুন।');
+    if (process.env.NODE_ENV === 'production' && parsed.data.action !== 'withdraw')
+      throw new MedicalError('The hospital pilot is archived. Use Emergency Donor SMS in the discovery modal.', 410);
     const input = parsed.data;
     if (!['withdraw','revoke'].includes(input.action)) requireSandbox();
     return await emergencyTransaction(async db => {

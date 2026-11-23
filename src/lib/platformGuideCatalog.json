@@ -156,7 +156,7 @@
     "methods": [
       "GET"
     ],
-    "sha256": "b81ba8ad85e41739045c8ca211724c338d106ffa6b8318718132ed136abed0a6"
+    "sha256": "064756add52ca96efabb0ce3e8f24e99051d20b6eb70518ef3719873c4eba309"
   },
   {
     "kind": "api",
@@ -171,6 +171,18 @@
   },
   {
     "kind": "api",
+    "name": "/api/admin/donor-broadcast",
+    "flow": "emergency-sms",
+    "access": "Administrator",
+    "source": "src/app/api/admin/donor-broadcast/route.ts",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "sha256": "3c1ef6ca551bd2c3aee649e3d9f8ff6ac6e7ed1a6c211f5cc3daed66f2510199"
+  },
+  {
+    "kind": "api",
     "name": "/api/admin/emergency-sms",
     "flow": "emergency-sms",
     "access": "Administrator",
@@ -179,7 +191,7 @@
       "GET",
       "POST"
     ],
-    "sha256": "78f0b14ac07450d25f6a20b4f960889d4a238be07d8279154169ed476c56f583"
+    "sha256": "580d6e052fe4034666ce4daba22dd5923d5d9401ad57fee19e78d611a8b1e300"
   },
   {
     "kind": "api",
@@ -548,6 +560,18 @@
   },
   {
     "kind": "api",
+    "name": "/api/admin/support-section",
+    "flow": "live-controls",
+    "access": "Administrator",
+    "source": "src/app/api/admin/support-section/route.ts",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "sha256": "2242ff356c5e2b5b360effaf5471251074cfe066f9a6aaa5597c71531f778840"
+  },
+  {
+    "kind": "api",
     "name": "/api/admin/theme",
     "flow": "appearance",
     "access": "Administrator",
@@ -579,7 +603,7 @@
     "methods": [
       "GET"
     ],
-    "sha256": "0a0148c7a1b35f599e3b54aa44bfdc201abaf2f591526cff33cd4b8e7a02783c"
+    "sha256": "1a4df795dbf1f8900e0936d9183d0ae36f44177e8cf6ec454c84e755227962de"
   },
   {
     "kind": "api",
@@ -763,6 +787,18 @@
   },
   {
     "kind": "api",
+    "name": "/api/donor-broadcast",
+    "flow": "emergency-sms",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/donor-broadcast/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "sha256": "a32997cc5996d5f145d61f41bf853e0600200822b79b75e5bae42fa41d706476"
+  },
+  {
+    "kind": "api",
     "name": "/api/emergency-sms",
     "flow": "emergency-sms",
     "access": "Public or endpoint-specific guard",
@@ -771,7 +807,7 @@
       "GET",
       "POST"
     ],
-    "sha256": "334b8c9a457b80bae3eb91943837fb6956ef78480541715ab23629ac952c6a86"
+    "sha256": "2e53fe6347d339b6e3d7a524a2e2156bb057ccd691cb9651a204fc81bf64af95"
   },
   {
     "kind": "api",
@@ -1090,6 +1126,17 @@
   },
   {
     "kind": "api",
+    "name": "/api/public/support-section",
+    "flow": "live-controls",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/public/support-section/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "sha256": "6dac28ee13d23e3b4e9373c402e136d45adb2d340f3f859631b299b2c76750e7"
+  },
+  {
+    "kind": "api",
     "name": "/api/public/theme",
     "flow": "appearance",
     "access": "Public or endpoint-specific guard",
@@ -1397,6 +1444,33 @@
     "source": "prisma/schema.prisma",
     "methods": [],
     "sha256": "3f589d1ede4903d36099480b8588d8108a298b7e8f72de763d795f8b560a2275"
+  },
+  {
+    "kind": "model",
+    "name": "DonorBroadcastChallenge",
+    "flow": "emergency-sms",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "764ca5bef36cd48faead7b0ca363fbf38835daf0fe63beb3d04ca77250c0241d"
+  },
+  {
+    "kind": "model",
+    "name": "DonorBroadcastRequest",
+    "flow": "emergency-sms",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "29022ab38bf4e245309aa755f017b559525e29f99989f76e7ab89200b599b5f8"
+  },
+  {
+    "kind": "model",
+    "name": "DonorBroadcastSetting",
+    "flow": "emergency-sms",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "b01aac7e7975028e4a524919391fecc8fb2f30da2900e2ab31a60ff40a2ae3ed"
   },
   {
     "kind": "model",
@@ -1724,6 +1798,15 @@
   },
   {
     "kind": "model",
+    "name": "SupportSectionSettings",
+    "flow": "live-controls",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "4468844b22063033c73b99189576a20a2e036c4b8335fe14c69278f4bb6065d0"
+  },
+  {
+    "kind": "model",
     "name": "Survey",
     "flow": "future",
     "access": "Schema present; no active workflow assumed",
@@ -1783,7 +1866,7 @@
     "access": "Server-managed; record-level publication/authorization",
     "source": "prisma/schema.prisma",
     "methods": [],
-    "sha256": "25b0f76a5800b8d6daf5f7d54b590d6a7ad9b16afd01578c57ed17b2092f99aa"
+    "sha256": "ab326f9fbcf92e94a802a9e296f096ae894d1ec985b74d80cd81ffdc47d0b16e"
   },
   {
     "kind": "model",
@@ -1859,12 +1942,21 @@
   },
   {
     "kind": "module",
+    "name": "docs/donor-broadcast.md",
+    "flow": "emergency-sms",
+    "access": "Reviewed supporting implementation",
+    "source": "docs/donor-broadcast.md",
+    "methods": [],
+    "sha256": "6e21c7bf0f4f772603f981c5ed909db732cbe3a453bcec94d60c272fe6b524ba"
+  },
+  {
+    "kind": "module",
     "name": "docs/emergency-sms-pilot.md",
     "flow": "emergency-sms",
     "access": "Reviewed supporting implementation",
     "source": "docs/emergency-sms-pilot.md",
     "methods": [],
-    "sha256": "b6afa65a179ad912736137161f2228192b6e6e1236c36a7577c1a2f8ab00216c"
+    "sha256": "4c9813c6e1e2c790b2096eaea7a5896021b3a518138f462d40163cca06af8be5"
   },
   {
     "kind": "module",
@@ -1874,6 +1966,15 @@
     "source": "docs/hostinger-migration-sources.md",
     "methods": [],
     "sha256": "ada6846fed488ffeb6fa31895efd3d8831d33378dfc096e30a35e49705dbac47"
+  },
+  {
+    "kind": "module",
+    "name": "docs/live-site-controls.md",
+    "flow": "live-controls",
+    "access": "Reviewed supporting implementation",
+    "source": "docs/live-site-controls.md",
+    "methods": [],
+    "sha256": "0be63ce55b4a652f2a61718c8f0a4142a1b1d09b3349c4ebf8684f13c1d196c3"
   },
   {
     "kind": "module",
@@ -1910,6 +2011,15 @@
     "source": "prisma/migrations/20261027090000_admin_operations/migration.sql",
     "methods": [],
     "sha256": "ec1a4b23fd60c3cf1a9e9a4dc9e9547e5fc8d17d3c2e6f24c89fb2285d1d0750"
+  },
+  {
+    "kind": "module",
+    "name": "src/app/api/admin/dashboard-overview/regionalOverview.ts",
+    "flow": "live-controls",
+    "access": "Reviewed supporting implementation",
+    "source": "src/app/api/admin/dashboard-overview/regionalOverview.ts",
+    "methods": [],
+    "sha256": "aabad819134b8cdfe0f2606ccf5d9d38b18603509a983f60dbd4748d6a6390c2"
   },
   {
     "kind": "module",
@@ -2008,7 +2118,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/backend/scripts/emergencySmsWorker.ts",
     "methods": [],
-    "sha256": "8cb55fede4fdd3903578d00d3fc926116e979b8a33ecf11eac0554e6d7e312bb"
+    "sha256": "e29ce86100cf7521b592492b4e274e1c355c04ac31cd66eef908e9f43f872844"
   },
   {
     "kind": "module",
@@ -2057,12 +2167,30 @@
   },
   {
     "kind": "module",
+    "name": "src/components/AdminRegionNav.tsx",
+    "flow": "live-controls",
+    "access": "Reviewed supporting implementation",
+    "source": "src/components/AdminRegionNav.tsx",
+    "methods": [],
+    "sha256": "87ca45311c6a65004ecf4f5e50eeb09aad87db2e5680ed10deef237a108979dc"
+  },
+  {
+    "kind": "module",
+    "name": "src/components/AdminSwitchHelp.tsx",
+    "flow": "live-controls",
+    "access": "Reviewed supporting implementation",
+    "source": "src/components/AdminSwitchHelp.tsx",
+    "methods": [],
+    "sha256": "73bc9ceef3e985dcbcd8e17a9481388d6337a7c87d673f34d192ab65508ea1f3"
+  },
+  {
+    "kind": "module",
     "name": "src/components/AdminWorkspaceShell.tsx",
     "flow": "platform",
     "access": "Reviewed supporting implementation",
     "source": "src/components/AdminWorkspaceShell.tsx",
     "methods": [],
-    "sha256": "332cd06b9716bfa49e4929d11b9895f142e77936f2ba7dac6f18697a85e36524"
+    "sha256": "e254554c91c3c9556c7c322c6bd1a0a38fd5c5e85740ab667082cfad966d5cb3"
   },
   {
     "kind": "module",
@@ -2084,12 +2212,21 @@
   },
   {
     "kind": "module",
-    "name": "src/components/EmergencyAccountEntry.tsx",
+    "name": "src/components/DonorBroadcastControl.tsx",
     "flow": "emergency-sms",
     "access": "Reviewed supporting implementation",
-    "source": "src/components/EmergencyAccountEntry.tsx",
+    "source": "src/components/DonorBroadcastControl.tsx",
     "methods": [],
-    "sha256": "94bfe3943f408df034f15c9da0648c5c5a8dec168576d14f193be8d06405ea71"
+    "sha256": "58eed157572086f727bb1fbbb1b53a2cd88d94c150c9e36f745267f439682039"
+  },
+  {
+    "kind": "module",
+    "name": "src/components/DonorBroadcastPanel.tsx",
+    "flow": "emergency-sms",
+    "access": "Reviewed supporting implementation",
+    "source": "src/components/DonorBroadcastPanel.tsx",
+    "methods": [],
+    "sha256": "fa5bad65afe763e679908c3292bd145fd4928a9b30848e374e8e202e7ff9d7c3"
   },
   {
     "kind": "module",
@@ -2206,7 +2343,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/PublicContentEditor.tsx",
     "methods": [],
-    "sha256": "bdf00da510a88af1c36e78df06d0fc4867a1fd74efd6f04147b9a12b749b0138"
+    "sha256": "6cfb3306ea64ba5027b570a3a38889a52deb18a2e2a2e1be37079a16d08da2d0"
   },
   {
     "kind": "module",
@@ -2224,7 +2361,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/RegionalContentEditor.tsx",
     "methods": [],
-    "sha256": "4d3de92157db15cdaa8f3b9525e415123c2e926b695ec7a1dbe12819c860edb3"
+    "sha256": "2cc0040bb88c58baffd152a2719ffd018c07e552f65302c4012c3a9bef6d631d"
   },
   {
     "kind": "module",
@@ -2243,6 +2380,15 @@
     "source": "src/components/SiteNavShell.tsx",
     "methods": [],
     "sha256": "85a2cbec344a4d4e226986cf7ff59c616267df5a81c2287c1c5d0e5c5b0a9083"
+  },
+  {
+    "kind": "module",
+    "name": "src/components/SupportSectionControl.tsx",
+    "flow": "live-controls",
+    "access": "Reviewed supporting implementation",
+    "source": "src/components/SupportSectionControl.tsx",
+    "methods": [],
+    "sha256": "6eb878c80913696b993a57762665c82f7419ba5d475fff8eff0b47e6efb205db"
   },
   {
     "kind": "module",
@@ -2323,7 +2469,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/regional/RegionalCityExperience.tsx",
     "methods": [],
-    "sha256": "0f480e08dd97669d2cc435c5da672ec57f364b3cd5df33aaf6156e5a2bdc2787"
+    "sha256": "1116cefed9f5fd50f9d5c2dd59331268e2faa2a18669117a2807d7999dfd4009"
   },
   {
     "kind": "module",
@@ -2341,7 +2487,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/usa/UsaExperience.tsx",
     "methods": [],
-    "sha256": "246bf493ee48582009ea5466beb26608345738cc38c5cd18ac0e65f2b1c5fe01"
+    "sha256": "aad24af2a7a087c62f41b3a72a75e7ab54389312230891fea8aa29e2341e2636"
   },
   {
     "kind": "module",
@@ -2423,6 +2569,24 @@
     "source": "src/lib/canonicalOrigin.ts",
     "methods": [],
     "sha256": "a6abf1e91a71bdce1be21c44e967267108b23b283e702ccaf3f49981a37b4bfd"
+  },
+  {
+    "kind": "module",
+    "name": "src/lib/donorBroadcast.server.ts",
+    "flow": "emergency-sms",
+    "access": "Reviewed supporting implementation",
+    "source": "src/lib/donorBroadcast.server.ts",
+    "methods": [],
+    "sha256": "9f95af5e8bbf598eff8bdc0ad1439dd8fa3e7ae3acfa5715dd58ad01519a1970"
+  },
+  {
+    "kind": "module",
+    "name": "src/lib/donorBroadcast.ts",
+    "flow": "emergency-sms",
+    "access": "Reviewed supporting implementation",
+    "source": "src/lib/donorBroadcast.ts",
+    "methods": [],
+    "sha256": "b1954151093bc3a95e4db91ea48b66904d930c6cd4dd53bc4e04389efdb5eca2"
   },
   {
     "kind": "module",
@@ -2558,6 +2722,15 @@
     "source": "src/lib/regionalDesign.ts",
     "methods": [],
     "sha256": "a666c2a27f39d270668fd4316454f3dbe8a555459d25f3b5a267c4bfdd1e28d7"
+  },
+  {
+    "kind": "module",
+    "name": "src/lib/supportSection.server.ts",
+    "flow": "live-controls",
+    "access": "Reviewed supporting implementation",
+    "source": "src/lib/supportSection.server.ts",
+    "methods": [],
+    "sha256": "9115099d9ff8d2406edf70c1ef5f544e8bc071b32f5d71f712b7ce96a4d707a8"
   },
   {
     "kind": "module",
@@ -3268,7 +3441,7 @@
     "access": "Administrator",
     "source": "src/app/private/console-0be5626d4305f192e37e/workspace/page.tsx",
     "methods": [],
-    "sha256": "47ee1a176c9bf32c588ad98eb518ab6fd92257318b5a66d0bb996397d1ba81d2"
+    "sha256": "b59afdc4dc73b10f392ee00f2e5ad83a333d7134f2f0bcb282afe7f576c07fdd"
   },
   {
     "kind": "page",
@@ -3304,7 +3477,7 @@
     "access": "Administrator",
     "source": "src/app/private/console-0be5626d4305f192e37e/workspace/emergency-sms/page.tsx",
     "methods": [],
-    "sha256": "71eb4841bf009bc2e1b986431ea3439aeefea8b55e813389b72a6f55c2d3cc27"
+    "sha256": "2cf705c9702acb78579185d5c1e2fa3c80b001ace8be67a3e69f20e5b476f688"
   },
   {
     "kind": "page",
@@ -3341,6 +3514,15 @@
     "source": "src/app/private/console-0be5626d4305f192e37e/workspace/inactive-donors/page.tsx",
     "methods": [],
     "sha256": "c2bc605a513c13ee63c0715b6a0b1ca9adf1c22e96f68ffc8e6bc396c5f6eaf7"
+  },
+  {
+    "kind": "page",
+    "name": "/private/console-0be5626d4305f192e37e/workspace/live-site-controls",
+    "flow": "live-controls",
+    "access": "Administrator",
+    "source": "src/app/private/console-0be5626d4305f192e37e/workspace/live-site-controls/page.tsx",
+    "methods": [],
+    "sha256": "7926b0f7e66527d3dd528165719000c2c052a3400c56b173710c3acd446f49c7"
   },
   {
     "kind": "page",
@@ -3457,7 +3639,7 @@
     "access": "Administrator",
     "source": "src/app/private/console-0be5626d4305f192e37e/workspace/users/page.tsx",
     "methods": [],
-    "sha256": "b1b3c44d8d49baf23bee88f0627d73101b53348bcc85e8482d58fa0931cf5e19"
+    "sha256": "1c2eaa1347f6a71b078e0b47fcf37930c57ffffad5b4817f2d6907a476276789"
   },
   {
     "kind": "page",

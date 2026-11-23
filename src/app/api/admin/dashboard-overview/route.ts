@@ -3,6 +3,8 @@ import { NextResponse } from 'next/server';
 import { getPrisma } from '@/src/backend/config/db';
 import { getActiveBloodDonorCounts } from '@/src/backend/services/donorCounts';
 import { ADMIN_ROLES, getSessionFromRequest, hasRequiredRole } from '@/src/backend/utils/session';
+import { parseAdminRegion } from '@/src/lib/adminRegions';
+import { getRegionalOverview } from './regionalOverview';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const dynamic = 'force-dynamic';
@@ -32,6 +34,12 @@ async function handleGET(req: Request) {
     const now = new Date();
     const todayStart = startOfUtcDay(now);
     const weekStart = startOfUtcWeek(now);
+    const region = parseAdminRegion(new URL(req.url).searchParams.get('region'));
+    const headers = { 'Cache-Control': 'private, no-store' };
+    if (!region) return NextResponse.json({ success: false, message: 'Invalid dashboard region.' }, { status: 400, headers });
+    if (region !== 'global') {
+      return NextResponse.json({ success: true, data: await getRegionalOverview(region, todayStart, weekStart) }, { headers });
+    }
 
     const [
       totalUsers,

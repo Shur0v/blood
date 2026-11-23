@@ -51,6 +51,8 @@ export const POST = withActiveAdmin(async req => {
   const parsed = bodySchema.safeParse(await securityJson(req, 4096));
   if (!parsed.success) throw new MedicalError('দেওয়া তথ্য পরীক্ষা করুন।');
   const input = parsed.data;
+  if (process.env.NODE_ENV === 'production' && !['revoke','pause','exportFinance'].includes(input.action))
+    throw new MedicalError('The hospital pilot is archived.', 410);
   const actor = await reauthenticateAdmin(req, input.password);
   if (!['revoke','pause','exportFinance'].includes(input.action)) requireSandbox();
   return emergencyTransaction(async db => {

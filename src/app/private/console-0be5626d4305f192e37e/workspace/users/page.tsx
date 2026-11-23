@@ -10,6 +10,10 @@ import AdminLoginEmails from '@/src/components/AdminLoginEmails';
 import AdminPublicProfileAction,{PUBLIC_PROFILE_UPDATED} from '@/src/components/AdminPublicProfileAction';
 import UnifiedDashboard from '@/src/components/UnifiedDashboard';
 import { Search, Filter, Eye, Trash2, Shield, ShieldAlert, HeartPulse } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { ADMIN_REGIONS, parseAdminRegion, type AdminRegion } from '@/src/lib/adminRegions';
+import { ADMIN_WORKSPACE } from '@/src/lib/adminNotifications';
 
 interface DashboardUser {
   id: string;
@@ -55,6 +59,18 @@ const mapVerificationStatus = (status: string): 'Full' | 'Pending' | 'Unverified
 };
 
 export default function AllUserList() {
+  return <React.Suspense fallback={<p>Loading users…</p>}><ScopedUsers /></React.Suspense>;
+}
+
+function ScopedUsers() {
+  const region = parseAdminRegion(useSearchParams().get('region'));
+  if (!region) return <p role="alert">Invalid region.</p>;
+  return <>{region !== 'global' && <div className="mb-4"><Link className="underline" href={ADMIN_WORKSPACE + '?region=' + region}>
+    {ADMIN_REGIONS[region].label} Overview
+  </Link><p>Registered accounts by profile country</p></div>}<UserList key={region} region={region} /></>;
+}
+
+function UserList({ region }: { region: AdminRegion }) {
  const notificationRequestSequence=React.useRef(0);
   useNotificationPage('User',page=>{setSearchQuery('');setBloodFilter('All Blood Groups');setCountryFilter('All Countries');setCurrentPage(page);});
   const [users, setUsers] = useState<DashboardUser[]>([]);
@@ -89,9 +105,11 @@ export default function AllUserList() {
       const params = new URLSearchParams({
         page: String(currentPage),
         limit: String(PAGE_SIZE),
+        region,
       });
       if (searchQuery.trim()) params.set('search', searchQuery.trim());
-      if (countryFilter !== 'All Countries') params.set('country', countryFilter);
+      if (region === 'global' && countryFilter !== 'All Countries') params.set('country', countryFilter);
+      if (bloodFilter !== 'All Blood Groups') params.set('bloodGroup', bloodFilter);
 
       const res = await fetch(`/api/admin/users?${params.toString()}`, {
         method: 'GET',
@@ -125,8 +143,7 @@ export default function AllUserList() {
           organYes: Boolean(user.hasActiveOrganPledge),
           created: new Date(user.created_at).toLocaleDateString(),
           publicProfile:user.publicProfile||{isPublished:false,publicPath:null},
-        }))
-        .filter((user: DashboardUser) => bloodFilter === 'All Blood Groups' || user.bg === bloodFilter);
+        }));
 
       setUsers(mapped);
       setTotalPages(payload.pagination?.totalPages ?? 1);
@@ -138,7 +155,7 @@ export default function AllUserList() {
     } finally {
       setIsLoading(false);
     }
-  }, [bloodFilter, countryFilter, currentPage, searchQuery]);
+  }, [bloodFilter, countryFilter, currentPage, searchQuery, region]);
   useEffect(()=>{const sync=()=>void fetchUsers();window.addEventListener(PUBLIC_PROFILE_UPDATED,sync);return()=>window.removeEventListener(PUBLIC_PROFILE_UPDATED,sync);},[fetchUsers]);
 
   useEffect(() => {
@@ -257,7 +274,7 @@ export default function AllUserList() {
               <option key={group}>{group}</option>
             ))}
           </select>
-          <select
+          {region === 'global' && <select
             value={countryFilter}
             onChange={(e) => (setCountryFilter(e.target.value),setCurrentPage(1))}
             className="hidden sm:block bg-white dark:bg-[#0f1115] border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300"
@@ -265,7 +282,7 @@ export default function AllUserList() {
             {countryOptions.map((country) => (
               <option key={country}>{country}</option>
             ))}
-          </select>
+          </select>}
           <button className="flex items-center gap-2 bg-gray-100 dark:bg-gray-800 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700">
             <Filter size={16} /> More Filters
           </button>

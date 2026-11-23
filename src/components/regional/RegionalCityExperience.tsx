@@ -12,6 +12,7 @@ import Hero from '../Hero';
 import ManagedNativeAdSlot from '../ManagedNativeAdSlot';
 import DonorDiscoveryPanel from '../DonorDiscoveryPanel';
 import {RegionalAuthActions,RegionalGallery,RegionalRequestBuilder} from './RegionalInteractions';
+import MedicalAidFund from '../MedicalAidFund';
 import {getDonorLocations,getLocationBloodGroupCounts,donorLocationPath} from '@/src/backend/services/donorLocations';
 import {getRegionalContent,getRegionalPublicationDates,regionalLastModified} from '@/src/backend/services/regionalContent';
 import {getBloodCountryEntryCount} from '@/src/backend/services/donorCounts';
@@ -67,6 +68,7 @@ export default async function RegionalCityExperience({country='Nepal',city,group
   {visible('locations')&&<section id="regional-locations" data-region-section="11" className="region-section"><div className="region-section-heading"><div><p className="region-eyebrow">Connections across {country}</p><h2>{text('locationsTitle','Continue with a useful next step.')}</h2></div><p>{text('locationsText','Browse other recorded locations or read practical coordination guidance. Each location opens with its own local search.')}</p></div><div className="region-place-grid">{others.map(row=><Link className="region-place-card" key={row.city} href={donorLocationPath(row,'blood')+(group?'/'+bloodGroupToSlug(group):'')}><span>{country}</span><h3>{row.city}</h3><p>{group?group+' donor entries':row.bloodCount.toLocaleString()+' recorded entries'}</p><span aria-hidden="true">↗</span></Link>)}</div><div className="region-group-links" aria-label="Other recorded blood groups">{groups.map(blood=><Link key={blood} href={local?donorLocationPath(local,'blood')+'/'+bloodGroupToSlug(blood):'/blood/'+bloodGroupToSlug(blood)}>{blood} {local?'in '+place:'directory'} ↗</Link>)}</div><div className="region-reading-grid"><Link className="region-reading-card" href="/guides/coordinate-an-urgent-blood-request"><span>Practical guide</span><h3>Coordinate an urgent blood request</h3><p>Prepare the hospital details before contacting volunteers.</p></Link><Link className="region-reading-card" href="/guides/protect-medical-records"><span>Private records</span><h3>Protect reports and prescriptions</h3><p>Keep patient files separate from public coordination.</p></Link>{articles.map(article=><Link key={article.slug} className="region-reading-card" href={'/blog/'+article.slug}><span>BloodNet Journal</span><h3>{article.title}</h3></Link>)}</div></section>}
   {visible('faq')&&<section id="regional-questions" data-region-section="12" className="region-section region-faq"><div><p className="region-eyebrow">Before you reach out</p><h2>{text('faqTitle','Clarity for your next step.')}</h2><p>{text('faqText',`Practical answers for using the ${place} directory.`)}</p><a href="#regional-donor-search" className="region-button">Return to donor search ↑</a></div><div>{faqs.map(faq=><details key={faq.q}><summary>{faq.q}</summary><p>{faq.a}</p></details>)}</div></section>}
  </CityLower>
+ {canonicalPath === '/nepal' && <MedicalAidFund country="Nepal" aidOnly />}
  {nativeAds&&<ManagedNativeAdSlot slotKey="native-ad-2"/>}
  </main>;
 }

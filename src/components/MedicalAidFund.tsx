@@ -2,12 +2,28 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Heart, X, Hospital, Mail, DollarSign, FileText, User, Activity, ArrowRight, ShieldAlert, ImagePlus } from "lucide-react";
-import DonateNowModal from "./DonateNowModal"; // High-Converting Donation Modal
 import CountryPhoneInput, { emptyPhoneValue, type PhoneFieldValue } from "./CountryPhoneInput";
+import { regionForCountry } from '@/src/lib/adminRegions';
 
-export default function MedicalAidFund({presentation='default'}:{presentation?:'default'|'india'|'pakistan'}) {
+export default function MedicalAidFund({presentation='default', country, aidOnly=false}:{presentation?:'default'|'india'|'pakistan';country?:string;aidOnly?:boolean}) {
   const [isModalOpen, setIsModalOpen] = useState(false); // Verification Form Modal
-  const [isDonateModalOpen, setIsDonateModalOpen] = useState(false); // Donate Now UI Modal
+  const scope = regionForCountry(country ?? (presentation === 'default' ? undefined : presentation));
+  const [support, setSupport] = useState<{ scope: typeof scope; patientAid: boolean; checkoutReady: boolean }>();
+  const api = scope ? '/api/public/support-section?region=' + scope : null;
+  const current = support?.scope === scope ? support : undefined;
+  const aid = Boolean(current?.patientAid);
+  const checkout = current?.checkoutReady && api ? api + '&checkout=' + (aid ? 'aid' : 'book') : null;
+
+  useEffect(() => {
+    if (!api) return;
+    const abort = new AbortController();
+    fetch(api, { cache: 'no-store', signal: abort.signal }).then(async response => {
+      if (!response.ok) return;
+      const payload = await response.json();
+      if (!abort.signal.aborted) setSupport({ scope, ...payload.data });
+    }).catch(() => {});
+    return () => abort.abort();
+  }, [api, scope]);
 
   const [statsLoaded, setStatsLoaded] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -56,8 +72,8 @@ export default function MedicalAidFund({presentation='default'}:{presentation?:'
   };
 
   useEffect(() => {
-    void fetchStats();
-  }, []);
+    if (!aidOnly) void fetchStats();
+  }, [aidOnly]);
 
   const uploadImageAsset = async (file: File) => {
     const form = new FormData();
@@ -152,14 +168,10 @@ export default function MedicalAidFund({presentation='default'}:{presentation?:'
     }
   };
 
+  if (aidOnly && !aid) return null;
+
   return (
     <section className={presentation!=='default'?`${presentation}-book-access relative mx-auto max-w-6xl px-4 py-16`:"relative mx-auto max-w-6xl px-4 py-16"}>
-
-      {/* High-Converting Global Donate Modal */}
-      <DonateNowModal
-        isOpen={isDonateModalOpen}
-        onClose={() => setIsDonateModalOpen(false)}
-      />
 
       <motion.div
         initial={presentation!=='default'?false:{ opacity: 0, y: 40 }}
@@ -185,20 +197,21 @@ export default function MedicalAidFund({presentation='default'}:{presentation?:'
               Medical Aid & <br className="hidden lg:block" /> Financial Support
             </h2> */}
             <h2 className="text-4xl font-semibold tracking-tight text-white md:text-5xl mb-6 leading-tight drop-shadow-lg">
-              Current Essentials <br className="hidden lg:block" /> of Medicine
+              {aid ? 'Help Patients Access Medical Care' : <>Current Essentials <br className="hidden lg:block" /> of Medicine</>}
             </h2>
 
             {/* <p className="text-base font-medium text-white/90 mb-10 max-w-md mx-auto lg:mx-0 drop-shadow-md leading-relaxed">
               We bridge the financial gap for underprivileged patients. 100% of your generous donations cover direct medical surgery costs.
             </p> */}
             <p className="text-base font-medium text-white/90 mb-10 max-w-md mx-auto lg:mx-0 drop-shadow-md leading-relaxed">
-              Access the complete digital edition by paying any amount you choose. Your purchase also helps us maintain and improve free healthcare resources for the community.
+              {aid ? 'Contribute to BloodNet’s patient-aid fund for people who need help with medical expenses.' : 'Access the complete digital edition. Review the price and delivery details at checkout.'}
             </p>
 
             <div className="flex flex-col items-center lg:items-start gap-6">
               <div className="flex flex-col items-center gap-3 lg:items-start">
                 <motion.button
-                  onClick={() => setIsDonateModalOpen(true)}
+                  disabled={!checkout}
+                  onClick={() => { if (checkout) window.location.assign(checkout); }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   className="group inline-flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-white px-12 py-5 text-lg font-semibold uppercase tracking-wide text-[#FF3131] shadow-2xl transition-all hover:bg-gray-50 md:w-auto"
@@ -206,10 +219,11 @@ export default function MedicalAidFund({presentation='default'}:{presentation?:'
                   <div className="relative flex items-center gap-3">
                     <Heart className="h-6 w-6 text-[#FF3131] fill-[#FF3131] animate-[pulse_1.5s_ease-in-out_infinite]" />
                     {/* Donate Now */}
-                    GET THE BOOK
+                    {aid ? 'Donate to Patient Aid' : 'Get the Book'}
                     <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-2" />
                   </div>
                 </motion.button>
+                {!checkout && <p className="text-sm text-white">Checkout is currently unavailable.</p>}
                 <div className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/15 px-3 py-1.5 text-xs font-bold tracking-wide text-white/95 backdrop-blur-sm">
                   <ShieldAlert className="h-3.5 w-3.5" />
                   SSL Encrypted
@@ -221,13 +235,13 @@ export default function MedicalAidFund({presentation='default'}:{presentation?:'
                 className="text-sm font-bold text-white/70 underline transition-colors hover:text-white tracking-wide mt-2 drop-shadow-md"
               >
                 {/* Request for donation money (Patients Only) */}
-                Need free access? Request a sponsored copy.
+                {aid ? 'Need medical assistance? Submit a patient-aid request.' : 'Need free access? Request a sponsored copy.'}
               </button>
             </div>
           </div>
 
           {/* Right Side: Simple Stats Grid */}
-          <div className="flex-1 w-full mt-8 lg:mt-0">
+          {!aid && <div className="flex-1 w-full mt-8 lg:mt-0">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
               <motion.div whileHover={{ y: -5 }} className="rounded-3xl border border-white/20 bg-white/10 p-8 shadow-2xl backdrop-blur-xl transition-all">
@@ -256,7 +270,7 @@ export default function MedicalAidFund({presentation='default'}:{presentation?:'
               </motion.div>
 
             </div>
-          </div>
+          </div>}
         </div>
       </motion.div>
 

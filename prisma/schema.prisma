@@ -45,6 +45,8 @@ model User {
   VerificationDocument VerificationDocument[]
   DonorStatusHistory  DonorStatusHistory[]
   ServiceCities       UserServiceCity[]
+  DonorBroadcastChallenges DonorBroadcastChallenge[]
+  DonorBroadcastRequests   DonorBroadcastRequest[]
   AuthRiskEvents      AuthRiskEvent[]
   ProfileIdentifiers  ProfileIdentifier[]
   MedicalReports      MedicalReport[]
@@ -395,6 +397,53 @@ model PlatformSettings {
   ads_runtime_enabled Boolean @default(true)
   ad_units_json      Json?
   updated_at        DateTime @updatedAt
+}
+
+model DonorBroadcastSetting {
+  region     String   @id
+  enabled    Boolean
+  updated_at DateTime @updatedAt
+}
+
+model DonorBroadcastChallenge {
+  id          String    @id @default(uuid())
+  user_id     String
+  number_hash String
+  code_hash   String
+  attempts    Int       @default(0)
+  expires_at  DateTime
+  verified_at DateTime?
+  User        User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([expires_at])
+}
+
+model DonorBroadcastRequest {
+  id               String    @id
+  user_id          String
+  region           String
+  global_entry     Boolean
+  private_payload  String
+  blood_group      String
+  template         String
+  template_version Int
+  coverage         Int
+  status           String    @default("QUOTED")
+  expires_at       DateTime
+  started_at       DateTime?
+  finished_at      DateTime?
+  simulated_count  Int       @default(0)
+  created_at       DateTime  @default(now())
+  User             User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, created_at])
+  @@index([status, created_at])
+}
+
+model SupportSectionSettings {
+  scope       String   @id
+  patient_aid Boolean  @default(false)
+  updated_at  DateTime @updatedAt
 }
 
 model LocationSettings {

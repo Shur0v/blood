@@ -13,6 +13,7 @@ import type {UsaContext} from './types';
 import DonorDiscoveryPanel from '../DonorDiscoveryPanel';
 import type {CSSProperties} from 'react';
 import {getManagedImage} from '@/src/backend/services/publicImages';
+import MedicalAidFund from '../MedicalAidFund';
 export default async function UsaExperience({area,preview}:{area?:UsaArea;preview?:UsaConfig}){
  if(area&&preview===undefined&&!(await getUsaPublication(area.id)))notFound();
  const [content,coverage,locations,publishedAreas]=await Promise.all([usaContent(area,preview),getUsaCoverage(area),getDonorLocations().catch(()=>[]),listPublishedUsaAreas()]);
@@ -29,6 +30,7 @@ export default async function UsaExperience({area,preview}:{area?:UsaArea;previe
   {preview!==undefined&&<aside className="us-preview" role="status">Administrator draft preview · unpublished changes · excluded from search</aside>}
   {area?<><USA_MAIN_COMPONENTS.hero context={context}/><USA_MAIN_COMPONENTS.search context={context}/>{(context.config.recipe||area.recipe).map(id=>{const Component=USA_LOCAL_COMPONENTS[id];return <Component key={id} context={context}/>;})}</>:USA_MAIN_IDS.map(id=>{const Component=USA_MAIN_COMPONENTS[id];return <Component key={id} context={context}/>;})}
   <DonorDiscoveryPanel forcedCountry="United States"/>
+  {!area && preview===undefined && <MedicalAidFund country="United States" aidOnly />}
   <footer className="us-footer"><Link href="/us">BloodNet / USA</Link><nav aria-label="USA service information"><Link href="/about">About</Link><Link href="/statistics">Statistics</Link><Link href="/safety-policy">Safety</Link><Link href="/privacy-policy">Privacy</Link><Link href="/terms">Terms</Link></nav><p>Community connections. Private records. No guarantee of availability or medical eligibility.</p></footer>
  </main>;
 }
