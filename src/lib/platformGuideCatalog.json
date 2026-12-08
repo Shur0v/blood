@@ -167,7 +167,7 @@
     "methods": [
       "GET"
     ],
-    "sha256": "cb6684a18a538f51606de464c8bbe1f2a83f7d8e7a51a78475c47cde47f05e99"
+    "sha256": "82aedc9fbf699ca11e6536f3bf325aea222a95a91dedff7c474750cdd9f573e0"
   },
   {
     "kind": "api",
@@ -2190,7 +2190,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/AdminWorkspaceShell.tsx",
     "methods": [],
-    "sha256": "e254554c91c3c9556c7c322c6bd1a0a38fd5c5e85740ab667082cfad966d5cb3"
+    "sha256": "66356a5991635785869bb71768d38b5da020b4073d2f0b24ed2793390364add5"
   },
   {
     "kind": "module",
@@ -2353,6 +2353,15 @@
     "source": "src/components/PublicDonorArticle.tsx",
     "methods": [],
     "sha256": "d843f68d3d9b3774e099542365496accdbdbbe50f395a39420c30bb40fe390ea"
+  },
+  {
+    "kind": "module",
+    "name": "src/components/RecoveryCenter.tsx",
+    "flow": "recovery",
+    "access": "Reviewed supporting implementation",
+    "source": "src/components/RecoveryCenter.tsx",
+    "methods": [],
+    "sha256": "10112bdedd32cfd8a953e8bc0b4e9a0a1155d78f31ac177a85e469868eb359d0"
   },
   {
     "kind": "module",
@@ -2694,7 +2703,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/lib/notificationTargets.ts",
     "methods": [],
-    "sha256": "685924d3c69725180c97e4f479dc2e2b9e933deab191741cea548d8b0a8eefbe"
+    "sha256": "00813c0cdaada4bd16f791d09037b8ce331fcd61a0f13cd2cef5ce6ff8781960"
   },
   {
     "kind": "module",
@@ -3463,6 +3472,15 @@
   },
   {
     "kind": "page",
+    "name": "/private/console-0be5626d4305f192e37e/workspace/database",
+    "flow": "recovery",
+    "access": "Administrator",
+    "source": "src/app/private/console-0be5626d4305f192e37e/workspace/database/page.tsx",
+    "methods": [],
+    "sha256": "0e9388bdd0e20bb715f203a759a80096356187b5b24611d247e9c2546b0b96c7"
+  },
+  {
+    "kind": "page",
     "name": "/private/console-0be5626d4305f192e37e/workspace/documentation",
     "flow": "platform",
     "access": "Administrator",
@@ -3621,7 +3639,7 @@
     "access": "Administrator",
     "source": "src/app/private/console-0be5626d4305f192e37e/workspace/spam-monitor/page.tsx",
     "methods": [],
-    "sha256": "f5160f637c5fd4892659d492668a2e03387bad066804b36082c2912c9886d1bd"
+    "sha256": "dd94d8b7a8a2fed73e77915f0092f2c0be9708df7ecae82531bf0328ec650ee9"
   },
   {
     "kind": "page",
@@ -3630,7 +3648,7 @@
     "access": "Administrator",
     "source": "src/app/private/console-0be5626d4305f192e37e/workspace/theme-control/page.tsx",
     "methods": [],
-    "sha256": "f2fce4abcadba1ef4a06b22671dad85273b2e8e7df10e3651a0542889dea2826"
+    "sha256": "deff0f2fa0d2255398a718b1f2bc8757786d2c2bf8122fac16ecef38c686e8dc"
   },
   {
     "kind": "page",

@@ -2,7 +2,8 @@
 
 import {NotificationOperationTarget,useNotificationPage} from '@/src/components/NotificationFocus';
 import {Pagination} from '@/src/admin-dashboard/components/common/Pagination';
-import RecoveryCenter from '@/src/components/RecoveryCenter';
+import Link from 'next/link';
+import { ADMIN_WORKSPACE } from '@/src/lib/adminNotifications';
 import { useEffect, useState } from 'react';
 import { Card } from '@/src/admin-dashboard/components/common/Card';
 import { Table, TableCell, TableRow } from '@/src/admin-dashboard/components/common/Table';
@@ -60,7 +61,7 @@ export default function SpamMonitorPage() {
   };
 
   return (
-    <div className="space-y-6"><RecoveryCenter/><NotificationOperationTarget kinds={['RestrictedIdentity']}/>
+    <div className="space-y-6"><Link id="recovery-center" className="admin-action" href={ADMIN_WORKSPACE + '/database#recovery-center'}>Open Database backup and restore</Link><NotificationOperationTarget kinds={['RestrictedIdentity']}/>
       <div>
         <h2 className="text-2xl font-bold">Spam & Abuse Monitor</h2>
         <p className="text-sm text-gray-500 mt-1">Recorded suspicious identity events and admin restriction control.</p>

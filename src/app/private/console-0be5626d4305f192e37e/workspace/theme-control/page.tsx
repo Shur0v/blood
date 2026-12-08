@@ -90,7 +90,7 @@ export default function ThemeControlPage() {
     }
   };
 
-  const downloadFullBackup = async () => { window.location.assign('/private/console-0be5626d4305f192e37e/workspace/spam-monitor#recovery-center'); };
+  const downloadFullBackup = async () => { window.location.assign('/private/console-0be5626d4305f192e37e/workspace/database#recovery-center'); };
 
   return (
     <div id="controls-theme" data-notification-target="section:theme" className="space-y-6">

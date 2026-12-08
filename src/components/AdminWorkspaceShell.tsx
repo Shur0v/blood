@@ -6,8 +6,9 @@ import './admin-operations.css';
 import React,{useState,useEffect} from 'react';
 import Link from 'next/link';
 import {usePathname,useRouter} from 'next/navigation';
-import {LayoutDashboard,Users,AlertTriangle,UserMinus,Globe,Droplet,Heart,Image as ImageIcon,PenTool,MousePointerClick,Map,Shield,Menu,X,Search,FileText,Palette,CircleHelp,Megaphone,HeartPulse,Sun,Moon,ArrowUpRight} from 'lucide-react';
+import {LayoutDashboard,Database,Users,AlertTriangle,UserMinus,Globe,Droplet,Heart,Image as ImageIcon,PenTool,MousePointerClick,Map,Shield,Menu,X,Search,FileText,Palette,CircleHelp,Megaphone,HeartPulse,Sun,Moon,ArrowUpRight} from 'lucide-react';
 const MENU_ITEMS = [
+  { name: 'Database', href: '/private/console-0be5626d4305f192e37e/workspace/database', icon: Database },
   { name: 'Live Site Controls', href: '/private/console-0be5626d4305f192e37e/workspace/live-site-controls', icon: Palette },
   { name: 'Emergency Donor SMS', href: '/private/console-0be5626d4305f192e37e/workspace/emergency-sms', icon: Megaphone },
   { name: 'Location Management', href: '/private/console-0be5626d4305f192e37e/workspace/location-management', icon: Map },

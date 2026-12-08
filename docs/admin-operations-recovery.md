@@ -6,7 +6,7 @@ Reviewed 26 October 2026 (Asia/Dhaka), baseline 7a678be. This describes reviewed
 
 - **Platform Guide:** administrator workspace → Platform Guide (`workspace/documentation`).
 - **Notifications:** adjacent menu item and header bell.
-- **Recovery Center:** Spam Monitor → Backup, Restore & Maintenance.
+- **Recovery Center:** Database → Backup, Restore & Maintenance.
 
 The guide contains 33 workflows, 130 numbered steps, search, chapters, tooltips, inline disclosures, personal browser reading progress, Switch Directory, migration branch selectors, Markdown export and technical catalog. Managers and ordinary users cannot access these pages/APIs. Reading does not change platform data. The homepage design, donor algorithms and bottom navigation are preserved.
 
@@ -40,7 +40,7 @@ Enter its password interactively; never put it in shell history, screenshots or 
 
 ## Complete backup
 
-1. Start maintenance in Spam Monitor with a duration (1 minute–7 days), optional public message and current admin password.
+1. Start maintenance on the Database page with a duration (1 minute–7 days), optional public message and current admin password.
 2. Stop external writers, duplicate replicas and scheduled jobs. The app guards its own routes/tables; it cannot stop a separate external application or a superuser bypassing triggers.
 3. Confirm original medical key, disk space and managed R2 access. Create a recovery package with a separate password of at least 16 characters.
 4. The helper drains claimed email work, exports a repeatable-read PostgreSQL snapshot, creates a custom-format dump, counts every non-system application table/schema, copies managed assets and hashes inventory. IDs, sequences, binary values, relationships, migration history and retained database logs are included.
