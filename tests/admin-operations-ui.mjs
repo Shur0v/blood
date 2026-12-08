@@ -29,4 +29,29 @@ await act(async()=>root.render(React.createElement(AdminNotificationProvider,nul
 await act(async()=>root.unmount());root=createRoot(document.getElementById('root'));let maintenance={enabled:false,deadline:'',message:'',finishing:false},command;
 globalThis.fetch=async(url,init={})=>{if(String(url).includes('/maintenance')){if(init.method==='POST'){command=JSON.parse(init.body);maintenance={enabled:command.action==='start',deadline:new Date(Date.now()+60000).toISOString(),message:command.message,finishing:false};}return Response.json({success:true,data:maintenance});}return Response.json({success:true,data:{jobs:[],workerAvailable:true,restoreEnabled:false,target:'synthetic_database'}});};
 const {default:DatabasePage}=await import(pathToFileURL(process.cwd()+'/src/app/private/console-0be5626d4305f192e37e/workspace/database/page.tsx'));await act(async()=>root.render(React.createElement(DatabasePage)));assert.equal(document.querySelector('h1').textContent,'Database');assert.match(document.body.textContent,/single encrypted .bloodnet file/);assert.ok([...document.querySelectorAll('button')].some(n=>n.textContent.includes('Upload & inspect')));assert.ok([...document.querySelectorAll('button')].find(n=>n.textContent.includes('Download full recovery package')).disabled);await act(async()=>[...document.querySelectorAll('button')].find(n=>n.textContent.includes('Start maintenance')).click());assert.ok(document.querySelector('[role=dialog]'));await act(async()=>setValue(document.getElementById('recovery-admin-password'),'synthetic-admin-password'));await act(async()=>document.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));assert.equal(command.action,'start');assert.equal(document.querySelector('[role=dialog]'),null);assert.match(document.body.textContent,/Software Under Maintenance/);
-await act(async()=>root.unmount());dom.window.close();console.log('Admin guide, tooltip dismissal, search, deep links, export, progress, per-user notification UI and maintenance modal passed.');
+const readyBackup = { id: 'fixture-backup', kind: 'backup', status: 'READY', stage: 'Ready' };
+let transfer;
+window.showSaveFilePicker = async () => ({ createWritable: async () => new WritableStream() });
+globalThis.fetch = async (url, init = {}) => {
+ if (String(url).endsWith('/download') && init.method !== 'POST') {
+  return new Response(new ReadableStream({ start(controller) { transfer = controller; } }), { headers: { 'Content-Length': '4' } });
+ }
+ if (String(url).endsWith('/download')) return Response.json({ success: true });
+ if (String(url).endsWith('/maintenance')) return Response.json({ success: true, data: maintenance });
+ return Response.json({ success: true, data: { jobs: [readyBackup], workerAvailable: true, restoreEnabled: false } });
+};
+await act(async()=>button('Refresh').click());
+await act(async()=>button('Download').click());
+await act(async()=>setValue(document.getElementById('recovery-admin-password'),'synthetic-admin-password'));
+await act(async()=>{
+ document.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+ await new Promise(resolve=>setTimeout(resolve,0));
+ transfer.enqueue(Uint8Array.of(1,2));
+});
+const downloadBar = document.querySelector('progress[aria-label="Recovery package download"]');
+assert.equal(downloadBar.value, 2);
+assert.equal(downloadBar.max, 4);
+assert.match(document.body.textContent,/2 B of 4 B · 50%/);
+await act(async()=>{ transfer.enqueue(Uint8Array.of(3,4)); transfer.close(); });
+assert.match(document.body.textContent,/Backup downloaded and saved as bloodnet-fixture-backup.bloodnet/);
+await act(async()=>root.unmount());dom.window.close();console.log('Admin guide, notifications, maintenance and measured backup download progress passed.');

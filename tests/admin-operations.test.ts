@@ -9,6 +9,35 @@ import {platformSwitches} from '../src/lib/platformSwitches';
 import {validStorageKey} from '../src/backend/services/recoveryMedia';
 import {ADMIN_EVENT_CATALOG} from '../src/lib/adminNotifications';
 import {readMaintenance,writeMaintenance,maintenanceAllows,maintenanceHtml} from '../src/lib/maintenanceState.server';
+import { transferRecoveryFile } from '../src/lib/recoveryDownload';
+
+test('backup download counts received bytes and saves the exact encrypted payload', async () => {
+ const payload = Uint8Array.of(0, 255, 1, 4);
+ const progress: number[] = [];
+ const received: number[] = [];
+ let closed = false;
+ const destination = new WritableStream<Uint8Array>({
+  write(chunk) { received.push(...chunk); },
+  close() { closed = true; },
+ });
+ const result = await transferRecoveryFile(new Response(payload, { headers: { 'Content-Length': '4' } }),
+  update => progress.push(update.received), destination);
+ assert.equal(result, 'saved');
+ assert.equal(closed, true);
+ assert.deepEqual(received, [...payload]);
+ assert.equal(progress[0], 0);
+ assert.equal(progress.at(-1), 4);
+});
+
+test('backup download rejects truncated files and delegates large transfers without buffering them', async () => {
+ let aborted = false;
+ const destination = new WritableStream<Uint8Array>({ abort() { aborted = true; } });
+ await assert.rejects(transferRecoveryFile(new Response(Uint8Array.of(1), { headers: { 'Content-Length': '2' } }),
+  () => {}, destination), /before the full file arrived/);
+ assert.equal(aborted, true);
+ const response = new Response(Uint8Array.of(1), { headers: { 'Content-Length': String(200 * 1024 ** 2) } });
+ assert.equal(await transferRecoveryFile(response, () => {}), 'browser-download');
+});
 test('the notification event catalog covers every transactional trigger and uses real reviewed fields',()=>{
  const migration=fs.readFileSync('prisma/migrations/20261027090000_admin_operations/migration.sql','utf8');
  const triggers=[...migration.matchAll(/CREATE TRIGGER bloodnet_admin_event AFTER INSERT OR UPDATE OR DELETE ON "(\w+)"/g)].map(match=>match[1]);

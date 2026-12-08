@@ -2361,7 +2361,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/RecoveryCenter.tsx",
     "methods": [],
-    "sha256": "10112bdedd32cfd8a953e8bc0b4e9a0a1155d78f31ac177a85e469868eb359d0"
+    "sha256": "57dea46441b5ff063dc29ba374ae7de341f6a72a52a8a17baa8679f86979d2cc"
   },
   {
     "kind": "module",
@@ -2722,6 +2722,15 @@
     "source": "src/lib/publicServices.ts",
     "methods": [],
     "sha256": "6b96ea8ebeef81b6ec6483832aa94332583e4559fb11b3eff97cc2ae33368d07"
+  },
+  {
+    "kind": "module",
+    "name": "src/lib/recoveryDownload.ts",
+    "flow": "recovery",
+    "access": "Reviewed supporting implementation",
+    "source": "src/lib/recoveryDownload.ts",
+    "methods": [],
+    "sha256": "87a9a0f39eead82ba4f45c79607a5164ba3f92125a43db8e8256d14956014ccb"
   },
   {
     "kind": "module",
