@@ -11,7 +11,7 @@ export const normalizeLocation = normalizeLocationText;
 export type NeighborhoodContext = { city?: string; country?: string; state?: string; countryCode?: string; bias?: SearchBias; nearbyFirst?: boolean; typoSuggestions?: boolean; districtKey?: string };
 export type NeighborhoodSelection = LocationSelectionPayload & { state?: string; district?: string; selectionId?: string; placeType?: string; corrected?: boolean };
 type SearchEvidence = { searchNames?: string[]; providerConfidence?: number };
-type RankedSelection = NeighborhoodSelection & SearchEvidence & { point?: SearchBias };
+type RankedSelection = NeighborhoodSelection & SearchEvidence & { point?: SearchBias; csvParents?: string[]; inferredCity?: boolean };
 
 const dhaka: RankedSelection = {
   city: 'Dhaka', country: 'Bangladesh', formatted_location: 'Dhaka, Bangladesh',
@@ -54,6 +54,7 @@ function localAreaName(place: Place, parent?: string) {
 const citySelection = (place: Place): RankedSelection => ({
   ...searchEvidence(place),
   city: settlementName(place), country: place.country, state: place.state, district: districtIdentity(place)?.name, districtKey: districtIdentity(place)?.key, placeType: place.result_type, point: { lat: place.lat, lng: place.lon },
+  csvParents: [place.state_district, place.county, place.state].filter((name): name is string => Boolean(name)),
   formatted_location: `${settlementName(place)}, ${place.country}`, latitude: place.lat,
   longitude: place.lon, provider_place_id: place.place_id,
 });
@@ -143,7 +144,7 @@ async function reverseParent(place: Place, apiKey: string): Promise<Place | unde
   return { ...parsed.data, country: place.country };
 }
 
-async function verifiedProviderSelections(text: string, apiKey: string, context: NeighborhoodContext | undefined, includeAreas: boolean): Promise<ProviderSelections> {
+async function verifiedProviderSelections(text: string, apiKey: string, context: NeighborhoodContext | undefined, includeAreas: boolean, matchText = text): Promise<ProviderSelections> {
   const query = context?.city ? [text, context.city, context.country].filter(Boolean).join(', ') : text;
   const national = { ...context, bias: undefined };
   const requests = [providerLookup(query, apiKey, !includeAreas, national)];
@@ -161,16 +162,28 @@ async function verifiedProviderSelections(text: string, apiKey: string, context:
     } catch { limited = true; }
   }
   const places = [...placesById.values()];
-  const output = places.filter(place => (settlementTypes.has(place.result_type) || includeAreas && administrativeTypes.has(place.result_type)) && settlementName(place)).map(citySelection);
+  // Some provider records name a settlement separately from the city that contains it.
+  const namedSettlements = new Map<string, string>();
+  if (includeAreas && matchText !== text) {
+    for (const place of places) {
+      const name = place.result_type === 'town' ? place.town || place.name
+        : ['village', 'hamlet', 'locality'].includes(place.result_type) ? place.village || place.name : undefined;
+      if (name && place.city && normalizeLocation(name) !== normalizeLocation(place.city) &&
+        !place.street && !place.housenumber) namedSettlements.set(place.place_id, name);
+    }
+  }
+  const output = places.filter(place => !namedSettlements.has(place.place_id) &&
+    (settlementTypes.has(place.result_type) || includeAreas && administrativeTypes.has(place.result_type)) && settlementName(place)).map(citySelection);
   if (!includeAreas) return { data: output, limited };
   const groups = new Map<string, Place[]>();
   for (const place of places) {
-    if (!areaTypes.has(place.result_type) || place.street || place.housenumber) continue;
-    const candidateName = localAreaName(place, place.city || place.town || place.village || place.municipality);
+    const nestedName = namedSettlements.get(place.place_id);
+    if ((!areaTypes.has(place.result_type) && !nestedName) || place.street || place.housenumber) continue;
+    const candidateName = nestedName || localAreaName(place, place.city || place.town || place.village || place.municipality);
     if (!candidateName) continue;
     const candidate = { ...citySelection(place), registrationArea: { name: candidateName, placeId: place.place_id },
       searchNames: [...(searchEvidence(place).searchNames || []), place.neighbourhood || '', place.suburb || '', place.district || ''] };
-    if (!matchesLocationQuery(candidate, text, context?.typoSuggestions !== false)) continue;
+    if (!matchesLocationQuery(candidate, matchText, context?.typoSuggestions !== false)) continue;
     const parent = place.city || place.town || place.village || place.municipality;
     const key = [place.country_code, place.state || '', place.county || '', parent || place.place_id].map(normalizeLocation).join('|');
     groups.set(key, [...(groups.get(key) || []), place]);
@@ -195,10 +208,12 @@ async function verifiedProviderSelections(text: string, apiKey: string, context:
         const city = matches.size === 1 ? matches.values().next().value! : await reverseParent(place, apiKey);
         if (!city) { limited = true; continue; }
         for (const area of areas) {
-          const name = localAreaName(area, settlementName(city));
+          const name = namedSettlements.get(area.place_id) || localAreaName(area, settlementName(city));
           if (!name || name.length > 120 || normalizeLocation(name) === normalizeLocation(settlementName(city))) continue;
           output.push({ ...citySelection(city), district: districtIdentity(area)?.name || districtIdentity(city)?.name,
             ...searchEvidence(area),
+            csvParents: [settlementName(city), area.state_district, area.county, city.state_district, city.county, area.state, city.state]
+              .filter((parent): parent is string => Boolean(parent)),
             districtKey: districtIdentity(area)?.key || districtIdentity(city)?.key, placeType: area.result_type,
             point: { lat: area.lat, lng: area.lon }, registrationArea: { name, placeId: area.place_id } });
         }
@@ -208,9 +223,9 @@ async function verifiedProviderSelections(text: string, apiKey: string, context:
   return { data: output, limited };
 }
 
-async function searchLocationCandidates(text: string, context: NeighborhoodContext | undefined, includeAreas: boolean) {
+async function searchLocationCandidates(text: string, context: NeighborhoodContext | undefined, includeAreas: boolean, matchText = text) {
   const apiKey = process.env.GEOAPIFY_API_KEY;
-  const cacheKey = JSON.stringify([normalizeLocation(text), context, includeAreas, apiKey]);
+  const cacheKey = JSON.stringify([normalizeLocation(text), normalizeLocation(matchText), context, includeAreas, apiKey]);
   let provider: RankedSelection[] = [], unavailable = !apiKey, providerLimited = false;
   if (apiKey) {
     const saved = cache.get(cacheKey);
@@ -218,7 +233,7 @@ async function searchLocationCandidates(text: string, context: NeighborhoodConte
     else {
       let lookup = pending.get(cacheKey);
       if (!lookup && pending.size < 32) {
-        lookup = verifiedProviderSelections(text, apiKey, context, includeAreas);
+        lookup = verifiedProviderSelections(text, apiKey, context, includeAreas, matchText);
         pending.set(cacheKey, lookup);
       }
       try {
@@ -243,7 +258,7 @@ async function searchLocationCandidates(text: string, context: NeighborhoodConte
   const fallback = [...reviewed, ...fallbackCities].filter(area => !provider.some(place =>
     sameCountry(place.country, area.country) && normalizeLocation(place.city) === normalizeLocation(area.city) &&
     normalizeLocation(place.registrationArea?.name || '') === normalizeLocation(area.registrationArea?.name || '')));
-  const matching = [...provider, ...fallback].filter(place => sameContext(place, context) && (!context?.districtKey || place.districtKey === context.districtKey) && matchesLocationQuery(place, text, context?.typoSuggestions !== false));
+  const matching = [...provider, ...fallback].filter(place => sameContext(place, context) && (!context?.districtKey || place.districtKey === context.districtKey) && matchesLocationQuery(place, matchText, context?.typoSuggestions !== false));
   const unique = new Map<string, RankedSelection>();
   for (const place of matching) {
     const key = JSON.stringify([place.country, place.state || '', place.district || '', place.city].map(normalizeLocation).concat(place.registrationArea?.placeId || place.provider_place_id));
@@ -255,30 +270,37 @@ async function searchLocationCandidates(text: string, context: NeighborhoodConte
   // Keep a city-only choice beside an area without losing related area variants to duplicates.
   for (const place of [...ordered]) if (place.registrationArea && !ordered.some(row => !row.registrationArea && row.provider_place_id === place.provider_place_id)) {
     const { registrationArea, ...city } = place;
-    ordered.push(city);
+    ordered.push({ ...city, inferredCity: true });
   }
   return { data: ordered, unavailable, limited: providerLimited };
 }
 
 export async function searchLocations(text: string, context?: NeighborhoodContext, includeAreas = true) {
   const result = await searchLocationCandidates(text, context, includeAreas);
-  return { ...result, data: result.data.map(({ point, searchNames, providerConfidence, ...place }) => ({ ...place, selectionId: place.registrationArea?.placeId || place.provider_place_id, corrected: !matchesLocationQuery(place, text, false) })) };
+  return { ...result, data: result.data.map(({ point, csvParents, inferredCity, searchNames, providerConfidence, ...place }) => ({ ...place, selectionId: place.registrationArea?.placeId || place.provider_place_id, corrected: !matchesLocationQuery(place, text, false) })) };
 }
 
-export async function resolveCsvLocation(city: string, country?: string, area?: string) {
+export async function resolveCsvLocation(locality: string, country?: string, parents: string[] = []) {
   const countryCode = locationCountry(country)?.code;
   const scopeName = (value: string) => {
     const name = normalizeLocation(value);
-    return countryCode === 'bd' && name === 'comilla' ? 'cumilla' : name;
+    return countryCode === 'bd' ? name.replace(/\bcomilla\b/g, 'cumilla').replace(/ (district|division|upazila)$/, '') : name;
   };
-  const candidates = await searchLocationCandidates(area ? `${area}, ${city}, ${country}` : [city, country].filter(Boolean).join(', '), { country, countryCode }, Boolean(area));
-  const matches = candidates.data.filter(candidate =>
-    scopeName(candidate.city) === scopeName(city) &&
-    (area ? Boolean(candidate.registrationArea && [candidate.registrationArea.name, ...(candidate.searchNames || [])]
-      .some(name => normalizeLocation(name) === normalizeLocation(area))) : !candidate.registrationArea));
-  if (matches.length !== 1) return null;
-  const place = matches[0];
+  const query = [locality, ...parents, country].filter(Boolean).join(', ');
+  const candidates = await searchLocationCandidates(query, { country, countryCode }, Boolean(parents.length), locality);
+  const matches = new Map<string, RankedSelection>();
+  for (const candidate of candidates.data) {
+    if (candidate.inferredCity) continue;
+    const name = candidate.registrationArea?.name || candidate.city;
+    if (![name, ...(candidate.searchNames || [])].some(value => scopeName(value) === scopeName(locality))) continue;
+    const verifiedParents = new Set(candidate.csvParents?.map(scopeName));
+    if (!parents.every(parent => verifiedParents.has(scopeName(parent)))) continue;
+    matches.set(candidate.registrationArea?.placeId || candidate.provider_place_id, candidate);
+  }
+  if (matches.size !== 1) return { status: matches.size > 1 ? 'ambiguous' : candidates.unavailable || candidates.limited ? 'limited' : 'unmatched' } as const;
+  const place = matches.values().next().value!;
   return {
+    status: 'verified' as const,
     city: place.city, country: place.country, cityPlaceId: place.provider_place_id,
     area: place.registrationArea, latitude: place.point?.lat ?? place.latitude, longitude: place.point?.lng ?? place.longitude,
   };

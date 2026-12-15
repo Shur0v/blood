@@ -142,14 +142,18 @@ test('bulk donor CSV verifies quoted areas, retains city scope and supports priv
     else process.env.GEOAPIFY_API_KEY = previousKey;
   });
   const city = { city: 'Cumilla', country: 'Bangladesh', country_code: 'bd', county: 'Cumilla District',
-    result_type: 'city', place_id: 'fixture-cumilla', lat: 23.46, lon: 91.18 };
+    state: 'Chattogram Division', result_type: 'city', place_id: 'fixture-cumilla', lat: 23.46, lon: 91.18 };
   const area = { ...city, name: 'Kotbari', suburb: 'Kotbari', result_type: 'suburb', place_id: 'fixture-kotbari', lat: 23.42, lon: 91.12 };
+  const town = { ...city, city: 'Barura', result_type: 'town', place_id: 'fixture-barura', lat: 23.38, lon: 91.07 };
+  const marketTown = { ...city, city: 'Daudkandi', result_type: 'town', place_id: 'fixture-daudkandi' };
+  const village = { ...marketTown, village: 'Elliotganj', name: 'Elliotganj', result_type: 'village', place_id: 'fixture-elliotganj', lat: 23.55, lon: 90.86 };
   t.mock.method(globalThis, 'fetch', async (input: URL) => {
     const query = new URL(input).searchParams.get('text')?.toLowerCase() || '';
-    return Response.json({ results: query.includes('kotbari') ? [area, city] : query.includes('cumilla') ? [city] : [] });
+    return Response.json({ results: query.includes('elliotganj') ? [village, marketTown] : query.includes('daudkandi') ? [marketTown]
+      : query.includes('kotbari') ? [area, city] : query.includes('barura') ? [town] : query.includes('cumilla') ? [city] : [] });
   });
-  const request = (csvText: string) => new Request('http://localhost/api/admin/manual-blood-donors/csv-upload', {
-    method: 'POST', headers: req('admin/dashboard-overview').headers, body: JSON.stringify({ csvText }),
+  const request = (csvText: string, preview = false) => new Request('http://localhost/api/admin/manual-blood-donors/csv-upload', {
+    method: 'POST', headers: req('admin/dashboard-overview').headers, body: JSON.stringify({ csvText, preview }),
   });
   const { data } = await payload(await importBloodDonors(request([
     'Name,Location,Blood Group,Number',
@@ -173,6 +177,31 @@ test('bulk donor CSV verifies quoted areas, retains city scope and supports priv
   const result = await payload(await publicBloodDonors(new Request('http://localhost/api/public/donors?country=Bangladesh&search=Kotbari')));
   assert.deepEqual(result.data.map((row: { id: string }) => row.id), [stored.id]);
   assert.doesNotMatch(JSON.stringify(result.data), /internal_(area|lat|lng)|fixture-kotbari/);
+
+  const extra = [
+    'Town donor,"Barura, Cumilla District, Chattogram Division, Bangladesh",B-,০১৭১২৩৪৫৬৭৭',
+    'Area donor,"Kotbari, Cumilla, Cumilla District, Chattogram Division, Bangladesh",O+,01712345678',
+    'Village donor,"Elliotganj, Daudkandi, Cumilla District, Bangladesh",O+,01712345680',
+    'Wrong district,"Barura, Dhaka District, Bangladesh",B-,01712345679',
+    'Masked phone,"Barura, Cumilla District, Bangladesh",B-,PHONE_R01',
+  ].join('\n');
+  const checked = (await payload(await importBloodDonors(request(extra, true)))).data;
+  assert.equal(checked.verifiedCount, 3);
+  assert.equal(checked.createdCount, 0);
+  assert.equal(checked.verifiedLocations[0].verified, 'Barura, Bangladesh');
+  assert.equal(checked.verifiedLocations[1].verified, 'Kotbari, Cumilla, Bangladesh');
+  assert.equal(checked.verifiedLocations[2].verified, 'Elliotganj, Daudkandi, Bangladesh');
+  assert.match(checked.failures[0].reason, /parent locations/);
+  assert.match(checked.failures[1].reason, /phone placeholder/);
+  assert.equal(await getPrisma().manualBloodDonor.count({ where: { mobile: '+8801712345677' } }), 0);
+  const uploaded = (await payload(await importBloodDonors(request(extra)))).data;
+  assert.equal(uploaded.createdCount, 3);
+  const storedTown = await getPrisma().manualBloodDonor.findUniqueOrThrow({ where: { mobile: '+8801712345677' } });
+  assert.equal(storedTown.location_city, 'Barura');
+  assert.equal(storedTown.location_lat, town.lat);
+  const storedVillage = await getPrisma().manualBloodDonor.findUniqueOrThrow({ where: { mobile: '+8801712345680' } });
+  assert.equal(storedVillage.location_city, 'Daudkandi');
+  assert.equal(storedVillage.location_lat, village.lat);
 });
 
 test('manual donor claims require email and mobile codes before creating a single account', { skip: !fixture }, async (t) => {

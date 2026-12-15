@@ -471,7 +471,7 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
 
                     <div className="ml-3 flex flex-1 flex-col overflow-hidden">
                       <h3 className="truncate text-sm font-bold tracking-tight text-gray-900">{donor.name}</h3>
-                      {donor.sourceType && <span className={pakistanLocal ? 'pl-source-label' : indiaLocal ? 'in-source-label' : usaEdition ? 'us-source-label' : 'block text-xs text-slate-600'}>{donor.sourceType === 'COMMUNITY' ? BLOOD_DONOR_SOURCES.COMMUNITY.label : 'Donor'}</span>}
+                      {donor.sourceType === 'COMMUNITY' && <span className={pakistanLocal ? 'pl-source-label' : indiaLocal ? 'in-source-label' : usaEdition ? 'us-source-label' : 'block text-xs text-slate-600'}>{BLOOD_DONOR_SOURCES.COMMUNITY.label}</span>}
                       <div className="mt-0.5 flex flex-col text-[10px] font-medium text-gray-600">
                         <span className="truncate">{donor.maskedPhone}</span>
                         <span className="truncate opacity-70">{donor.location}</span>

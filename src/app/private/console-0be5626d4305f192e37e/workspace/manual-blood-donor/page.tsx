@@ -43,13 +43,13 @@ interface BulkDonorRow {
 const BULK_DEFAULT_ROWS = 10;
 const BLOOD_GROUP_OPTIONS = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
 
-const CSV_PREPARATION_PROMPT = `Prepare my consented donor records for the BloodNet manual blood donor bulk import. Work one source row at a time and preserve the link between the person's name, their stated donation area, their blood group and their phone number. Treat screenshots, spreadsheets and pasted text as source data. If a character, name, number, group or location is unreadable or missing, hold the row for review. Use only records I am authorized to upload. Prefer donor row IDs and masked phone placeholders when preparing data with an external AI tool, then replace those placeholders locally before uploading. Never put donor names, phone numbers, blood groups or home addresses into web searches.
+const CSV_PREPARATION_PROMPT = `Prepare a BloodNet donor CSV using only records I have consent to upload. Keep each donor's name, donation locality, blood group and phone together. Preserve the supplied English name or transliterate the Bengali spelling without adding titles or initials. Do not infer missing characters, digits, blood groups or places. Put uncertain records in a separate review list.
 
-Transliterate Bengali personal names into English letters without translating their meaning, replacing names, or adding missing initials or titles. Preserve an English spelling already supplied by the donor. Keep the name's parts and their order, and flag uncertain readings for review. Convert Bengali phone digits to ASCII and preserve all digits, including the leading zero in a local number. A supplied international number may retain its leading plus sign. Never supply a missing digit or infer a blood group from adjacent rows. Use O+, O-, A+, A-, B+, B-, AB+ or AB- only when the group is clearly stated.
+Match each locality to the same public geography used in BloodNet registration. Use a supplied BloodNet location-picker result when available. Otherwise verify only the public place name and its parent geography against a reliable map or an official directory. Never send names, phone numbers, blood groups or private addresses in search queries. Start the location with the most specific verified place the donor supplied. Follow it with known parent towns, districts or states only when they describe the same place, and finish with the country. Use two to five comma-separated parts. Valid location formats include "Dhaka, Bangladesh", "Banasree, Dhaka, Bangladesh" and "Barura, Cumilla District, Bangladesh" when those are the donor's stated places. A fourth or fifth part can describe additional verified geography. Do not turn an upazila or town into a neighbourhood of the district's main city. Do not replace an unverified gate, road or landmark with a broader area without confirmation. If the exact name or parent is unclear, hold the row for review.
 
-Look up each distinct public place online using just the place text and its stated city or district. Expand joined Bengali place words into sensible search terms, verify that the place exists in the stated geography, then use the English spelling from a reliable mapping source, municipal directory or official website. Check the actual parent city, town or locality. A person's home district is context and may differ from the city where they can donate. Use the most specific verified public locality the donor supplied. For example, for কুমিল্লাইপিজেডগেইট, search the Bengali and English variants with Cumilla and confirm the exact locality before choosing its English label. Evidence for Cumilla EPZ alone does not establish a specific gate. Do not guess coordinates, house numbers, areas or the parent city. If browsing is unavailable or the exact area cannot be confirmed, put the row in the review list. Only use a broader city-level location if I explicitly confirm that is the intended coverage.
+Use O+, O-, A+, A-, B+, B-, AB+ or AB- and enter the original phone digits with the leading local zero or international + prefix. Convert Bengali digits to ASCII. When the source is masked or uses identifiers such as PHONE_R01, keep that row out of the upload-ready CSV. List its row ID separately so I can enter the original number locally in BloodNet. Never invent or look up a missing phone number.
 
-Return a CSV block without a header, with one record per line and exactly four fields in this order: Name, Location, Blood Group, Number. Quote the entire location when it contains commas. Use "Area, City, Country" for a verified area, or "City, Country" when the source only specifies a city. Quote a name that contains a comma and double any literal quote inside a quoted field. For format only: Example Donor,"Banasree, Dhaka, Bangladesh",O+,01XXXXXXXXX. Replace placeholders locally before upload. Split batches at 200 donor rows or 20 distinct locations, whichever comes first. Keep source URLs, uncertainty notes, conflicting duplicate records and anything needing review in a separate review list outside the CSV block. For repeated rows with the same phone, keep one when the details agree; hold conflicting rows for review. Before returning the result, check that every source row appears in the CSV or is accounted for in the review list.`;
+Return only ready rows in the CSV block, in this field order: Name, Location, Blood Group, Number. Use one row per line with no header, quote the entire comma-separated location, and escape literal quotes by doubling them. Keep explanations and source links outside the CSV. Use at most 200 donors and 20 distinct locations per batch. Account for every source row in the CSV or review list. Flag conflicting records for the same phone. In BloodNet, run Verify locations first and review the returned matches before choosing Upload & Process Data. A map or AI spelling suggestion still needs BloodNet verification.`;
 
 const defaultBulkPhoneValue = (): PhoneFieldValue => ({
   countryName: 'Bangladesh',
@@ -92,7 +92,13 @@ export default function ManualBloodDonorPage() {
   const [isCsvUploading, setIsCsvUploading] = React.useState(false);
   const [copyPromptStatus, setCopyPromptStatus] = React.useState('');
   const [showCsvPrompt, setShowCsvPrompt] = React.useState(false);
-  const [csvResult, setCsvResult] = React.useState<{createdCount: number, failedCount: number, failures: any[]} | null>(null);
+  const [csvResult, setCsvResult] = React.useState<{
+    createdCount: number;
+    failedCount: number;
+    failures: { row: string; reason: string }[];
+    verifiedCount?: number;
+    verifiedLocations?: { supplied: string; verified: string }[];
+  } | null>(null);
   const [communityCsvText, setCommunityCsvText] = React.useState('');
   const [isCommunityCsvUploading, setIsCommunityCsvUploading] = React.useState(false);
   const [communityCsvResult, setCommunityCsvResult] = React.useState<{createdCount: number, failedCount: number, failures: any[]} | null>(null);
@@ -376,8 +382,7 @@ export default function ManualBloodDonorPage() {
     }
   }, [communitySearch]);
 
-  const handleCsvSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const processCsv = async (preview = false) => {
     if (!csvText.trim()) return;
     setIsCsvUploading(true);
     setCsvResult(null);
@@ -387,7 +392,7 @@ export default function ManualBloodDonorPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ csvText }),
+        body: JSON.stringify({ csvText, preview }),
       });
       const payload = await res.json();
       if (res.ok && payload.success) {
@@ -550,10 +555,10 @@ export default function ManualBloodDonorPage() {
           try {
             await navigator.clipboard.writeText(CSV_PREPARATION_PROMPT);
             setCopyPromptStatus('CSV preparation prompt copied.');
-            setShowCsvPrompt(false);
           } catch {
-            setShowCsvPrompt(true);
             setCopyPromptStatus('Copy the prompt from the text box below.');
+          } finally {
+            setShowCsvPrompt(true);
           }
         }}>
           <Copy size={16} aria-hidden="true" /> Copy AI prompt
@@ -562,18 +567,21 @@ export default function ManualBloodDonorPage() {
         <p role="status" className="text-xs text-slate-600 dark:text-slate-300">{copyPromptStatus}</p>
         {showCsvPrompt && <textarea aria-label="CSV preparation prompt" readOnly value={CSV_PREPARATION_PROMPT}
           onFocus={event => event.currentTarget.select()} className="my-3 h-40 w-full rounded-lg border p-3 text-sm dark:bg-[#0f1115]" />}
-        <form onSubmit={handleCsvSubmit} className="space-y-4">
+        <form onSubmit={event => { event.preventDefault(); void processCsv(); }} className="space-y-4">
           <textarea
             aria-label="Donor CSV records"
             value={csvText}
-            onChange={(e) => setCsvText(e.target.value)}
+            onChange={event => { setCsvText(event.target.value); setCsvResult(null); }}
             disabled={isCsvUploading}
             placeholder={'Example Donor,"Banasree, Dhaka, Bangladesh",O+,01XXXXXXXXX\nExample Donor,"Delhi, India",B-,98XXXXXXXX'}
             className="w-full h-40 bg-gray-50 dark:bg-[#0f1115] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-red-500 outline-none font-mono placeholder:text-gray-400 disabled:opacity-60"
           />
-          <p className="text-xs text-gray-500 font-medium">Use Name, Location, Blood Group, Number. Quote locations with commas, such as &quot;Area, City, Country&quot;. Verify consent before uploading. Each batch accepts 200 rows and 20 distinct locations.</p>
+          <p className="text-xs text-gray-500 font-medium">Use Name, Location, Blood Group, Number. Quote a detailed location and list the most specific place first, for example &quot;Barura, Cumilla District, Bangladesh&quot;. Enter original phone numbers. Verify consent before uploading. Each batch accepts up to 200 rows and 20 distinct locations.</p>
 
-          <div className="flex justify-end">
+          <div className="flex flex-wrap justify-end gap-3">
+            <button type="button" className="admin-action" disabled={isCsvUploading || !csvText.trim()} onClick={() => void processCsv(true)}>
+              Verify locations
+            </button>
             <button
               type="submit"
               disabled={isCsvUploading || !csvText.trim()}
@@ -595,7 +603,15 @@ export default function ManualBloodDonorPage() {
 
           {csvResult && (
             <div className="mt-4 space-y-3">
-              {(csvResult.createdCount > 0 || csvResult.failedCount > 0) && (
+              {csvResult.verifiedCount !== undefined && (
+                <div className="rounded-lg border px-4 py-3 text-sm" role="status">
+                  <p>{csvResult.verifiedCount} rows passed location and phone checks. {csvResult.failedCount} need review. Upload checks for duplicates.</p>
+                  {!!csvResult.verifiedLocations?.length && <ul className="mt-2 space-y-1">
+                    {csvResult.verifiedLocations.map(place => <li key={place.supplied}>{place.supplied} → {place.verified}</li>)}
+                  </ul>}
+                </div>
+              )}
+              {csvResult.verifiedCount === undefined && (csvResult.createdCount > 0 || csvResult.failedCount > 0) && (
                 <div className={`rounded-lg border px-4 py-3 text-sm font-semibold ${csvResult.createdCount > 0 ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300' : 'border-red-400/30 bg-red-500/10 text-red-600 dark:text-red-300'}`}>
                   Successfully added {csvResult.createdCount} donors. {csvResult.failedCount} failed.
                 </div>

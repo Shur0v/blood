@@ -345,7 +345,7 @@
     "methods": [
       "POST"
     ],
-    "sha256": "fabb976e735c1fd0b92ff5546e593de72e06737114abdc5a074209bb99d224a9"
+    "sha256": "b1bd54583d58b6aabab6a69c379f411817494457a007189150a85a36b5a65afe"
   },
   {
     "kind": "api",
@@ -2342,7 +2342,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/Hero.tsx",
     "methods": [],
-    "sha256": "c15e5ef887575090618ba36b660082ac5bb900b1aa48c4595798f414a6a4ce94"
+    "sha256": "4e875f406c1334ef239bbd8b48a1afa057bb49f2b591419d250e8479b7986579"
   },
   {
     "kind": "module",
@@ -3647,7 +3647,7 @@
     "access": "Administrator",
     "source": "src/app/private/console-0be5626d4305f192e37e/workspace/manual-blood-donor/page.tsx",
     "methods": [],
-    "sha256": "26c2bddf869d9f5e0dd15b9364583abce6bf8c312910c1a61c87a9e5817e0c44"
+    "sha256": "9f30cc9b504abe2818b9fb621a935fa651da64486eb5a30dec6ee31f80c4f5e6"
   },
   {
     "kind": "page",
@@ -4367,7 +4367,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/neighborhoods.ts",
     "methods": [],
-    "sha256": "8b8a80addac1a63d1d2df2293b28651d43a19383da5c7f6a3ba339aeac7850f9"
+    "sha256": "b32890d5e74d14ca1da771a170acea986106b5561775758b51986b6dc666eebc"
   },
   {
     "kind": "service",

@@ -42,7 +42,7 @@ await act(async()=>{await new Promise(resolve=>setTimeout(resolve,1350));});
 assert.equal(document.querySelector('.tabular-nums').textContent,'10946','Homepage hero uses active individual donors even when the selected location has no matches');
 await act(async()=>{localStorage.setItem('bloodnet_donor_country_v1','Bangladesh');window.dispatchEvent(new CustomEvent('bloodnet-donor-country',{detail:'Bangladesh'}));await new Promise(resolve=>setTimeout(resolve,30));});
 assert.match(document.body.textContent,/Bangladesh volunteer/);
-assert.match(document.body.textContent,/Bangladesh volunteerDonor/);
+assert.doesNotMatch(document.body.textContent,/Bangladesh volunteerDonor/);
 await render({key:'odisha',forcedCountry:'India',initialCity:'Odisha',initialGroup:'O+',headingLevel:2});
 await act(async()=>{await new Promise(resolve=>setTimeout(resolve,30));});
 const params=calls.at(-1);

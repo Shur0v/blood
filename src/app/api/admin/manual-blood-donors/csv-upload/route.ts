@@ -30,21 +30,27 @@ function parseFields(line: string) {
 function parseRow(row: string) {
   const fields = parseFields(row);
   if (!fields) return { error: 'Use four CSV fields and quote a location that contains commas.' } as const;
-  const [name, location, group, phone] = fields;
+  const [name, location, group, inputPhone] = fields;
   const bloodGroup = group.toUpperCase();
+  const phone = inputPhone.replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 0x09e6));
+  if (/^PHONE[_ -]?R?\d+$/i.test(phone)) {
+    return { error: 'Replace this phone placeholder with the original number in BloodNet before uploading. Keep the leading zero.' } as const;
+  }
   if (!name || name.length > 120 || !phone || phone.length > 32 || !/^\+?[0-9 ().-]+$/.test(phone)) {
     return { error: 'Enter a name and a valid phone number. Keep the leading zero for local numbers.' } as const;
   }
   if (!bloodGroups.has(bloodGroup)) return { error: 'Enter a valid blood group, such as O+ or AB-.' } as const;
   const parts = location.split(',').map(part => part.trim());
-  if (parts.length > 3 || parts.some(part => !part || part.length > 120 || !normalizeLocationText(part))) {
-    return { error: 'Use City, "City, Country", or "Area, City, Country" for the location.' } as const;
+  if (parts.length > 5 || parts.some(part => !part || part.length > 120 || !normalizeLocationText(part))) {
+    return { error: 'Enter a city, or quote the location from the most specific named place to the country, with up to five parts.' } as const;
   }
-  const [area, city, country] = parts.length === 3 ? parts : parts.length === 2 ? [undefined, ...parts] : [undefined, parts[0], undefined];
+  const locality = parts[0];
+  const country = parts.length > 1 ? parts.at(-1) : undefined;
+  const parents = parts.slice(1, -1);
   const mappedCountry = locationCountry(country);
   if (country && !mappedCountry) return { error: 'Use a recognized English country name.' } as const;
-  const locationKey = JSON.stringify([area || '', city, mappedCountry?.code || ''].map(normalizeLocationText));
-  return { name, bloodGroup, phone, area, city, country: mappedCountry?.name, locationKey };
+  const locationKey = JSON.stringify([locality, ...parents, mappedCountry?.code || ''].map(normalizeLocationText));
+  return { name, bloodGroup, phone, locality, parents, country: mappedCountry?.name, locationKey };
 }
 
 export async function POST(req: Request) {
@@ -62,7 +68,7 @@ export async function POST(req: Request) {
     }
 
     const parsedRows = rows.map(row => ({ row, parsed: parseRow(row) }));
-    const locations = new Map<string, { city: string; country?: string; area?: string }>();
+    const locations = new Map<string, { locality: string; country?: string; parents: string[] }>();
     for (const { parsed } of parsedRows) {
       if (!('error' in parsed)) locations.set(parsed.locationKey, parsed);
     }
@@ -74,23 +80,28 @@ export async function POST(req: Request) {
     const resolved = new Map<string, Awaited<ReturnType<typeof resolveCsvLocation>>>();
     for (let offset = 0; offset < lookups.length; offset += 4) {
       await Promise.all(lookups.slice(offset, offset + 4).map(async ([key, place]) => {
-        resolved.set(key, await resolveCsvLocation(place.city, place.country, place.area));
+        resolved.set(key, await resolveCsvLocation(place.locality, place.country, place.parents));
       }));
     }
 
     const failures: Array<{ row: string; reason: string }> = [];
     const notificationBatch = randomUUID();
     let createdCount = 0;
+    let verifiedCount = 0;
+    const preview = body.preview === true;
+    const verifiedLocations = new Map<string, { supplied: string; verified: string }>();
     for (const { row, parsed } of parsedRows) {
       if ('error' in parsed) {
         failures.push({ row, reason: parsed.error! });
         continue;
       }
       const place = resolved.get(parsed.locationKey);
-      if (!place) {
-        failures.push({ row, reason: parsed.area
-          ? 'Could not verify a unique area in the specified city and country. Check the spelling and parent city, then retry.'
-          : 'Could not verify a unique city. Use its full name and country, then retry.' });
+      if (place?.status !== 'verified') {
+        failures.push({ row, reason: place?.status === 'ambiguous'
+          ? 'More than one place matched. Add the town, district or state shown in the registration location picker.'
+          : place?.status === 'limited'
+            ? 'Could not verify the location because the map results were incomplete. Retry or check the place in the registration location picker.'
+            : 'Could not verify the place and its parent locations. Copy the spelling and geographic details from the registration location picker.' });
         continue;
       }
 
@@ -98,6 +109,15 @@ export async function POST(req: Request) {
       const phone = countryCode && parsePhoneNumberFromString(parsed.phone, { defaultCountry: countryCode, extract: false });
       if (!phone || !phone.isValid() || (phone.country && phone.country !== countryCode)) {
         failures.push({ row, reason: `Invalid phone number for ${place.country}.` });
+        continue;
+      }
+      const formattedLocation = [place.area?.name, place.city, place.country].filter(Boolean).join(', ');
+      if (preview) {
+        verifiedCount++;
+        verifiedLocations.set(parsed.locationKey, {
+          supplied: [parsed.locality, ...parsed.parents, parsed.country].filter(Boolean).join(', '),
+          verified: formattedLocation,
+        });
         continue;
       }
 
@@ -112,7 +132,7 @@ export async function POST(req: Request) {
           blood_group: parsed.bloodGroup,
           location_city: place.city,
           location_country: place.country,
-          location_formatted: [place.area?.name, place.city, place.country].filter(Boolean).join(', '),
+          location_formatted: formattedLocation,
           location_lat: place.latitude,
           location_lng: place.longitude,
           place_id: place.cityPlaceId,
@@ -129,7 +149,10 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json({ success: true, data: { createdCount, failedCount: failures.length, failures } }, { headers: { 'Cache-Control': 'private, no-store' } });
+    return NextResponse.json({ success: true, data: {
+      createdCount, failedCount: failures.length, failures,
+      ...(preview ? { verifiedCount, verifiedLocations: [...verifiedLocations.values()] } : {}),
+    } }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     return securityFailure(error instanceof MedicalError ? error : new MedicalError('Unable to complete the CSV import.', 500));
   }

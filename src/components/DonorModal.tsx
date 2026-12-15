@@ -109,7 +109,7 @@ export default function DonorModal({ donor, onClose, entryLabelsOnly=false }: Do
               <h2 id={headingId} className="mb-2 text-2xl font-semibold tracking-tight text-gray-900 uppercase">
                 {donor.name}
               </h2>
-              {donor.sourceType && <p className="mb-3 text-sm text-slate-600">{donor.sourceType === 'COMMUNITY' ? BLOOD_DONOR_SOURCES.COMMUNITY.label : 'Donor'}</p>}
+              {donor.sourceType === 'COMMUNITY' && <p className="mb-3 text-sm text-slate-600">{BLOOD_DONOR_SOURCES.COMMUNITY.label}</p>}
               
               <div className="mb-8 flex flex-col gap-3">
                 <div className="flex items-center justify-center gap-2 text-gray-600">
