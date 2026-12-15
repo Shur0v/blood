@@ -8,7 +8,7 @@ import {INDIA_COMPONENTS,INDIA_SECTION_COMPONENTS} from '../src/components/india
 import {INDIA_LOCAL_COPY} from '../src/lib/indiaLocalCopy';
 import type {IndiaContext} from '../src/components/india/local/types';
 Object.assign(globalThis,{React});
-const context:IndiaContext={area:INDIA_CITIES[0],config:{},coverage:{registered:0,manual:0,organizations:1,worldwide:100,unresolved:0,available:true},locations:[],published:INDIA_AREAS,regional:null,city:'Chennai',mode:'blood',legacy:false,articles:[]};
+const context:IndiaContext={area:INDIA_CITIES[0],config:{},coverage:{registered:0,manual:0,organizations:1,unresolved:0,available:true},locations:[],published:INDIA_AREAS,regional:null,city:'Chennai',mode:'blood',legacy:false,articles:[]};
 test('India library has sixty registered components and fixed twelve-section recipes',()=>{
  assert.equal(Object.keys(INDIA_COMPONENTS).length,60);assert.equal(INDIA_RESERVED.length,57);
  assert.equal(INDIA_STATES.length,6);assert.equal(INDIA_CITIES.length,20);

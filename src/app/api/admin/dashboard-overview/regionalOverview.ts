@@ -18,7 +18,7 @@ export async function getRegionalOverview(region: CountryScope, today: Date, wee
       SELECT 1 FROM "OrganRequest" o WHERE o.id = r.target_id AND lower(o.location_country) IN (${Prisma.join(aliases)})
     ))
   `;
-  const [users, active, inactive, pledges, manualOrgan, manualBlood, organizations,
+  const [users, active, inactive, pledges, manualOrgan, manualBlood, activeManualBlood, organizations, activeOrganizations,
     verifiedQueue, organQueue, reportCounts, recentReports, recentUsers, recentOrgans, recentVerifications,
     serviceCoverage, cities, todayClicks, weekClicks, topCTA] = await Promise.all([
     db.user.count({ where: location }),
@@ -27,7 +27,9 @@ export async function getRegionalOverview(region: CountryScope, today: Date, wee
     db.organPledge.count({ where: { User: location, is_active: true } }),
     db.manualOrganDonor.count({ where: location }),
     db.manualBloodDonor.count({ where: location }),
+    db.manualBloodDonor.count({ where: { ...location, is_active_donor: true } }),
     db.communityDonor.count({ where: location }),
+    db.communityDonor.count({ where: { ...location, is_active: true } }),
     db.verificationDocument.count({ where: verifyWhere }),
     db.organRequest.count({ where: requestWhere }),
     db.$queryRaw<{ total: bigint; unresolved: bigint }[]>`
@@ -62,7 +64,8 @@ export async function getRegionalOverview(region: CountryScope, today: Date, wee
 
   const recordedCities = cities.filter(row => row.location_city.trim());
   return {
-    kpis: { totalRegisteredUsers: users, totalActiveDonors: active, totalInactiveDonors: inactive,
+    kpis: { totalRegisteredUsers: users, totalActiveDonors: active + activeManualBlood,
+      communityListings: activeOrganizations, totalInactiveDonors: inactive,
       organRegistryEntries: pledges + manualOrgan, pendingVerifications: verifiedQueue, pendingOrganRequests: organQueue,
       reportsSubmitted: Number(reportCounts[0]?.total ?? 0n), pendingBlogs: null },
     traffic: { todayClicks, weekClicks, topCTA: topCTA[0]?.component ?? 'N/A' },

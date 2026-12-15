@@ -15,13 +15,14 @@ import CityRequestVisibilityControl from '@/src/components/CityRequestVisibility
 import PatientIdVisibilityControl from '@/src/components/PatientIdVisibilityControl';
 import {
   Users, UserCheck, UserMinus, HeartPulse,
-  ShieldAlert, Database, FileText, RefreshCw, ArrowUpRight, AlertTriangle
+  ShieldAlert, Database, FileText, RefreshCw, ArrowUpRight, AlertTriangle, Star
 } from 'lucide-react';
 
 interface OverviewPayload {
   kpis: {
     totalRegisteredUsers: number;
     totalActiveDonors: number;
+    communityListings: number;
     totalInactiveDonors: number;
     organRegistryEntries: number;
     pendingVerifications: number;
@@ -58,6 +59,7 @@ const emptyPayload: OverviewPayload = {
   kpis: {
     totalRegisteredUsers: 0,
     totalActiveDonors: 0,
+    communityListings: 0,
     totalInactiveDonors: 0,
     organRegistryEntries: 0,
     pendingVerifications: 0,
@@ -132,7 +134,8 @@ function Overview({ region }: { region: AdminRegion }) {
 
   const KPIS = [
     { title: 'Total Registered Users', value: fmtCount(data.kpis.totalRegisteredUsers), icon: Users, color: 'text-blue-500' },
-    { title: 'Total Active Donors', value: fmtCount(data.kpis.totalActiveDonors), icon: UserCheck, color: 'text-green-500' },
+    { title: 'Total Active Donors', value: fmtCount(data.kpis.totalActiveDonors), icon: UserCheck, color: 'text-green-500', description: 'Self-registered and manually added blood donors' },
+    { title: 'Active Community Listings', value: fmtCount(data.kpis.communityListings), icon: Star, color: 'text-amber-600', description: 'Star-marked community and organization listings' },
     { title: 'Total Inactive Donors', value: fmtCount(data.kpis.totalInactiveDonors), icon: UserMinus, color: 'text-gray-500' },
     { title: 'Organ Registry Entries', value: fmtCount(data.kpis.organRegistryEntries), icon: HeartPulse, color: 'text-red-500' },
     { title: 'Pending Verifications', value: fmtCount(data.kpis.pendingVerifications), icon: ShieldAlert, color: 'text-amber-500' },
@@ -167,19 +170,20 @@ function Overview({ region }: { region: AdminRegion }) {
       </div>
       {data.directory && <Card title="Directory sources and coverage">
         <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {Object.entries({ 'Accounts serving from another country': data.directory.serviceCoverage, 'Manual blood entries': data.directory.manualBlood, 'Manual organ entries': data.directory.manualOrgan, 'Organization listings': data.directory.organizations }).map(([label, count]) =>
+          {Object.entries({ 'Accounts serving from another country': data.directory.serviceCoverage, 'Manual blood entries': data.directory.manualBlood, 'Manual organ entries': data.directory.manualOrgan, 'All organization records': data.directory.organizations }).map(([label, count]) =>
             <div key={label}><dt className="text-sm">{label}</dt><dd className="text-xl font-semibold">{fmtCount(count)}</dd></div>)}
         </dl>
       </Card>}
       {error&&<p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error} {hasLoaded?'Showing the last successful update.':''}</p>}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {KPIS.map((kpi, idx) => {
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        {KPIS.map((kpi) => {
           const Icon = kpi.icon;
           return (
-            <div key={idx} className="admin-stat flex items-start justify-between gap-4">
+            <div key={kpi.title} className="admin-stat flex items-start justify-between gap-4">
               <div>
                 <p className="text-sm text-gray-500 dark:text-gray-400 font-medium mb-1">{kpi.title}</p>
                 <h3 className="mt-3 text-3xl font-semibold tracking-tight">{hasLoaded?kpi.value:'—'}</h3>
+                {kpi.description && <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{kpi.description}</p>}
               </div>
               <div className={`p-3 rounded-xl bg-gray-50 dark:bg-gray-800 ${kpi.color}`}>
                 <Icon size={20} />

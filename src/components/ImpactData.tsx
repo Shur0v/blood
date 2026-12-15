@@ -5,7 +5,12 @@ import { useEffect, useState } from "react";
 
 export default function ImpactData() {
   const network=usePublicNetwork();
-  const stats=[{label:'Registered accounts',suffix:'',target:network?.totalRegisteredAccounts||0},{label:'Countries',suffix:'',target:network?.activeCountries||0},{label:'Donor listings',suffix:'',target:network?.totalListingCount||0},{label:'Recorded cities',suffix:'',target:network?.activeCities||0}];
+  const stats = [
+    { label: 'Community listings', suffix: '', target: network?.communityListings },
+    { label: 'Countries', suffix: '', target: network?.activeCountries },
+    { label: 'Donor listings', suffix: '', target: network?.totalListingCount },
+    { label: 'Recorded cities', suffix: '', target: network?.activeCities },
+  ];
   return (
     <section className="relative overflow-hidden py-24 bg-gray-50/50">
       <div className="mx-auto max-w-7xl px-4">
@@ -14,10 +19,10 @@ export default function ImpactData() {
             <Counter
               key={i}
               label={stat.label}
-              target={stat.target}
+              target={stat.target ?? 0}
               suffix={stat.suffix}
               delay={i * 0.1}
-              pending={!network}
+              pending={stat.target === undefined}
             />
           ))}
         </div>

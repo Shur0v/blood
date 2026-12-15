@@ -1,8 +1,10 @@
 import LocationSearchFeedback from './LocationSearchFeedback';
+import { refreshPublicNetwork } from './usePublicNetwork';
 import { locationLabel, locationContextLabel } from '@/src/lib/locationSettings';
 import useLocationSuggestions from './useLocationSuggestions';
 import LocationCountrySelect from './LocationCountrySelect';
-import { sameLocationParent } from '@/src/lib/locationCountry';
+import { locationCountry, sameLocationParent } from '@/src/lib/locationCountry';
+import useViewerGeo from './useViewerGeo';
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { X, Mail, ArrowRight, ShieldCheck, User, MapPin, ChevronDown, CheckCircle2, CalendarDays } from "lucide-react";
@@ -50,6 +52,12 @@ const COUNTRY_OPTIONS: CountryOption[] = getCountries()
   }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
+const EMPTY_PHONE = { countryName: "", countryCode: "", dialCode: "", localPhoneNumber: "", fullPhoneNumber: "" };
+
+function phoneForCountry(country: CountryOption) {
+  return { ...EMPTY_PHONE, countryName: country.name, countryCode: country.code, dialCode: country.dialCode };
+}
+
 export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="register" }: AuthModalProps) {
   const [step, setStep] = useState<"register" | "otp">("register");
   const [authMode, setAuthMode] = useState<"register" | "login">(initialMode);
@@ -63,13 +71,8 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
     bloodGroup: "",
     dateOfBirth: "",
   });
-  const [phoneData, setPhoneData] = useState({
-    countryName: "",
-    countryCode: "",
-    dialCode: "",
-    localPhoneNumber: "",
-    fullPhoneNumber: "",
-  });
+  const [phoneData, setPhoneData] = useState(EMPTY_PHONE);
+  const [phoneCountryEdited, setPhoneCountryEdited] = useState(false);
   const [phoneError, setPhoneError] = useState("");
   const [countrySearch, setCountrySearch] = useState("");
   const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false);
@@ -83,6 +86,23 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const choosingPhone = isOpen && authMode === 'register' && step === 'register';
+  const { country: viewerCountry } = useViewerGeo(choosingPhone);
+  const suggestedCountryCode = locationCountry(viewerCountry)?.code.toUpperCase();
+
+  useEffect(() => {
+    if (!choosingPhone || phoneCountryEdited || !suggestedCountryCode) return;
+    const country = COUNTRY_OPTIONS.find(option => option.code === suggestedCountryCode);
+    if (country) setPhoneData(current => current.countryCode ? current : phoneForCountry(country));
+  }, [choosingPhone, phoneCountryEdited, suggestedCountryCode]);
+
+  function clearPhoneCountry() {
+    setPhoneCountryEdited(true);
+    setPhoneData(EMPTY_PHONE);
+    setPhoneError("");
+    setCountrySearch("");
+    setIsCountryDropdownOpen(true);
+  }
 
   const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
   const MAX_CITIES = 5;
@@ -307,6 +327,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
         return;
       }
 
+      if (authMode === 'register') refreshPublicNetwork();
       onSuccess(data.user);
       onClose();
     } catch (err) {
@@ -565,11 +586,18 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
                         <label className="text-xs font-semibold tracking-wide text-slate-600">Phone Number</label>
                         <div className="space-y-2">
                           <div className="relative">
+                            <div className="flex items-center gap-2">
                             <button
                               type="button"
                               aria-label="Phone country"
                               aria-expanded={isCountryDropdownOpen}
                               onClick={() => setIsCountryDropdownOpen((prev) => !prev)}
+                              onKeyDown={event => {
+                                if (phoneData.countryCode && ['Backspace', 'Delete', '\\'].includes(event.key)) {
+                                  event.preventDefault();
+                                  clearPhoneCountry();
+                                }
+                              }}
                               className={`w-full flex items-center justify-between rounded-2xl border bg-slate-50 px-4 py-4 text-sm transition ${
                                 phoneData.countryCode
                                   ? "border-emerald-400/60 text-slate-900 ring-1 ring-emerald-400/40"
@@ -583,6 +611,10 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
                               </span>
                               <ChevronDown className={`h-4 w-4 text-slate-600 transition-transform ${isCountryDropdownOpen ? "rotate-180" : ""}`} />
                             </button>
+                            {phoneData.countryCode && <button type="button" aria-label="Clear phone country"
+                              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-600"
+                              onClick={clearPhoneCountry}><X className="h-4 w-4" aria-hidden="true" /></button>}
+                            </div>
 
                             <AnimatePresence>
                               {isCountryDropdownOpen && (
@@ -596,6 +628,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
                                   >
                                     <input
                                       type="text"
+                                      autoFocus
                                       placeholder="Search country..."
                                       className="mb-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-primary/60 focus:outline-none focus:ring-1 focus:ring-primary/60"
                                       value={countrySearch}
@@ -607,14 +640,9 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
                                           key={country.code}
                                           type="button"
                                           onClick={() => {
-                                            setPhoneData({
-                                              countryName: country.name,
-                                              countryCode: country.code,
-                                              dialCode: country.dialCode,
-                                              localPhoneNumber: "",
-                                              fullPhoneNumber: "",
-                                            });
-                                            setPhoneError("Please enter your local phone number.");
+                                            setPhoneCountryEdited(true);
+                                            setPhoneData(phoneForCountry(country));
+                                            setPhoneError("");
                                             setIsCountryDropdownOpen(false);
                                             setCountrySearch("");
                                           }}
@@ -653,6 +681,12 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
                               placeholder="Enter local number"
                               className="min-w-0 flex-1 bg-transparent py-4 pr-4 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none"
                               value={phoneData.localPhoneNumber}
+                              onKeyDown={event => {
+                                if (!phoneData.localPhoneNumber && ['Backspace', '\\'].includes(event.key)) {
+                                  event.preventDefault();
+                                  clearPhoneCountry();
+                                }
+                              }}
                               onChange={(e) => {
                                 const rawValue = e.target.value;
                                 if (!phoneData.countryCode || !phoneData.dialCode) {
@@ -665,12 +699,6 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
                                 }
 
                                 const digitsOnly = rawValue.replace(/\D/g, "");
-                                const dialDigits = phoneData.dialCode.replace("+", "");
-                                if (digitsOnly.startsWith(dialDigits) && digitsOnly.length > dialDigits.length + 3) {
-                                  setPhoneError("Do not include country code in local number.");
-                                  return;
-                                }
-
                                 const result = validatePhoneForCountry(digitsOnly, phoneData.countryCode, phoneData.dialCode);
                                 setPhoneData((prev) => ({
                                   ...prev,
@@ -711,13 +739,8 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
                     setLocationInput("");
                     locationLookup.clear();
                     setFormData((prev) => ({ ...prev, dateOfBirth: "" }));
-                    setPhoneData({
-                      countryName: "",
-                      countryCode: "",
-                      dialCode: "",
-                      localPhoneNumber: "",
-                      fullPhoneNumber: "",
-                    });
+                    setPhoneData(EMPTY_PHONE);
+                    setPhoneCountryEdited(false);
                     setPhoneError("");
                     setCountrySearch("");
                     setIsCountryDropdownOpen(false);

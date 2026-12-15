@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getPrisma } from "@/src/backend/config/db";
+import { getActiveBloodDonorCounts } from "@/src/backend/services/donorCounts";
 import { REGIONS } from "@/src/lib/regions";
 import ManagedNativeAdSlot from "@/src/components/ManagedNativeAdSlot";
 
@@ -7,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 300;
 
 type GlobalStats = {
-  verifiedDonors: number;
+  individualBloodListings: number;
   successfulTransplants: number;
   activeRequests: number;
 };
@@ -15,9 +16,8 @@ type GlobalStats = {
 const getGlobalStats = async (): Promise<GlobalStats> => {
   const prisma = getPrisma();
 
-  const [users, manual, settings, organRequests, aidRequests] = await Promise.all([
-    prisma.user.count({ where: { is_active_donor: true, verification_status: "VERIFIED" } }),
-    prisma.manualBloodDonor.count({ where: { is_active_donor: true } }),
+  const [counts, settings, organRequests, aidRequests] = await Promise.all([
+    getActiveBloodDonorCounts(),
     prisma.platformSettings.findFirst({
       orderBy: [{ updated_at: "desc" }, { id: "desc" }],
       select: { completed_ops: true },
@@ -27,7 +27,7 @@ const getGlobalStats = async (): Promise<GlobalStats> => {
   ]);
 
   return {
-    verifiedDonors: users + manual,
+    individualBloodListings: counts.registered + counts.manual,
     successfulTransplants: Number(settings?.completed_ops ?? 0),
     activeRequests: organRequests + aidRequests,
   };
@@ -45,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       title: "Emergency Blood Donor Finder | Global Search Entry",
       description:
-        "Live verified donor counts, active requests, and global organ donor registry access with city-intent discovery.",
+        "Explore active blood donor listings, current requests and the organ donor directory by city.",
       url: "https://bloodnet.live/global-search-entry",
     },
   };
@@ -74,8 +74,8 @@ export default async function GlobalSearchEntryPage() {
         <section className="mt-4 rounded-[8px] bg-gray-900 p-4 text-white shadow-card">
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-[8px] border border-white/15 bg-white/5 p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-white/70">Verified Donors</p>
-              <p className="mt-1 text-3xl font-semibold">{stats.verifiedDonors.toLocaleString()}</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-white/70">Active Individual Blood Listings</p>
+              <p className="mt-1 text-3xl font-semibold">{stats.individualBloodListings.toLocaleString()}</p>
             </div>
             <div className="rounded-[8px] border border-white/15 bg-white/5 p-4">
               <p className="text-xs font-bold uppercase tracking-wide text-white/70">Successful Transplants</p>

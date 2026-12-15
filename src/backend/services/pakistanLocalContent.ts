@@ -1,3 +1,4 @@
+import { getActiveBloodDonorCounts } from './donorCounts';
 import {cache} from 'react';
 import {Prisma} from '@prisma/client';
 import {getPrisma} from '../config/db';
@@ -54,7 +55,7 @@ export async function pakistanLocalContent(area:PakistanArea,city?:string,previe
  for(const key of hidden)for(const id of map[key]||[])if(override.sections?.[id]?.hidden===undefined)sections[id]={...sections[id],hidden:true};
  return {config,regional,modified:new Date(Math.max(defaults?.modified?.getTime()||0,local?.modified?.getTime()||0,regional?new Date(regional.updatedAt).getTime():0))};
 }
-export type PakistanCoverage={registered:number;manual:number;organizations:number;worldwide:number;unresolved:number;available:boolean};
+export type PakistanCoverage={registered:number;manual:number;organizations:number;worldwideListings:number;unresolved:number;available:boolean};
 export const pakistanCoverage=cache(async(area:PakistanArea,legacy=false):Promise<PakistanCoverage>=>{
  try{
  const cities=area.kind==='region'&&!legacy?PAKISTAN_CITIES.filter(city=>city.regionId===area.id):[area];
@@ -67,6 +68,6 @@ export const pakistanCoverage=cache(async(area:PakistanArea,legacy=false):Promis
  ) SELECT kind,key,city,lat,lng FROM locations WHERE LOWER(TRIM(country))='pakistan' AND LOWER(TRIM(city)) IN (${Prisma.join(labels)})`;
  const mapped=legacy||area.kind==='legacy'?rows:rows.filter(row=>cities.some(city=>matchesPakistanCity(city,row)));
  const n=(kind:string)=>new Set(mapped.filter(r=>r.kind===kind).map(r=>r.key)).size;
- return {registered:n('registered'),manual:n('manual'),organizations:n('organizations'),worldwide:await getPrisma().user.count(),unresolved:rows.length-mapped.length,available:true};
- }catch{return {registered:0,manual:0,organizations:0,worldwide:0,unresolved:0,available:false};}
+ return {registered:n('registered'),manual:n('manual'),organizations:n('organizations'),worldwideListings:(await getActiveBloodDonorCounts()).total,unresolved:rows.length-mapped.length,available:true};
+ }catch{return {registered:0,manual:0,organizations:0,worldwideListings:0,unresolved:0,available:false};}
 });

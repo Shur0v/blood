@@ -5,7 +5,7 @@ const load=createRequire(path.resolve(process.env.BLOODNET_UI_TEST_PACKAGE||'pac
 const {JSDOM}=load('jsdom');
 import {pathToFileURL} from 'node:url';
 const dom=new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>',{url:'http://localhost',pretendToBeVisual:true});
-for(const key of ['window','document','HTMLElement','Element','SVGElement','Node','Event','MouseEvent','MutationObserver'])globalThis[key]=dom.window[key];
+for(const key of ['window','document','HTMLElement','Element','SVGElement','Node','Event','MouseEvent','KeyboardEvent','MutationObserver'])globalThis[key]=dom.window[key];
 Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configurable:true});
 globalThis.getComputedStyle=dom.window.getComputedStyle.bind(dom.window);globalThis.requestAnimationFrame=dom.window.requestAnimationFrame.bind(dom.window);globalThis.cancelAnimationFrame=dom.window.cancelAnimationFrame.bind(dom.window);
 window.matchMedia=()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -17,7 +17,8 @@ const {default:AuthModal}=await import(pathToFileURL(process.cwd()+'/src/compone
 globalThis.screen=window.screen;globalThis.localStorage=window.localStorage;
 const root=createRoot(document.getElementById('root'));let requests=[],resultCode='',lateConflict=false,successes=0;
 const city={city:'Dhaka',country:'Bangladesh',formatted_location:'Dhaka, Bangladesh',latitude:23.81,longitude:90.41,provider_place_id:'test-dhaka',token:'test-location-proof'};
-globalThis.fetch=async(url,init={})=>{if(String(url).includes('/location/ip'))return Response.json({success:true,data:{country:'Bangladesh',city:'Dhaka',lat:23.81,lng:90.41}});if(/\/location\/(cities|signup)/.test(String(url)))return Response.json({success:true,data:[city]});requests.push({url:String(url),body:JSON.parse(init.body)});if(resultCode==='EXISTING_ACCOUNT')return Response.json(String(url).endsWith('/request')?{existingAccount:true,mode:'login',message:'This email already has an account. Enter the code to access your existing account.'}:{user:{id:'original-account',name:'Existing donor'}});if(lateConflict&&String(url).endsWith('/request'))return Response.json({message:'OTP dispatched'});const error=resultCode==='EMAIL_ALREADY_REGISTERED'?'This email address is already registered. Please log in instead.':resultCode==='PHONE_ALREADY_REGISTERED'?'This phone number is already linked to an account. Please log in with your registered email address.':'Too many attempts. Please try again later.';return Response.json(resultCode==='RATE_LIMIT'?{message:error}:{error,code:resultCode},{status:resultCode==='RATE_LIMIT'?429:409});};
+const indiaFixture = process.env.BLOODNET_TEST_PHONE_COUNTRY === 'IN';
+globalThis.fetch=async(url,init={})=>{if(String(url).includes('/location/ip'))return Response.json({success:true,data:{country:indiaFixture?'India':'Bangladesh',city:indiaFixture?'Kolkata':'Dhaka',lat:23.81,lng:90.41}});if(/\/location\/(cities|signup)/.test(String(url)))return Response.json({success:true,data:[city]});requests.push({url:String(url),body:JSON.parse(init.body)});if(resultCode==='EXISTING_ACCOUNT')return Response.json(String(url).endsWith('/request')?{existingAccount:true,mode:'login',message:'This email already has an account. Enter the code to access your existing account.'}:{user:{id:'original-account',name:'Existing donor'}});if(lateConflict&&String(url).endsWith('/request'))return Response.json({message:'OTP dispatched'});const error=resultCode==='EMAIL_ALREADY_REGISTERED'?'This email address is already registered. Please log in instead.':resultCode==='PHONE_ALREADY_REGISTERED'?'This phone number is already linked to an account. Please log in with your registered email address.':'Too many attempts. Please try again later.';return Response.json(resultCode==='RATE_LIMIT'?{message:error}:{error,code:resultCode},{status:resultCode==='RATE_LIMIT'?429:409});};
 const click=async el=>{assert.ok(el);await act(async()=>el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})));};
 const button=text=>Array.from(document.querySelectorAll('button')).find(el=>el.textContent.trim()===text);
 const fill=async(el,value)=>{assert.ok(el);await act(async()=>{Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set.call(el,value);el.dispatchEvent(new Event('input',{bubbles:true}));});};
@@ -28,7 +29,12 @@ for(const [code,late] of [['EMAIL_ALREADY_REGISTERED',false],['PHONE_ALREADY_REG
  await click(button('Select your date of birth'));await click(button('Confirm Date of Birth'));
  await fill(document.getElementById('auth-city'),'Dhaka');await act(async()=>new Promise(resolve=>setTimeout(resolve,500)));await click(button('DhakaBangladesh'));
  await click(document.querySelector('[aria-label="Blood group"]'));await click(button('O-'));
- await click(document.querySelector('[aria-label="Phone country"]'));await click(button('Bangladesh (+880)'));
+ const phoneCountry = document.querySelector('[aria-label="Phone country"]');
+ assert.match(phoneCountry.textContent, indiaFixture ? /India \(\+91\)/ : /Bangladesh \(\+880\)/);
+ await act(async()=>phoneCountry.dispatchEvent(new KeyboardEvent('keydown',{key:'Backspace',bubbles:true,cancelable:true})));
+ assert.match(phoneCountry.textContent,/Select country/);
+ assert.equal(document.querySelector('[aria-label="Local phone number"]'),null);
+ await click(button('Bangladesh (+880)'));
  await fill(document.querySelector('input[placeholder="Enter local number"]'),'1712345678');
  assert.equal(document.querySelector('button[type=submit]').disabled,false);
  await act(async()=>document.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));

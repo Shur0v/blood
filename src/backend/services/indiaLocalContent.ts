@@ -54,7 +54,7 @@ export async function indiaLocalContent(area:IndiaArea,city?:string,preview?:Ind
  for(const key of hidden)for(const id of map[key]||[])if(override.sections?.[id]?.hidden===undefined)sections[id]={...sections[id],hidden:true};
  return {config,regional,modified:new Date(Math.max(defaults?.modified?.getTime()||0,local?.modified?.getTime()||0,regional?new Date(regional.updatedAt).getTime():0))};
 }
-export type IndiaCoverage={registered:number;manual:number;organizations:number;worldwide:number;unresolved:number;available:boolean};
+export type IndiaCoverage={registered:number;manual:number;organizations:number;unresolved:number;available:boolean};
 export const indiaCoverage=cache(async(area:IndiaArea,legacy=false):Promise<IndiaCoverage>=>{
  try{
  const cities=area.kind==='state'&&!legacy?INDIA_CITIES.filter(city=>city.stateId===area.id):[area];
@@ -67,6 +67,6 @@ export const indiaCoverage=cache(async(area:IndiaArea,legacy=false):Promise<Indi
  ) SELECT kind,key,city,lat,lng FROM locations WHERE LOWER(TRIM(country))='india' AND LOWER(TRIM(city)) IN (${Prisma.join(labels)})`;
  const mapped=legacy||area.kind==='legacy'?rows:rows.filter(row=>cities.some(city=>matchesIndiaCity(city,row)));
  const n=(kind:string)=>new Set(mapped.filter(r=>r.kind===kind).map(r=>r.key)).size;
- return {registered:n('registered'),manual:n('manual'),organizations:n('organizations'),worldwide:await getPrisma().user.count(),unresolved:rows.length-mapped.length,available:true};
- }catch{return {registered:0,manual:0,organizations:0,worldwide:0,unresolved:0,available:false};}
+ return {registered:n('registered'),manual:n('manual'),organizations:n('organizations'),unresolved:rows.length-mapped.length,available:true};
+ }catch{return {registered:0,manual:0,organizations:0,unresolved:0,available:false};}
 });

@@ -27,6 +27,7 @@ const QuerySchema = z.object({
 
 interface PublicDonorRow {
   internal_lat: number; internal_lng: number;
+  internal_area: string | null;
   id: string;
   name: string;
   blood_group: string | null;
@@ -45,6 +46,12 @@ interface PublicDonorRow {
 
 interface CountRow {
   total: bigint | number | string;
+}
+
+function getImportedAreaName(health: Prisma.JsonValue) {
+  if (!health || typeof health !== 'object' || Array.isArray(health)) return null;
+  const area = health.importArea;
+  return area && typeof area === 'object' && !Array.isArray(area) && typeof area.name === 'string' ? area.name : null;
 }
 
 export async function GET(req: Request) {
@@ -134,6 +141,7 @@ export async function GET(req: Request) {
             COALESCE(mbd.name, 'BloodNet Donor') ILIKE ${searchLike}
             OR mbd.location_city ILIKE ${searchLike}
             OR mbd.location_country ILIKE ${searchLike}
+            OR (mbd.health_data #>> '{importArea,name}') ILIKE ${searchLike}
             OR mbd.mobile ILIKE ${searchLike}
           )
         `
@@ -185,6 +193,7 @@ export async function GET(req: Request) {
           COALESCE(sc.city, u.location_city) AS location_city,
           COALESCE(sc.country, u.location_country) AS location_country,
           COALESCE(sc.lat,u.location_lat) AS internal_lat, COALESCE(sc.lng,u.location_lng) AS internal_lng,
+          NULL::text AS internal_area,
           u.mobile,
           u.verification_status,
           CASE
@@ -225,6 +234,7 @@ export async function GET(req: Request) {
           mbd.location_city,
           mbd.location_country,
           mbd.location_lat AS internal_lat, mbd.location_lng AS internal_lng,
+          mbd.health_data #>> '{importArea,name}' AS internal_area,
           mbd.mobile,
           mbd.verification_status,
           CASE
@@ -252,6 +262,7 @@ export async function GET(req: Request) {
           cd.location_city,
           cd.location_country,
           cd.location_lat AS internal_lat, cd.location_lng AS internal_lng,
+          NULL::text AS internal_area,
           cd.mobile,
           cd.verification_status,
           NULL::text AS hemoglobin,
@@ -286,7 +297,7 @@ export async function GET(req: Request) {
         ${communityFilterBySearch}
       ) AS donors
       ORDER BY
-        ${preferSearch&&searchLike?Prisma.sql`CASE WHEN LOWER(TRIM(donors.location_city))=LOWER(TRIM(${search||''})) OR LOWER(TRIM(donors.location_country))=LOWER(TRIM(${search||''})) THEN -1 WHEN donors.name ILIKE ${searchLike} OR donors.location_city ILIKE ${searchLike} OR donors.location_country ILIKE ${searchLike} OR donors.mobile ILIKE ${searchLike} THEN 0 ELSE 1 END`:Prisma.sql`0::integer`} ASC,
+        ${preferSearch&&searchLike?Prisma.sql`CASE WHEN LOWER(TRIM(donors.location_city))=LOWER(TRIM(${search||''})) OR LOWER(TRIM(donors.location_country))=LOWER(TRIM(${search||''})) OR LOWER(TRIM(donors.internal_area))=LOWER(TRIM(${search||''})) THEN -1 WHEN donors.name ILIKE ${searchLike} OR donors.location_city ILIKE ${searchLike} OR donors.location_country ILIKE ${searchLike} OR donors.internal_area ILIKE ${searchLike} OR donors.mobile ILIKE ${searchLike} THEN 0 ELSE 1 END`:Prisma.sql`0::integer`} ASC,
         ${expand?Prisma.sql`CASE WHEN LOWER(TRIM(donors.location_country))=LOWER(TRIM(${selectedCountry||''})) THEN CASE WHEN LOWER(TRIM(donors.location_city))=LOWER(TRIM(${viewerCity||''})) THEN 0 ELSE 1 END ELSE 2 END`:Prisma.sql`0::integer`} ASC,
         CASE WHEN ${localFreshness} THEN CASE WHEN ${hasCommunityKeyword} AND donors.is_community THEN -1 WHEN donors.source_type='REGISTERED' THEN 0 WHEN donors.source_type='MANUAL' THEN 1 ELSE 2 END ELSE 0 END ASC,
         CASE WHEN ${localFreshness} THEN donors.created_at ELSE NULL END DESC,
@@ -310,7 +321,7 @@ export async function GET(req: Request) {
 
     const hasMore = rows.length > limit;
     const data = rows.slice(0, limit);
-    const publicData = data.map(({internal_lat,internal_lng,...row})=>row);
+    const publicData = data.map(({internal_lat,internal_lng,internal_area,...row})=>row);
 
     const totalRows = await prisma.$queryRaw<CountRow[]>(Prisma.sql`
       SELECT (
@@ -423,7 +434,7 @@ export async function GET(req: Request) {
             }
           : {}),
       };
-      const manualWhere = {
+      const manualWhere: Prisma.ManualBloodDonorWhereInput = {
         is_active_donor: true,
         ...(normalizedCountry ? { location_country: { equals: normalizedCountry, mode: 'insensitive' as const } } : {}),
         ...(bloodGroup ? { blood_group: bloodGroup } : {}),
@@ -434,6 +445,7 @@ export async function GET(req: Request) {
                 { location_city: { contains: q, mode: 'insensitive' as const } },
                 { location_country: { contains: q, mode: 'insensitive' as const } },
                 { mobile: { contains: q, mode: 'insensitive' as const } },
+                { health_data: { path: ['importArea', 'name'], string_contains: q, mode: 'insensitive' } },
               ],
             }
           : {}),
@@ -487,6 +499,7 @@ export async function GET(req: Request) {
           blood_group: u.blood_group,
           location_city:u.discoveryCity?.city||u.location_city,
           internal_lat:u.discoveryCity?.lat??u.location_lat, internal_lng:u.discoveryCity?.lng??u.location_lng,
+          internal_area: null,
           location_country:u.discoveryCity?.country||u.location_country,
           mobile: u.mobile,
           verification_status: u.verification_status,
@@ -506,6 +519,7 @@ export async function GET(req: Request) {
           name: m.name || 'BloodNet Donor',
           blood_group: m.blood_group,
           internal_lat:m.location_lat,internal_lng:m.location_lng,
+          internal_area: getImportedAreaName(m.health_data),
           location_city: m.location_city,
           location_country: m.location_country,
           mobile: m.mobile,
@@ -526,6 +540,7 @@ export async function GET(req: Request) {
           name: c.organization_name,
           blood_group: null,
           internal_lat:c.location_lat,internal_lng:c.location_lng,
+          internal_area: null,
           location_city: c.location_city,
           location_country: c.location_country,
           mobile: c.mobile,
@@ -543,7 +558,7 @@ export async function GET(req: Request) {
       const slice = merged.slice(safeOffset, safeOffset + limit + 1);
       const hasMore = slice.length > limit;
       const data = slice.slice(0, limit);
-      const publicData = data.map(({internal_lat,internal_lng,...row})=>row);
+      const publicData = data.map(({internal_lat,internal_lng,internal_area,...row})=>row);
       const total = userCount + manualCount + communityCount;
       const globalTotal = globalCounts.total;
 

@@ -11,8 +11,7 @@ export const getResearchSnapshot = cache(async ():Promise<ResearchSnapshot>=>{
     return {available:true,locations,retrievedAt,recordUpdatedAt:locations.length?new Date(Math.max(...locations.map(row=>row.updatedAt.getTime()))).toISOString():null,
       metrics:[
         {label:'Worldwide active entries',value:counts.total,note:'Active registered, manual and community source entries, counted once per listing.'},
-        {label:'Active registered accounts',value:counts.registered,note:'Registered accounts with active donor status; not completed donations.'},
-        {label:'Manual donor entries',value:counts.manual,note:'Active manually maintained blood listings.'},
+        {label:'Active individual blood donor listings',value:counts.registered+counts.manual,note:'Active blood listings from donor accounts and manually added records.'},
         {label:'Community listings',value:counts.community,note:'Active organisation or community listings; not a headcount of individuals.'},
         {label:'Cities represented',value:locations.length,note:'Country/city pairs with participating blood or organ entries.'},
       ]};

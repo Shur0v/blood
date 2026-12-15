@@ -259,22 +259,23 @@ export const getRelatedBloodGroups = (current: BloodGroup) => BLOOD_GROUPS.filte
 // Share one snapshot across the layout and regional page in this render only.
 export const getPublicBotStats = cache(async () => {
   const prisma = getPrisma();
-  const [counts, locations, manualOrganDonors, activePledges, verifiedOrganRequests, totalRegisteredAccounts] = await Promise.all([
+  const [counts, locations, manualOrganDonors, activePledges, verifiedOrganRequests] = await Promise.all([
     getActiveBloodDonorCounts(), getDonorLocations(), prisma.manualOrganDonor.count(),
     prisma.organPledge.count({where:{is_active:true,User:{is_active_donor:true}}}),
-    prisma.organRequest.count({where:{status:'VERIFIED'}}), prisma.user.count(),
+    prisma.organRequest.count({where:{status:'VERIFIED'}}),
   ]);
   return {
-    schemaVersion:3,
-    // Retain established fields, with their literal registered-account meaning.
-    registeredUsers:counts.registered, registeredDonors:counts.registered,
-    totalRegisteredAccounts, activeRegisteredAccounts:counts.registered,
-    registeredAccounts:counts.registered, manualDonorEntries:counts.manual, communityListings:counts.community,
+    schemaVersion:4,
+    individualBloodListings:counts.registered+counts.manual, communityListings:counts.community,
     activeBloodDonors:counts.total, totalListingCount:counts.total,
     organDonorEntries:manualOrganDonors+activePledges, verifiedOrganRequests,
     activeCountries:new Set(locations.map(row=>row.country.toLowerCase())).size, activeCities:locations.length,
-    countDefinitions:{totalRegisteredAccounts:'All platform user accounts, including inactive accounts.',activeRegisteredAccounts:'Registered accounts currently marked active donors.',manualDonorEntries:'Active manually maintained individual donor listings; these are not platform accounts.',communityListings:'Active community or organisation listings; these are not a count of people.',totalListingCount:'Sum of active registered accounts, manual entries and community listings, counted once per source record.'},
-    publicCountingPolicy:'Registered account totals count platform user accounts. The directory total combines active registered accounts, manual donor entries and community organisation listings. Each source listing is counted once, not once per service city. Community listings are not a headcount of individuals. Geographic coverage includes participating blood and organ entries. Counts are not completed donations or available blood units.',
+    countDefinitions:{
+      individualBloodListings:'Active individual blood donor listings from donor accounts and manually added records.',
+      communityListings:'Active community or organisation listings.',
+      totalListingCount:'Active individual blood donor and community listings, counted once per source record.',
+    },
+    publicCountingPolicy:'BloodNet counts each active blood-directory listing once across all its service cities. Geographic coverage includes participating blood and organ entries. Listing counts describe directory records and do not measure completed donations or available blood units.',
     lastUpdated:locations.length?new Date(Math.max(...locations.map(row=>row.updatedAt.getTime()))).toISOString():null,
     generatedAt:new Date().toISOString(),
   };

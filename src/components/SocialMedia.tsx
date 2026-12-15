@@ -144,7 +144,7 @@ export default function SocialMedia() {
             <div className="mb-8 grid w-full min-w-0 gap-3 sm:grid-cols-3">
               <CommunityFeature
                 icon={<Users className="h-5 w-5" />}
-                title={network?network.totalRegisteredAccounts.toLocaleString()+' accounts worldwide':'Global community'}
+                title={network?network.totalListingCount.toLocaleString()+' donor listings worldwide':'Global community'}
                 desc={communityData.joinCommunityMembersDesc}
               />
               <CommunityFeature
@@ -188,7 +188,7 @@ export default function SocialMedia() {
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-xs leading-5 text-slate-600">
-                  {network?network.totalRegisteredAccounts.toLocaleString()+' registered accounts worldwide':'A shared network for local connections'}
+                  {network?network.totalListingCount.toLocaleString()+' donor listings worldwide':'A shared network for local connections'}
                 </span>
                 <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />

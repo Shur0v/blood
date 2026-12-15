@@ -78,11 +78,16 @@ function closeWord(input: string, candidate: string) {
 export function matchesLocationQuery(place: NeighborhoodSelection & SearchEvidence, query: string, fuzzy = true): boolean {
   const explicit = explicitLocationCountry(query);
   if (explicit && explicit.code !== locationCountry(place.country)?.code) return false;
-  const queryParts = withoutExplicitCountry(query).split(',').map(normalizeLocation).filter(Boolean);
-  if (queryParts.length > 1 && ![place.city, place.district || '', place.state || ''].some(value => normalizeLocation(value).startsWith(queryParts[1]))) return false;
-  const text = normalizeLocation(withoutExplicitCountry(query));
+  const localityText = (value: string) => {
+    const normalized = normalizeLocation(value);
+    return locationCountry(place.country)?.code === 'bd' ? normalized.replace(/\bcomilla\b/g, 'cumilla') : normalized;
+  };
+  const withoutCountry = withoutExplicitCountry(query);
+  const queryParts = withoutCountry.split(',').map(localityText).filter(Boolean);
+  if (queryParts.length > 1 && ![place.city, place.district || '', place.state || ''].some(value => localityText(value).startsWith(queryParts[1]))) return false;
+  const text = localityText(withoutCountry);
   if (!text) return false;
-  const names = normalizeLocation([place.registrationArea?.name, place.city, place.district, place.state, ...(place.searchNames || [])].filter(Boolean).join(' '));
+  const names = localityText([place.registrationArea?.name, place.city, place.district, place.state, ...(place.searchNames || [])].filter(Boolean).join(' '));
   const words = names.split(' ');
   return text.split(' ').every(word => words.some(part => fuzzy ? closeWord(word, part) : part.startsWith(word))) ||
     (fuzzy && text.length >= 3 && (place.providerConfidence || 0) >= 0.85);
@@ -203,7 +208,7 @@ async function verifiedProviderSelections(text: string, apiKey: string, context:
   return { data: output, limited };
 }
 
-export async function searchLocations(text: string, context?: NeighborhoodContext, includeAreas = true) {
+async function searchLocationCandidates(text: string, context: NeighborhoodContext | undefined, includeAreas: boolean) {
   const apiKey = process.env.GEOAPIFY_API_KEY;
   const cacheKey = JSON.stringify([normalizeLocation(text), context, includeAreas, apiKey]);
   let provider: RankedSelection[] = [], unavailable = !apiKey, providerLimited = false;
@@ -252,7 +257,31 @@ export async function searchLocations(text: string, context?: NeighborhoodContex
     const { registrationArea, ...city } = place;
     ordered.push(city);
   }
-  return { data: ordered.map(({ point, searchNames, providerConfidence, ...place }) => ({ ...place, selectionId: place.registrationArea?.placeId || place.provider_place_id, corrected: !matchesLocationQuery(place, text, false) })), unavailable, limited: providerLimited };
+  return { data: ordered, unavailable, limited: providerLimited };
+}
+
+export async function searchLocations(text: string, context?: NeighborhoodContext, includeAreas = true) {
+  const result = await searchLocationCandidates(text, context, includeAreas);
+  return { ...result, data: result.data.map(({ point, searchNames, providerConfidence, ...place }) => ({ ...place, selectionId: place.registrationArea?.placeId || place.provider_place_id, corrected: !matchesLocationQuery(place, text, false) })) };
+}
+
+export async function resolveCsvLocation(city: string, country?: string, area?: string) {
+  const countryCode = locationCountry(country)?.code;
+  const scopeName = (value: string) => {
+    const name = normalizeLocation(value);
+    return countryCode === 'bd' && name === 'comilla' ? 'cumilla' : name;
+  };
+  const candidates = await searchLocationCandidates(area ? `${area}, ${city}, ${country}` : [city, country].filter(Boolean).join(', '), { country, countryCode }, Boolean(area));
+  const matches = candidates.data.filter(candidate =>
+    scopeName(candidate.city) === scopeName(city) &&
+    (area ? Boolean(candidate.registrationArea && [candidate.registrationArea.name, ...(candidate.searchNames || [])]
+      .some(name => normalizeLocation(name) === normalizeLocation(area))) : !candidate.registrationArea));
+  if (matches.length !== 1) return null;
+  const place = matches[0];
+  return {
+    city: place.city, country: place.country, cityPlaceId: place.provider_place_id,
+    area: place.registrationArea, latitude: place.point?.lat ?? place.latitude, longitude: place.point?.lng ?? place.longitude,
+  };
 }
 
 export async function lookupNeighborhoods(text: string, context?: NeighborhoodContext): Promise<NeighborhoodSelection[]> {

@@ -133,7 +133,6 @@ export default async function RootLayout({
             aria-label="Current public BloodNet network statistics"
             className="sr-only"
             data-active-blood-donors={publicBotStats.activeBloodDonors}
-            data-registered-users={publicBotStats.registeredDonors}
             data-active-countries={publicBotStats.activeCountries}
             data-active-cities={publicBotStats.activeCities}
             data-organ-donor-entries={publicBotStats.organDonorEntries}
@@ -141,9 +140,7 @@ export default async function RootLayout({
             data-last-updated={publicBotStats.lastUpdated}
           >
             <h2>Current public BloodNet network statistics</h2>
-            <p>Total registered accounts worldwide: {publicBotStats.totalRegisteredAccounts}</p>
-            <p>Active registered donor accounts: {publicBotStats.registeredAccounts}</p>
-            <p>Manual donor entries: {publicBotStats.manualDonorEntries}</p>
+            <p>Active individual blood donor listings: {publicBotStats.individualBloodListings}</p>
             <p>Community organisation listings: {publicBotStats.communityListings}</p>
             <p>Active donor entries: {publicBotStats.activeBloodDonors}</p>
             <p>Active countries: {publicBotStats.activeCountries}</p>

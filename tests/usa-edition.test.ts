@@ -38,7 +38,7 @@ test('USA registry has 70 distinct component functions and 14 fixed 3+9 area rec
  assert.equal(new Set(USA_AREAS.flatMap(area=>area.recipe)).size,50,'Every reserved component is used');
 });
 test('every reserved section has useful distinct copy and renderable semantic content',()=>{
- const area=USA_AREAS[1],context:UsaContext={area,place:area.name,config:{},coverage:{registered:0,manual:0,organizations:0,worldwide:0,available:true,unresolved:0},locations:[],publishedAreas:[],regional:null};
+ const area=USA_AREAS[1],context:UsaContext={area,place:area.name,config:{},coverage:{registered:0,manual:0,organizations:0,worldwideListings:0,available:true,unresolved:0},locations:[],publishedAreas:[],regional:null};
  const texts=new Set<string>();for(const id of USA_LOCAL_IDS){const copy=USA_LOCAL_COPY[id];assert.ok(copy.text.trim().length>0,id);assert.ok(copy.items.length>=2);assert.ok(!texts.has(copy.text));texts.add(copy.text);const html=renderToStaticMarkup(React.createElement(USA_LOCAL_COMPONENTS[id],{context}));assert.ok(html.includes('data-us-component="'+id+'"'));assert.ok(html.includes('<h2'));assert.ok(!html.includes('undefined'));}
 });
 test('USA content rejects arbitrary components, hidden discovery, dangerous URLs and oversized text',()=>{

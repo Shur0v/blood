@@ -9,7 +9,7 @@ import {PAKISTAN_LOCAL_COPY} from '../src/lib/pakistanLocalCopy';
 import type {PakistanContext} from '../src/components/pakistan/local/types';
 import {analyticsPagePath} from '../src/lib/analytics';
 Object.assign(globalThis,{React});
-const context:PakistanContext={area:PAKISTAN_CITIES[0],config:{},coverage:{registered:0,manual:0,organizations:1,worldwide:100,unresolved:0,available:true},locations:[],published:PAKISTAN_AREAS,regional:null,city:'Lahore',mode:'blood',legacy:false,articles:[]};
+const context:PakistanContext={area:PAKISTAN_CITIES[0],config:{},coverage:{registered:0,manual:0,organizations:1,worldwideListings:100,unresolved:0,available:true},locations:[],published:PAKISTAN_AREAS,regional:null,city:'Lahore',mode:'blood',legacy:false,articles:[]};
 test('Pakistan library has sixty distinct registrations and fixed twelve-section compositions',()=>{
  assert.equal(Object.keys(PAKISTAN_COMPONENTS).length,60);assert.equal(new Set(Object.values(PAKISTAN_COMPONENTS)).size,60);assert.equal(PAKISTAN_RESERVED.length,57);assert.equal(PAKISTAN_REGIONS.length,7);assert.equal(PAKISTAN_CITIES.length,24);
  for(const recipe of Object.values(PAKISTAN_RECIPES)){assert.ok(PakistanRecipeSchema.safeParse(recipe).success);assert.equal(recipe.length+3,12);}
@@ -36,5 +36,5 @@ test('bounded configuration rejects executable content, unknown sections, arbitr
  for(const value of [{html:'<script>x</script>'},{title:'<img src=x>'},{urduLabel:'x'.repeat(101)},{recipe:Array(9).fill('local-faq')},{sections:{introduction:{hidden:true}}},{sections:{unknown:{title:'x'}}},{resources:['https://evil.invalid']}])assert.equal(PakistanConfigSchema.safeParse(value).success,false);
  assert.ok(PakistanConfigSchema.safeParse({urduLabel:'لاہور',sections:{'local-faq':{variant:'mint',hidden:true}}}).success);
  assert.equal(analyticsPagePath('pakistan > preview > lahore'),null);
- const intro=renderToStaticMarkup(React.createElement(PAKISTAN_COMPONENTS.introduction,{context}));assert.ok(intro.includes('lang="ur" dir="rtl"'));assert.ok(intro.includes('Registered accounts worldwide'));assert.ok(intro.includes('organization-only'));const failure=renderToStaticMarkup(React.createElement(PAKISTAN_COMPONENTS.introduction,{context:{...context,coverage:{...context.coverage,available:false}}}));assert.ok(failure.includes('Coverage could not be loaded'));assert.ok(!failure.includes('Registered accounts worldwide'));
+ const intro=renderToStaticMarkup(React.createElement(PAKISTAN_COMPONENTS.introduction,{context}));assert.ok(intro.includes('lang="ur" dir="rtl"'));assert.ok(intro.includes('Active blood-directory listings worldwide'));assert.ok(intro.includes('organization-only'));const failure=renderToStaticMarkup(React.createElement(PAKISTAN_COMPONENTS.introduction,{context:{...context,coverage:{...context.coverage,available:false}}}));assert.ok(failure.includes('Coverage could not be loaded'));assert.ok(!failure.includes('Active blood-directory listings worldwide'));
 });

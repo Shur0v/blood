@@ -1,3 +1,4 @@
+import { getActiveBloodDonorCounts } from './donorCounts';
 import {cache} from 'react';
 import {Prisma} from '@prisma/client';
 import {getPrisma} from '../config/db';
@@ -47,7 +48,7 @@ export async function usaContent(area?:UsaArea,preview?:UsaConfig){
   return {config,regional,modified:local?.modified||country?.modified||null};
 }
 
-export type UsaCoverage={registered:number;manual:number;organizations:number;worldwide:number;available:boolean;unresolved:number};
+export type UsaCoverage={registered:number;manual:number;organizations:number;worldwideListings:number;available:boolean;unresolved:number};
 // Primary and service-city registrations are de-duplicated by account, never summed by city.
 export const getUsaCoverage=cache(async(area?:UsaArea):Promise<UsaCoverage>=>{
   try{
@@ -60,9 +61,9 @@ export const getUsaCoverage=cache(async(area?:UsaArea):Promise<UsaCoverage>=>{
         UNION ALL SELECT 'manual',id,location_city,location_country,location_lat,location_lng FROM "ManualBloodDonor" WHERE is_active_donor=true
         UNION ALL SELECT 'organizations',id,location_city,location_country,location_lat,location_lng FROM "CommunityDonor" WHERE is_active=true
       ) SELECT kind,key,city,lat,lng FROM locations WHERE LOWER(TRIM(country))='united states' ${whereCity}`;
-    const worldwide=await getPrisma().user.count();
+    const worldwideListings=(await getActiveBloodDonorCounts()).total;
     const mapped=area?rows.filter(row=>usaRecordMatchesArea(area,row)):rows;
     const n=(kind:string)=>new Set(mapped.filter(row=>row.kind===kind).map(row=>row.key)).size;
-    return {registered:n('registered'),manual:n('manual'),organizations:n('organizations'),worldwide,available:true,unresolved:area?rows.length-mapped.length:0};
-  }catch{return {registered:0,manual:0,organizations:0,worldwide:0,available:false,unresolved:0};}
+    return {registered:n('registered'),manual:n('manual'),organizations:n('organizations'),worldwideListings,available:true,unresolved:area?rows.length-mapped.length:0};
+  }catch{return {registered:0,manual:0,organizations:0,worldwideListings:0,available:false,unresolved:0};}
 });

@@ -192,7 +192,8 @@ async function handleGET(req: Request) {
       data: {
         kpis: {
           totalRegisteredUsers: totalUsers,
-          totalActiveDonors: activeDonorCounts.total,
+          totalActiveDonors: activeDonorCounts.registered + activeDonorCounts.manual,
+          communityListings: activeDonorCounts.community,
           activeDonorSources: activeDonorCounts,
           totalInactiveDonors: inactiveUserDonors,
           organRegistryEntries: userOrganPledges + manualOrganDonors,

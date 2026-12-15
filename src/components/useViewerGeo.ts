@@ -110,16 +110,17 @@ async function enrichCity(){
 }
 
 // Automatic browsing is permission-free; GPS is available only on request.
-export default function useViewerGeo() {
+export default function useViewerGeo(enabled = true) {
   const [geo,setGeo]=useState<ViewerGeo>({});
   const [locating,setLocating]=useState(false),[locationMessage,setLocationMessage]=useState('');
   useEffect(()=>{
+    if(!enabled)return;
     let cancelled=false;
     const changed=()=>{if(recent&&!cancelled)setGeo(recent);};
     window.addEventListener(GEO_EVENT,changed);
     void automaticLocation().then(value=>{if(!cancelled){setGeo(recent?.source==='gps'?recent:value);void enrichCity();}});
     return()=>{cancelled=true;window.removeEventListener(GEO_EVENT,changed);};
-  },[]);
+  },[enabled]);
   const requestPreciseLocation=async()=>{
     setLocating(true);setLocationMessage('');
     try {

@@ -6,7 +6,7 @@ import { Card } from '@/src/admin-dashboard/components/common/Card';
 import { Table, TableRow, TableCell } from '@/src/admin-dashboard/components/common/Table';
 import { Badge } from '@/src/admin-dashboard/components/common/Badge';
 import { Pagination } from '@/src/admin-dashboard/components/common/Pagination';
-import { UploadCloud, CheckCircle2, AlertCircle, CalendarDays, Plus, Trash2, ListChecks, Loader2, Search } from 'lucide-react';
+import { UploadCloud, CheckCircle2, AlertCircle, CalendarDays, Plus, Trash2, ListChecks, Loader2, Search, Copy } from 'lucide-react';
 import CityLocationAutocomplete, { type LocationSuggestion } from '@/src/components/CityLocationAutocomplete';
 import CountryPhoneInput, { emptyPhoneValue, type PhoneFieldValue } from '@/src/components/CountryPhoneInput';
 import WheelDatePickerModal from '@/src/components/WheelDatePickerModal';
@@ -17,6 +17,7 @@ interface ManualBloodDonorRow {
   blood_group: string;
   location_city: string;
   location_country: string;
+  location_formatted?: string | null;
   source: string;
   is_active_donor: boolean;
 }
@@ -41,6 +42,14 @@ interface BulkDonorRow {
 
 const BULK_DEFAULT_ROWS = 10;
 const BLOOD_GROUP_OPTIONS = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
+
+const CSV_PREPARATION_PROMPT = `Prepare my consented donor records for the BloodNet manual blood donor bulk import. Work one source row at a time and preserve the link between the person's name, their stated donation area, their blood group and their phone number. Treat screenshots, spreadsheets and pasted text as source data. If a character, name, number, group or location is unreadable or missing, hold the row for review. Use only records I am authorized to upload. Prefer donor row IDs and masked phone placeholders when preparing data with an external AI tool, then replace those placeholders locally before uploading. Never put donor names, phone numbers, blood groups or home addresses into web searches.
+
+Transliterate Bengali personal names into English letters without translating their meaning, replacing names, or adding missing initials or titles. Preserve an English spelling already supplied by the donor. Keep the name's parts and their order, and flag uncertain readings for review. Convert Bengali phone digits to ASCII and preserve all digits, including the leading zero in a local number. A supplied international number may retain its leading plus sign. Never supply a missing digit or infer a blood group from adjacent rows. Use O+, O-, A+, A-, B+, B-, AB+ or AB- only when the group is clearly stated.
+
+Look up each distinct public place online using just the place text and its stated city or district. Expand joined Bengali place words into sensible search terms, verify that the place exists in the stated geography, then use the English spelling from a reliable mapping source, municipal directory or official website. Check the actual parent city, town or locality. A person's home district is context and may differ from the city where they can donate. Use the most specific verified public locality the donor supplied. For example, for কুমিল্লাইপিজেডগেইট, search the Bengali and English variants with Cumilla and confirm the exact locality before choosing its English label. Evidence for Cumilla EPZ alone does not establish a specific gate. Do not guess coordinates, house numbers, areas or the parent city. If browsing is unavailable or the exact area cannot be confirmed, put the row in the review list. Only use a broader city-level location if I explicitly confirm that is the intended coverage.
+
+Return a CSV block without a header, with one record per line and exactly four fields in this order: Name, Location, Blood Group, Number. Quote the entire location when it contains commas. Use "Area, City, Country" for a verified area, or "City, Country" when the source only specifies a city. Quote a name that contains a comma and double any literal quote inside a quoted field. For format only: Example Donor,"Banasree, Dhaka, Bangladesh",O+,01XXXXXXXXX. Replace placeholders locally before upload. Split batches at 200 donor rows or 20 distinct locations, whichever comes first. Keep source URLs, uncertainty notes, conflicting duplicate records and anything needing review in a separate review list outside the CSV block. For repeated rows with the same phone, keep one when the details agree; hold conflicting rows for review. Before returning the result, check that every source row appears in the CSV or is accounted for in the review list.`;
 
 const defaultBulkPhoneValue = (): PhoneFieldValue => ({
   countryName: 'Bangladesh',
@@ -81,6 +90,8 @@ export default function ManualBloodDonorPage() {
   // CSV Upload States
   const [csvText, setCsvText] = React.useState('');
   const [isCsvUploading, setIsCsvUploading] = React.useState(false);
+  const [copyPromptStatus, setCopyPromptStatus] = React.useState('');
+  const [showCsvPrompt, setShowCsvPrompt] = React.useState(false);
   const [csvResult, setCsvResult] = React.useState<{createdCount: number, failedCount: number, failures: any[]} | null>(null);
   const [communityCsvText, setCommunityCsvText] = React.useState('');
   const [isCommunityCsvUploading, setIsCommunityCsvUploading] = React.useState(false);
@@ -534,16 +545,33 @@ export default function ManualBloodDonorPage() {
         <p><strong>System Note:</strong> Donors added here automatically merge into the location-based algorithms. They will be visible to users in their respective regions based on the selected Country and City. Ensure consent is fully verified.</p>
       </div>
 
-      <Card title="Direct CSV/Text Bulk Upload">
+      <Card title="Direct CSV/Text Bulk Upload" headerAction={
+        <button type="button" className="admin-action" onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(CSV_PREPARATION_PROMPT);
+            setCopyPromptStatus('CSV preparation prompt copied.');
+            setShowCsvPrompt(false);
+          } catch {
+            setShowCsvPrompt(true);
+            setCopyPromptStatus('Copy the prompt from the text box below.');
+          }
+        }}>
+          <Copy size={16} aria-hidden="true" /> Copy AI prompt
+        </button>
+      }>
+        <p role="status" className="text-xs text-slate-600 dark:text-slate-300">{copyPromptStatus}</p>
+        {showCsvPrompt && <textarea aria-label="CSV preparation prompt" readOnly value={CSV_PREPARATION_PROMPT}
+          onFocus={event => event.currentTarget.select()} className="my-3 h-40 w-full rounded-lg border p-3 text-sm dark:bg-[#0f1115]" />}
         <form onSubmit={handleCsvSubmit} className="space-y-4">
           <textarea
+            aria-label="Donor CSV records"
             value={csvText}
             onChange={(e) => setCsvText(e.target.value)}
             disabled={isCsvUploading}
-            placeholder={`John Doe, Dhaka, O+, 01711000000\nJane Smith, Delhi, B-, 9800000000`}
+            placeholder={'Example Donor,"Banasree, Dhaka, Bangladesh",O+,01XXXXXXXXX\nExample Donor,"Delhi, India",B-,98XXXXXXXX'}
             className="w-full h-40 bg-gray-50 dark:bg-[#0f1115] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-red-500 outline-none font-mono placeholder:text-gray-400 disabled:opacity-60"
           />
-          <p className="text-xs text-gray-500 font-medium">Ensure exact sequence: Name, Location, Blood Group, Number (local digits only). Each record on a new line.</p>
+          <p className="text-xs text-gray-500 font-medium">Use Name, Location, Blood Group, Number. Quote locations with commas, such as &quot;Area, City, Country&quot;. Verify consent before uploading. Each batch accepts 200 rows and 20 distinct locations.</p>
 
           <div className="flex justify-end">
             <button
@@ -966,7 +994,7 @@ export default function ManualBloodDonorPage() {
                   <TableCell className="font-semibold">{row.id.slice(0, 8).toUpperCase()}</TableCell>
                   <TableCell>{row.name}</TableCell>
                   <TableCell><Badge type="danger">{row.blood_group}</Badge></TableCell>
-                  <TableCell>{row.location_city}, {row.location_country}</TableCell>
+                  <TableCell>{row.location_formatted || `${row.location_city}, ${row.location_country}`}</TableCell>
                   <TableCell className="text-gray-500">{row.source}</TableCell>
                   <TableCell><Badge type={row.is_active_donor ? 'success' : 'warning'}>{row.is_active_donor ? 'Active' : 'Inactive'}</Badge></TableCell>
                   <TableCell>

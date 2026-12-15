@@ -5,9 +5,10 @@ interface CardProps {
   className?: string;
   onClick?: () => void;
   title?: string;
+  headerAction?: React.ReactNode;
 }
 
-export function Card({ children, className = '', onClick, title }: CardProps) {
+export function Card({ children, className = '', onClick, title, headerAction }: CardProps) {
   // API Integration Note: Cards can be populated from any data fetching hook (useQuery, etc.)
   return (
     <div 
@@ -15,8 +16,9 @@ export function Card({ children, className = '', onClick, title }: CardProps) {
       onClick={onClick}
     >
       {title && (
-        <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-gray-100 dark:border-gray-800">
           <h3 className="font-semibold text-gray-900 dark:text-gray-100">{title}</h3>
+          {headerAction}
         </div>
       )}
       <div className="p-6">

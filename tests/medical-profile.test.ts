@@ -593,7 +593,7 @@ test('SEO locations include active primary/service cities, correct country canon
   assert.ok((await getOrganTypesWithData()).includes('bone-marrow'));
 });
 
-test('admin, public feed, and server statistics share active donor counts across all sources', integration, async () => {
+test('admin separates active individuals from community listings while public feeds count all listings', integration, async () => {
   const db = getPrisma();
   const baseline = await getActiveBloodDonorCounts();
   const patient = await newPatient();
@@ -605,12 +605,14 @@ test('admin, public feed, and server statistics share active donor counts across
   await db.manualBloodDonor.create({ data: { name: 'Inactive test', mobile: randomUUID(), blood_group: 'A+', ...location, is_active_donor: false, source: 'TEST', added_by_admin: 'TEST' } });
   await db.communityDonor.create({ data: { organization_name: randomUUID(), mobile: randomUUID(), ...location, is_active: false, source: 'TEST', added_by_admin: 'TEST' } });
   await db.userServiceCity.create({ data: { user_id: patient.id, city: 'Extra city', country: 'Bangladesh', formatted_location: 'Extra city', lat: 1, lng: 1, provider_place_id: randomUUID(), locked_until: new Date() } });
-  const check = async (total: number) => {
+  const check = async (individuals: number, organizations: number) => {
+    const total = individuals + organizations;
     const response = await dashboardOverview(new Request('http://localhost/api/admin/dashboard-overview', { headers: { authorization: `Bearer ${signToken({ user_id: testAdminId, role: 'ADMIN' })}` } }));
     assert.equal(response.status, 200);
     assert.match(response.headers.get('cache-control') || '', /no-store/);
     const kpis = (await response.json()).data.kpis;
-    assert.equal(kpis.totalActiveDonors, total);
+    assert.equal(kpis.totalActiveDonors, individuals);
+    assert.equal(kpis.communityListings, organizations);
     assert.equal(kpis.activeDonorSources.total, total);
     for (const suffix of ['', '?bloodGroup=O-', '?search=NoMatchingDonor']) {
       const feed = await publicBloodDonors(new Request('http://localhost/api/public/donors' + suffix));
@@ -626,11 +628,11 @@ test('admin, public feed, and server statistics share active donor counts across
     }
   };
   assert.deepEqual(await getActiveBloodDonorCounts(), { registered: baseline.registered + 1, manual: baseline.manual + 1, community: baseline.community + 1, total: baseline.total + 3 });
-  await check(baseline.total + 3);
+  await check(baseline.registered + baseline.manual + 2, baseline.community + 1);
   await db.communityDonor.update({ where: { id: community.id }, data: { is_active: false } });
   await db.manualBloodDonor.update({ where: { id: manual.id }, data: { is_active_donor: false } });
   await db.user.update({ where: { id: patient.id }, data: { is_active_donor: false } });
-  await check(baseline.total);
+  await check(baseline.registered + baseline.manual, baseline.community);
 });
 
 test('local donor lists isolate countries, preserve newest-first filters and use matching service locations', integration, async () => {
@@ -1196,13 +1198,13 @@ test('patient ID visibility defaults hidden, is admin-only and streams without c
 });
 
 
-test('public statistics use registered, manual and community definitions with shared geographic coverage',integration,async()=>{
+test('public statistics use directory totals without a worldwide account breakdown',integration,async()=>{
  const db=getPrisma(),counts=await getActiveBloodDonorCounts(),locations=await getDonorLocations(),stats=await getPublicBotStats();
- assert.equal(stats.registeredAccounts,counts.registered);assert.equal(stats.registeredUsers,counts.registered);assert.equal(stats.registeredDonors,counts.registered);
- assert.equal(stats.manualDonorEntries,counts.manual);assert.equal(stats.communityListings,counts.community);assert.equal(stats.totalListingCount,counts.total);assert.equal(stats.activeBloodDonors,counts.total);
+ assert.equal(stats.individualBloodListings,counts.registered+counts.manual);assert.equal(stats.communityListings,counts.community);assert.equal(stats.totalListingCount,counts.total);assert.equal(stats.activeBloodDonors,counts.total);
  assert.equal(stats.activeCities,locations.length);assert.equal(stats.activeCountries,new Set(locations.map(r=>r.country.toLowerCase())).size);
  assert.equal(stats.organDonorEntries,await db.manualOrganDonor.count()+await db.organPledge.count({where:{is_active:true,User:{is_active_donor:true}}}));
- const state=await(await siteState()).json();for(const key of ['registeredAccounts','manualDonorEntries','communityListings','totalListingCount','activeCountries','activeCities'])assert.equal(state.publicNetwork[key],stats[key as keyof typeof stats]);
+ const state=await(await siteState()).json();for(const key of ['individualBloodListings','communityListings','totalListingCount','activeCountries','activeCities'])assert.equal(state.publicNetwork[key],stats[key as keyof typeof stats]);
+ for(const key of ['totalRegisteredAccounts','activeRegisteredAccounts','registeredAccounts','registeredUsers','registeredDonors','manualDonorEntries','individualDonorRecords'])assert.equal(Object.hasOwn(state.publicNetwork,key),false);
 });
 
 test('nearby SQL and recovery ordering agree beyond the first candidate window and never expose coordinates',integration,async()=>{
@@ -1421,9 +1423,9 @@ test('city request visibility defaults off, persists independently and streams t
  }finally{signal.abort();await reader.cancel();await PATCH(request({cityDonationRequestVisible:false}));}
 });
 
-test('crawler statistics distinguish all accounts from active directory listings',integration,async()=>{
+test('an inactive signup does not change public directory listing totals',integration,async()=>{
  const db=getPrisma(),before=await getPublicBotStats(),user=await newPatient();await db.user.update({where:{id:user.id},data:{is_active_donor:false}});
- const stats=await getPublicBotStats();assert.equal(stats.totalRegisteredAccounts,before.totalRegisteredAccounts+1);assert.equal(stats.activeRegisteredAccounts,before.activeRegisteredAccounts);assert.equal(stats.totalListingCount,before.totalListingCount);assert.equal(stats.totalRegisteredAccounts,await db.user.count());assert.ok(stats.countDefinitions.manualDonorEntries.includes('not platform accounts'));
+ const stats=await getPublicBotStats();assert.equal(stats.individualBloodListings,before.individualBloodListings);assert.equal(stats.totalListingCount,before.totalListingCount);assert.equal(Object.hasOwn(stats,'totalRegisteredAccounts'),false);
 });
 
 
