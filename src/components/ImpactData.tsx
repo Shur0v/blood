@@ -8,7 +8,7 @@ export default function ImpactData() {
   const stats = [
     { label: 'Community listings', suffix: '', target: network?.communityListings },
     { label: 'Countries', suffix: '', target: network?.activeCountries },
-    { label: 'Donor listings', suffix: '', target: network?.totalListingCount },
+    { label: 'Active donor listings', suffix: '', target: network?.individualBloodListings },
     { label: 'Recorded cities', suffix: '', target: network?.activeCities },
   ];
   return (
@@ -26,6 +26,10 @@ export default function ImpactData() {
             />
           ))}
         </div>
+        <p className="mt-8 text-center text-sm text-text">
+          Active donor listings include individual donor accounts and records.{' '}
+          <a href="/statistics" className="underline underline-offset-4">How BloodNet counts listings</a>
+        </p>
       </div>
 
       {/* Background Decorative Elements */}

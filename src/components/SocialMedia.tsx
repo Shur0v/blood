@@ -340,16 +340,7 @@ export function Footer({ onOpenPolicy, onPageChange }: FooterProps) {
       }
     };
     void load();
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') {
-        void load();
-      }
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      controller.abort();
-      document.removeEventListener('visibilitychange', onVisible);
-    };
+    return () => controller.abort();
   }, []);
 
   return (

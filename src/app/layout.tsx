@@ -142,7 +142,7 @@ export default async function RootLayout({
             <h2>Current public BloodNet network statistics</h2>
             <p>Active individual blood donor listings: {publicBotStats.individualBloodListings}</p>
             <p>Community organisation listings: {publicBotStats.communityListings}</p>
-            <p>Active donor entries: {publicBotStats.activeBloodDonors}</p>
+            <p>Active blood-directory listings including community organisations: {publicBotStats.totalListingCount}</p>
             <p>Active countries: {publicBotStats.activeCountries}</p>
             <p>Active cities: {publicBotStats.activeCities}</p>
             <p>Organ donor entries: {publicBotStats.organDonorEntries}</p>

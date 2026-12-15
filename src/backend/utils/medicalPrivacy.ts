@@ -45,7 +45,7 @@ export function medicalUser(req: Request): string {
   return session.user_id;
 }
 
-function medicalOrigin(req: Request) {
+export function medicalOrigin(req: Request) {
   // Reject cross-origin cookie-based writes. Server clients can use existing bearer sessions.
   const origin = req.headers.get('origin');
   // TLS terminates at the VPS proxy, so req.url may be an internal HTTP URL.

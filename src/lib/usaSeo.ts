@@ -22,7 +22,7 @@ export function usaDirectorySearchCopy(city:string,mode:'blood'|'organ',group?:s
 }
 export function usaAreaQuestions(area:UsaArea){
  return [
-  {question:`How do I find blood donor contacts in ${area.name}?`,answer:`Use the blood-group and location filters, then read each card's actual city and source label. Registered accounts, manual individual entries and organization listings are different record types. A directory entry does not confirm that blood or an individual donor is available.`},
+  {question:`How do I find blood donor contacts in ${area.name}?`,answer:`Use the blood-group and location filters, then read each card's actual city and source label. Registered accounts, individual directory records and organization listings are different record types. A directory entry does not confirm that blood or an individual donor is available.`},
   {question:area.kind==='state'?'Does this page cover all of California?':`Does the ${area.name} directory cover the surrounding region?`,answer:area.context},
   {question:`Can registering in ${area.name} book a blood donation?`,answer:'No. BloodNet registration makes your participation details available under the existing privacy controls. Donation screening, eligibility and scheduling belong to the collecting service. Read the FDA donation information and confirm arrangements directly with that service.'},
  ];

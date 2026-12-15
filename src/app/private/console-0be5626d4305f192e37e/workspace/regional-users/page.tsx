@@ -109,13 +109,9 @@ export default function RegionalUsersPage() {
     };
 
     void loadData();
-    const timer = setInterval(() => {
-      void loadData();
-    }, 15000);
 
     return () => {
       isCancelled = true;
-      clearInterval(timer);
     };
   }, [page, search]);
 

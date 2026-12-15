@@ -1,6 +1,7 @@
 import React,{useEffect,useId,useRef} from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { X, Phone, MapPin, Droplet, CalendarDays, Star } from "lucide-react";
+import { BLOOD_DONOR_SOURCES } from '../lib/bloodDonorSources';
 
 interface Donor {
   name: string;
@@ -108,6 +109,7 @@ export default function DonorModal({ donor, onClose, entryLabelsOnly=false }: Do
               <h2 id={headingId} className="mb-2 text-2xl font-semibold tracking-tight text-gray-900 uppercase">
                 {donor.name}
               </h2>
+              {donor.sourceType && <p className="mb-3 text-sm text-slate-600">{donor.sourceType === 'COMMUNITY' ? BLOOD_DONOR_SOURCES.COMMUNITY.label : 'Donor'}</p>}
               
               <div className="mb-8 flex flex-col gap-3">
                 <div className="flex items-center justify-center gap-2 text-gray-600">

@@ -10,7 +10,6 @@ type DeviceType = "mobile" | "tablet" | "desktop";
 
 const MAX_COMPONENT_LENGTH = 120;
 const FLUSH_SIZE = 20;
-const FLUSH_INTERVAL_MS = 5000;
 const MAX_QUEUE_SIZE = 100;
 const HEATMAP_SESSION_STORAGE_KEY = "bn_heatmap_session_id";
 const SCROLL_EVENT_STEP_PERCENT = 5;
@@ -196,10 +195,9 @@ export default function ClickTracker() {
       if(navigator.sendBeacon?.('/api/analytics/clicks',new Blob([JSON.stringify({events:batch})],{type:'application/json'}))) pending.current.splice(0,batch.length);
       else void flush();
     };
-    const visibility=()=>{if(document.visibilityState==='hidden')beacon();else void flush();};
+    const visibility=()=>{if(document.visibilityState==='hidden')beacon();};
     window.addEventListener(DISCOVERY_RESULT_EVENT,discovery);document.addEventListener('click',click,true);window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('pagehide',beacon);document.addEventListener('visibilitychange',visibility);
-    const timer=window.setInterval(()=>void flush(),FLUSH_INTERVAL_MS);
-    return()=>{window.removeEventListener(DISCOVERY_RESULT_EVENT,discovery);document.removeEventListener('click',click,true);window.removeEventListener('scroll',scroll);window.removeEventListener('pagehide',beacon);document.removeEventListener('visibilitychange',visibility);clearInterval(timer);beacon();};
+    return()=>{window.removeEventListener(DISCOVERY_RESULT_EVENT,discovery);document.removeEventListener('click',click,true);window.removeEventListener('scroll',scroll);window.removeEventListener('pagehide',beacon);document.removeEventListener('visibilitychange',visibility);beacon();};
   },[pathname]);
   return null;
 }

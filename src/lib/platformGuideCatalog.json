@@ -126,6 +126,18 @@
   },
   {
     "kind": "api",
+    "name": "/api/admin/clinical-verification",
+    "flow": "records",
+    "access": "Administrator",
+    "source": "src/app/api/admin/clinical-verification/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "sha256": "89fea3dd39994cb9b367432addc9373a96aafd6bf7c6df4e222f0c5e4e9200cb"
+  },
+  {
+    "kind": "api",
     "name": "/api/admin/community-donors",
     "flow": "manual",
     "access": "Administrator",
@@ -650,7 +662,7 @@
     "methods": [
       "POST"
     ],
-    "sha256": "6b356fc45cd11b16d7c1d22be69600ed0da07250514590b94733b51decbfb6c4"
+    "sha256": "e451780b81d57d0861fac4fa24d09c9e45002638901f49fa87617ef7e10a0517"
   },
   {
     "kind": "api",
@@ -661,7 +673,7 @@
     "methods": [
       "GET"
     ],
-    "sha256": "03f4cf764e951b6f538c840cba290ccd273f34cf0fcabbfe565116e98fa5e1c2"
+    "sha256": "2a6bafececb1175d978aa7f1bfb98edcffdc939831e52954c0c0cec6fd8fb052"
   },
   {
     "kind": "api",
@@ -683,7 +695,7 @@
     "methods": [
       "GET"
     ],
-    "sha256": "3a5981cf1cc08a720ae06ebbbb6acfaf06e879beabb22bd844ee9cf8804a90ec"
+    "sha256": "433c7953fe5e7a5f7b6e54a0d97e63f0eb0c8df0de7ca4031dcf19bb2db2a915"
   },
   {
     "kind": "api",
@@ -822,6 +834,17 @@
   },
   {
     "kind": "api",
+    "name": "/api/integrations/clinical-visits",
+    "flow": "records",
+    "access": "Authorized provider",
+    "source": "src/app/api/integrations/clinical-visits/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "sha256": "e904cf16756094bfafa5b2197354fe0d0a0742eb9742888a3341b6525e05fb5c"
+  },
+  {
+    "kind": "api",
     "name": "/api/integrations/prescriptions",
     "flow": "prescriptions",
     "access": "Authorized provider",
@@ -829,7 +852,7 @@
     "methods": [
       "POST"
     ],
-    "sha256": "01b4bdaf1889c981ff28af6d0d60533eabe70262f596765959a0ceb4cd9a2600"
+    "sha256": "0a7432fbb805336986624937162cd9f7a856e2d4a4377e28c7e459a06a57d6b9"
   },
   {
     "kind": "api",
@@ -1011,7 +1034,7 @@
     "methods": [
       "GET"
     ],
-    "sha256": "53d4cec511cde8748d4539b96f93ae684ae1804ef4f5e3316ac5329d3fc4bb2a"
+    "sha256": "6f0da4aab2a25231762002f8f0d9857397062660bed08f62396a12d937e1a07c"
   },
   {
     "kind": "api",
@@ -1200,6 +1223,18 @@
       "POST"
     ],
     "sha256": "950ae9a5557b67e886bd0ef88b3a8289e44c85de6830208bdf383914e3933a86"
+  },
+  {
+    "kind": "api",
+    "name": "/api/users/me/clinical-visits",
+    "flow": "records",
+    "access": "Account owner or guarded audit",
+    "source": "src/app/api/users/me/clinical-visits/route.ts",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "sha256": "694e0e4159d1e607b781d23c49dac468cb73edcfa88a4e4ef77777c3aa2ed2d2"
   },
   {
     "kind": "api",
@@ -1429,6 +1464,51 @@
   },
   {
     "kind": "model",
+    "name": "ClinicalAccessEvent",
+    "flow": "records",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "e6de6bbc3254273280e0f658d6e909faee1724f5f9de5eb9cf4a476cecaceda0"
+  },
+  {
+    "kind": "model",
+    "name": "ClinicalAssignment",
+    "flow": "records",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "b97d4b7bdb882d6f694a14944bf404231c141af5ee5511c229376473008b00d4"
+  },
+  {
+    "kind": "model",
+    "name": "ClinicalDoctor",
+    "flow": "records",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "770875e6e82400283a29e00e82d380ea0ce55f2522193c6af5bae94021b50be1"
+  },
+  {
+    "kind": "model",
+    "name": "ClinicalPractice",
+    "flow": "records",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "aa4b1e292fe1ee22f97ee7b3bb3701faf1a42da35381e7298d8f1869546fc421"
+  },
+  {
+    "kind": "model",
+    "name": "ClinicalVisit",
+    "flow": "records",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "fcad0d4bdea143507cba623b48ff8dde8f6df273254c6090df4b2703bc292dca"
+  },
+  {
+    "kind": "model",
     "name": "CommunityDonor",
     "flow": "manual",
     "access": "Server-managed; record-level publication/authorization",
@@ -1641,7 +1721,7 @@
     "access": "Server-managed; record-level publication/authorization",
     "source": "prisma/schema.prisma",
     "methods": [],
-    "sha256": "f31651efe1e04fad65e4cecc16267e36ec17c3930a8ebf3bb653952fe4361177"
+    "sha256": "24e3a6fdf1c8c0f48abb56afd5bd2282d5bd6fad0136ec695649aae5ebd45509"
   },
   {
     "kind": "model",
@@ -1731,7 +1811,7 @@
     "access": "Server-managed; record-level publication/authorization",
     "source": "prisma/schema.prisma",
     "methods": [],
-    "sha256": "d1be8f2cffd8de8bd4cb0282c0e2cb70cf36c97fbf1129f64181a0d96ae05cad"
+    "sha256": "60e432f863474b4145af455aca57d9518f97843283db7a28b4f132f550297d6e"
   },
   {
     "kind": "model",
@@ -1866,7 +1946,7 @@
     "access": "Server-managed; record-level publication/authorization",
     "source": "prisma/schema.prisma",
     "methods": [],
-    "sha256": "ab326f9fbcf92e94a802a9e296f096ae894d1ec985b74d80cd81ffdc47d0b16e"
+    "sha256": "a378d52d1ff7eeb2d98432ec91b60edc37d4c1befe635d75166271a0811b1c6d"
   },
   {
     "kind": "model",
@@ -2046,7 +2126,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/app/layout.tsx",
     "methods": [],
-    "sha256": "0f24b934e631ff8c2451cdb1b9ce29b309c6c66fc012f0cd61dfe3e3a8d1e05d"
+    "sha256": "734109a459b31930fb7d4bce7f3cb2f797c2073dc4888e94482d5ebc6939d724"
   },
   {
     "kind": "module",
@@ -2082,7 +2162,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/backend/controllers/AuthController.ts",
     "methods": [],
-    "sha256": "fa70ba4fb8ba27f342737efeccc6e01375ba125299a16e2c4002238333b89335"
+    "sha256": "b46a550b27da909f085ad5331f055d6192e3c2ec06364277478250fcaa209ab8"
   },
   {
     "kind": "module",
@@ -2199,7 +2279,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/AuthModal.tsx",
     "methods": [],
-    "sha256": "603bbe59c1640d1a60cee7a9943113ec4a95028783c62fea9e76f2d378dbdca0"
+    "sha256": "b9593419340b6d9a09a81f69a63729e66c6e64991a885a7c7d0c0e90b636c10d"
   },
   {
     "kind": "module",
@@ -2226,7 +2306,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/DonorBroadcastPanel.tsx",
     "methods": [],
-    "sha256": "fa5bad65afe763e679908c3292bd145fd4928a9b30848e374e8e202e7ff9d7c3"
+    "sha256": "ea5a22859ff1678d31e4393912fcc348f500f19588a01c353116f9aa63f2b5e3"
   },
   {
     "kind": "module",
@@ -2262,7 +2342,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/Hero.tsx",
     "methods": [],
-    "sha256": "5c9fc1719dbcaca0d7ed04d16a99ab668e5af038483921d3d9477dd2559d6ddf"
+    "sha256": "c15e5ef887575090618ba36b660082ac5bb900b1aa48c4595798f414a6a4ce94"
   },
   {
     "kind": "module",
@@ -2361,7 +2441,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/RecoveryCenter.tsx",
     "methods": [],
-    "sha256": "57dea46441b5ff063dc29ba374ae7de341f6a72a52a8a17baa8679f86979d2cc"
+    "sha256": "caabd30458f2e37618504c553f1ed12bb2d987ecd92a2e93f06bf7f9739d1ec5"
   },
   {
     "kind": "module",
@@ -2442,7 +2522,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/india/local/IndiaSections.tsx",
     "methods": [],
-    "sha256": "5346593e9cf0350087ca9d9cde8177da055a446692c4aeeeaf675ace4d2549fa"
+    "sha256": "e75852b21c336a1c81ff1105a9046e713e6e656fba49086e04625c41f35b5c09"
   },
   {
     "kind": "module",
@@ -2523,7 +2603,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/usa/UsaMainSections.tsx",
     "methods": [],
-    "sha256": "87b4a87becc75d380adc200605f6be492f48a6a61dfd648cfac0d8f6fade7618"
+    "sha256": "43f9cc123feff15a95d159cc5a4b6a2acc3225daca77cd47e4697d26bd660ee5"
   },
   {
     "kind": "module",
@@ -2541,7 +2621,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/useLocationSuggestions.ts",
     "methods": [],
-    "sha256": "817a0067b36ecb2492469a7d3cb0bd9197f5441ff659896536ae9c1bb8c7342a"
+    "sha256": "371f36fa61bede802afcd5dac5d236d43bbfa53508bca29e46e10b7f42adcb12"
   },
   {
     "kind": "module",
@@ -2694,7 +2774,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/lib/maintenanceState.server.ts",
     "methods": [],
-    "sha256": "6e26c16feba60cc14b0439e7194745a08a428d70afe9827996d9a2ce57ef1a70"
+    "sha256": "5a661062480f55cc92d9d0a87de4a71cd4d1be1761f09842f64e776713072ad2"
   },
   {
     "kind": "module",
@@ -2784,7 +2864,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/lib/usaSeo.ts",
     "methods": [],
-    "sha256": "3434f946c3892b9fb95c85847855fecdea4f3c065f77a644a15010d4598221d0"
+    "sha256": "9d14839a88a38799d5a205875d08c109294c1624de5c8568b2c4aeffd98be30a"
   },
   {
     "kind": "page",
@@ -2811,7 +2891,7 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/about/page.tsx",
     "methods": [],
-    "sha256": "27ea2302103568ee09f37e27187b2c5dcce8f359545821bec16fc893ba85add5"
+    "sha256": "4ce2dab84233bfc421145df8143bda9fa0af3e024e7d19d99a5135efe91040ea"
   },
   {
     "kind": "page",
@@ -3459,7 +3539,7 @@
     "access": "Administrator",
     "source": "src/app/private/console-0be5626d4305f192e37e/workspace/page.tsx",
     "methods": [],
-    "sha256": "5b40aa5feaa7813ee77698835826247397b6df05ba2c8ef5684acb1ad8c65b98"
+    "sha256": "2287aa8770f618295d745b6e1f2cc3a07c4d424c61329bbe2335e50c604607e9"
   },
   {
     "kind": "page",
@@ -3477,7 +3557,7 @@
     "access": "Administrator",
     "source": "src/app/private/console-0be5626d4305f192e37e/workspace/click-analytics/page.tsx",
     "methods": [],
-    "sha256": "657e2dd737f1923ece067b74b32634c8df07ea7adeebd171a631ac03643aed60"
+    "sha256": "e80807264bb9ec2adfed8cd94b2fb28d9ecfe0487aa82e1ee1b67d34e1a267ae"
   },
   {
     "kind": "page",
@@ -3531,7 +3611,7 @@
     "access": "Administrator",
     "source": "src/app/private/console-0be5626d4305f192e37e/workspace/heatmap/page.tsx",
     "methods": [],
-    "sha256": "e13e209e16f67ac25c0155bcc9b72224e29567c730e960ac9d321c4bd57ce295"
+    "sha256": "4ab7f3335baa13242aa9c09e7ef121c469d95025af15538084447dd51e4881f6"
   },
   {
     "kind": "page",
@@ -3540,7 +3620,7 @@
     "access": "Administrator",
     "source": "src/app/private/console-0be5626d4305f192e37e/workspace/inactive-donors/page.tsx",
     "methods": [],
-    "sha256": "c2bc605a513c13ee63c0715b6a0b1ca9adf1c22e96f68ffc8e6bc396c5f6eaf7"
+    "sha256": "943f8cedbb2f1fc4c051f0f928308c3b2b2659a5f47451094b68f5109ab67ad2"
   },
   {
     "kind": "page",
@@ -3585,7 +3665,7 @@
     "access": "Administrator",
     "source": "src/app/private/console-0be5626d4305f192e37e/workspace/medical-operations/page.tsx",
     "methods": [],
-    "sha256": "f1820a4088b3e3d1c21177adecb421f152d6ee035231f2f2e2906d16310a3c0a"
+    "sha256": "d15929d59bdbb348c47808086c42775d43f60939884c2300a8b8b7444f047032"
   },
   {
     "kind": "page",
@@ -3621,7 +3701,7 @@
     "access": "Administrator",
     "source": "src/app/private/console-0be5626d4305f192e37e/workspace/regional-users/page.tsx",
     "methods": [],
-    "sha256": "12192bf0c10d246230ee038f1bb7f2c6d4e541e4eab77f5c8e2736949d352cce"
+    "sha256": "18dfcf33a0df36b571c11fc1b2363696f42e99d62997b5d13a63339315c97b5e"
   },
   {
     "kind": "page",
@@ -3810,7 +3890,7 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/site-state.json/route.ts",
     "methods": [],
-    "sha256": "20031410ecf50a54817c28d18b5984ed923d52b6fc4ce199700456bc3b93186e"
+    "sha256": "2cb2ff4888c6f63e11e61a18cf756b59cf5e3918bd8a8827b5336544d4cab891"
   },
   {
     "kind": "page",
@@ -3819,7 +3899,7 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/site-state.txt/route.ts",
     "methods": [],
-    "sha256": "73b24fbde78204dab681b458fa3c2b55d38f6fb8bc4313480bde179a7b2b5a87"
+    "sha256": "070f227e3d07f92bc7982a21ce089c3ef78b1c0a4b7c2e74475ac6e10b0bdb73"
   },
   {
     "kind": "page",
@@ -3963,7 +4043,7 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/statistics/page.tsx",
     "methods": [],
-    "sha256": "e8ede78cbe91fad37dbe8c6d7dbb1ee5b52716c5844f99658b754168b55fb83a"
+    "sha256": "c467df6000304d55da4a810e74824551e9af198103e49103a850e0a9ba05b7ec"
   },
   {
     "kind": "page",
@@ -4035,7 +4115,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/AuthService.ts",
     "methods": [],
-    "sha256": "2da41187da33146cfeff40304390182d17506e4e0f1c97467ce3ff8c3b79c8e8"
+    "sha256": "e60d53555a9c4d8cb7337106d2f70d8a3c6575ae88d16e32bab25d6514b811b2"
   },
   {
     "kind": "service",
@@ -4075,6 +4155,24 @@
   },
   {
     "kind": "service",
+    "name": "campaignDonorClaim",
+    "flow": "registration",
+    "access": "Internal server module",
+    "source": "src/backend/services/campaignDonorClaim.ts",
+    "methods": [],
+    "sha256": "9a9ae1be5c55e52dd2554e4d7f905c6bcc81f5b6d3effd963946abb19c6c168a"
+  },
+  {
+    "kind": "service",
+    "name": "clinicalVisits",
+    "flow": "records",
+    "access": "Internal server module",
+    "source": "src/backend/services/clinicalVisits.ts",
+    "methods": [],
+    "sha256": "2014dba20bd2e18b2b8e7d88a4ad8c3aa418b58c5924b029bda40565e0724a1e"
+  },
+  {
+    "kind": "service",
     "name": "donorCounts",
     "flow": "platform",
     "access": "Internal server module",
@@ -4107,7 +4205,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/donorResearch.ts",
     "methods": [],
-    "sha256": "c0c4993d95233675f1a08910e1983f63280205e2f97c81d8a28ac2431522439a"
+    "sha256": "ce067b2326e4638ae9c27c14dbe4bfe85626cd4b8d9ae0743255e9aad0b5db32"
   },
   {
     "kind": "service",
@@ -4242,7 +4340,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/medicalRecordReads.ts",
     "methods": [],
-    "sha256": "9043991799796156821bc6cd9631676ed9af29ee1281dd89d1593259f49b0cae"
+    "sha256": "5eb40c1b96601d49648cede9f9ee5135dac4033397f62e4ba4be5c9b2b4411de"
   },
   {
     "kind": "service",
@@ -4251,7 +4349,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/medicalReports.ts",
     "methods": [],
-    "sha256": "28d9bf988c4cf018abf1cad57d80a24609072411c815d7e847b56eb05a4ac9ac"
+    "sha256": "44ee583b55625a6e6ca5b711f27f0ba5e5f64a3dae090465a012ff43ce7f9130"
   },
   {
     "kind": "service",
@@ -4305,7 +4403,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/prescriptions.ts",
     "methods": [],
-    "sha256": "5e7c26e030a6add1e3c0686bc199fdd1239e141c0e4f2e45d638b40cabd21c20"
+    "sha256": "50c97dca530b636ed319cbce1120486b22491ddd2b7e09f0a0091ec571d7b763"
   },
   {
     "kind": "service",
@@ -4431,7 +4529,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/seoData.ts",
     "methods": [],
-    "sha256": "19810978994a4a36b32f086ba0401ed954ef1637392afb4cb284d21d715a88d7"
+    "sha256": "f76cd137efa7bf18250179c4dea269434879f2fc083308fbf04a58aa239375ec"
   },
   {
     "kind": "service",

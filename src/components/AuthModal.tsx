@@ -59,7 +59,8 @@ function phoneForCountry(country: CountryOption) {
 }
 
 export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="register" }: AuthModalProps) {
-  const [step, setStep] = useState<"register" | "otp">("register");
+  const [step, setStep] = useState<"register" | "otp" | "mobile-otp">("register");
+  const [verifiedEmailCode, setVerifiedEmailCode] = useState('');
   const [authMode, setAuthMode] = useState<"register" | "login">(initialMode);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -89,6 +90,15 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
   const choosingPhone = isOpen && authMode === 'register' && step === 'register';
   const { country: viewerCountry } = useViewerGeo(choosingPhone);
   const suggestedCountryCode = locationCountry(viewerCountry)?.code.toUpperCase();
+
+  useEffect(() => {
+    if (isOpen && step === 'mobile-otp') document.getElementById('otp-0')?.focus();
+    if (!isOpen && step === 'mobile-otp') {
+      setVerifiedEmailCode('');
+      setOtp(['', '', '', '', '', '']);
+      setStep('register');
+    }
+  }, [isOpen, step]);
 
   useEffect(() => {
     if (!choosingPhone || phoneCountryEdited || !suggestedCountryCode) return;
@@ -274,9 +284,10 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
     target?.focus();
   };
 
-  const handleVerify = async () => {
+  const handleVerify = async (resendMobileCode = false) => {
+    const verifyingMobile = step === 'mobile-otp';
     const fullOtp = otp.join("");
-    if (fullOtp.length < 6) {
+    if (!resendMobileCode && fullOtp.length < 6) {
       setErrorMsg("Please enter the complete 6-digit OTP.");
       return;
     }
@@ -289,7 +300,8 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
       const payload = {
         email: formData.email,
         mode: authMode,
-        otp: fullOtp,
+        otp: verifyingMobile ? verifiedEmailCode : fullOtp,
+        ...(verifyingMobile && !resendMobileCode && { mobileOtp: fullOtp }),
         deviceFingerprint: getDeviceFingerprint(),
         ...(authMode === "register" && selectedLocations.length > 0 && {
           name: formData.name,
@@ -323,11 +335,21 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
         if (['EMAIL_ALREADY_REGISTERED', 'PHONE_ALREADY_REGISTERED', 'ACCOUNT_NOT_FOUND', 'LOCATION_RESELECT_REQUIRED'].includes(data.code)) {
           setStep('register');
           setOtp(["", "", "", "", "", ""]);
+          setVerifiedEmailCode('');
         }
         return;
       }
 
+      if (data.code === 'MOBILE_OTP_REQUIRED') {
+        if (!verifyingMobile) setVerifiedEmailCode(fullOtp);
+        setStep('mobile-otp');
+        setOtp(['', '', '', '', '', '']);
+        setAccountNotice(data.message);
+        return;
+      }
+
       if (authMode === 'register') refreshPublicNetwork();
+      setVerifiedEmailCode('');
       onSuccess(data.user);
       onClose();
     } catch (err) {
@@ -372,12 +394,12 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
                 <ShieldCheck className="h-7 w-7 sm:h-8 sm:w-8" />
               </div>
               <h2 id="auth-title" className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-                {step === "register" ? (authMode === "register" ? "Join BloodNet" : "Login to BloodNet") : "Verify Identity"}
+                {step === "register" ? (authMode === "register" ? "Join BloodNet" : "Login to BloodNet") : step === 'mobile-otp' ? 'Verify your mobile number' : "Verify Identity"}
               </h2>
               <p className="mt-2 text-sm text-slate-600">
                 {step === "register"
                   ? authMode === "register" ? "Create your life-saver profile in seconds." : "Use your email to receive login OTP."
-                  : "We've sent a 6-digit code to your email."}
+                  : step === 'mobile-otp' ? `Email verified. Use the SMS code for the number ending in ${phoneData.fullPhoneNumber.slice(-4)}.` : "We've sent a 6-digit code to your email."}
               </p>
 
               <AnimatePresence>
@@ -775,17 +797,21 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
                   <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    onClick={handleVerify}
+                    onClick={() => void handleVerify()}
                     disabled={isLoading}
                     className="w-full rounded-2xl bg-gradient-to-r from-primary to-primary py-4 text-sm font-semibold uppercase tracking-wide text-white shadow-xl shadow-primary/20 transition-all hover:opacity-90 disabled:bg-none disabled:bg-slate-200 disabled:text-slate-600 disabled:shadow-none disabled:opacity-100"
                   >
-                    {isLoading ? "Verifying..." : "Verify & Login"}
+                    {isLoading ? "Verifying..." : step === 'mobile-otp' ? 'Verify mobile & finish registration' : "Verify & Login"}
                   </motion.button>
+                  {step === 'mobile-otp' && <button type="button" disabled={isLoading} onClick={() => void handleVerify(true)}
+                    className="w-full text-xs font-bold text-slate-600 transition-colors hover:text-slate-900 disabled:opacity-50">Resend mobile code</button>}
                   <button
-                    onClick={() => setStep("register")}
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => { setStep('register'); setVerifiedEmailCode(''); setAccountNotice(''); setErrorMsg(''); }}
                     className="w-full text-xs font-bold text-slate-600 transition-colors hover:text-slate-900"
                   >
-                    Change email address?
+                    {step === 'mobile-otp' ? 'Change registration details' : 'Change email address?'}
                   </button>
                 </div>
                 </div>

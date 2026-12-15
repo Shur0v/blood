@@ -8,6 +8,7 @@ export const runtime = 'nodejs';
 export async function POST(req: Request) {
   try {
     const source = authorizePrescriptionProvider(req);
+    if (process.env.PRESCRIBE_CLINICAL_PUBLIC_KEY?.trim()) throw new MedicalError('Submit prescriptions through a verified clinical visit.', 403);
     const bytes = await boundedBody(req, 64 * 1024);
     let input: unknown;
     try { input = JSON.parse(Buffer.from(bytes).toString()); } catch { throw new MedicalError('Invalid JSON.'); }

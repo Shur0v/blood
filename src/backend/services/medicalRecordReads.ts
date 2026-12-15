@@ -7,15 +7,16 @@ import { listMedicalTimeline } from './medicalReports';
 import { decodePrescription, prescriptionHtml } from './prescriptions';
 import type { MedicalReportDetails, MedicalDocument } from '@/src/lib/medicalRecords';
 
-const HistoryQuery = z.object({mode:z.enum(['reports','prescriptions']),q:z.string().max(200).default(''),category:z.string().max(100).default(''),from:z.string().max(10).default(''),to:z.string().max(10).default(''),cursor:z.string().max(1000).optional(),verifyUpload:z.string().uuid().optional()}).strict();
+const HistoryQuery = z.object({mode:z.enum(['reports','prescriptions']),q:z.string().max(200).default(''),category:z.string().max(100).default(''),from:z.string().max(10).default(''),to:z.string().max(10).default(''),doctor:z.string().max(160).optional(),condition:z.string().max(160).optional(),medicine:z.string().max(160).optional(),cursor:z.string().max(1000).optional(),verifyUpload:z.string().uuid().optional()}).strict();
 
-export async function medicalHistoryResponse(req: Request, userId: string) {
+export async function medicalHistoryResponse(req: Request, userId: string, patientView = true) {
   let input: unknown;
   try {input=JSON.parse(new TextDecoder().decode(await boundedBody(req,8192)));}
   catch(error) {if(error instanceof MedicalError)throw error;throw new MedicalError('Invalid history filters.');}
   const parsed=HistoryQuery.safeParse(input);
   if(!parsed.success)throw new MedicalError('Invalid history filters.');
   const {mode,verifyUpload,...filters}=parsed.data;
+  if (!patientView && verifyUpload) throw new MedicalError('Upload confirmation is reserved for the patient.',403);
   let verifiedUpload:MedicalDocument|undefined;
   if(verifyUpload) {
     const record=await getPrisma().medicalReport.findFirst({where:{id:verifyUpload,user_id:userId,record_kind:mode==='prescriptions'?'PRESCRIPTION':'REPORT'},include:{Files:{select:{id:true,mime_type:true,size_bytes:true}}}});
@@ -25,6 +26,10 @@ export async function medicalHistoryResponse(req: Request, userId: string) {
     verifiedUpload={...details,id:record.id,createdAt:record.created_at.toISOString(),kind:record.record_kind==='PRESCRIPTION'?'uploaded-prescription':'report'};
   }
   const params=new URLSearchParams(Object.entries(filters).filter((entry):entry is [string,string]=>typeof entry[1]==='string'));
+  if (!patientView) {
+    const timeline = await listMedicalTimeline(userId, mode, params);
+    return NextResponse.json({success:true,data:timeline},{headers:privateHeaders});
+  }
   const [timeline,rows]=await Promise.all([listMedicalTimeline(userId,mode,params),getPrisma().$queryRaw<Array<{reports:bigint;prescriptions:bigint}>>`
     SELECT (SELECT COUNT(*) FROM "MedicalReport" WHERE user_id=${userId} AND record_kind='REPORT') AS reports,
       ((SELECT COUNT(*) FROM "MedicalReport" WHERE user_id=${userId} AND record_kind='PRESCRIPTION')+

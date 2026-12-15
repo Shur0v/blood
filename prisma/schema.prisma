@@ -55,6 +55,7 @@ model User {
   LoginEmails         UserLoginEmail[]
   EmergencySmsConsent EmergencySmsConsent?
   EmergencySmsRequests EmergencySmsRequest[]
+  ClinicalVisits ClinicalVisit[]
 
   @@index([is_active_donor, blood_group, location_country, location_city, updated_at])
 }
@@ -677,6 +678,7 @@ model MedicalReport {
   payload    Bytes    // AES-256-GCM encrypted report metadata
   record_kind String @default("REPORT")
   record_date DateTime? @db.Date
+  timeline_at DateTime?
   upload_key String?
   request_hash String?
   created_at DateTime @default(now())
@@ -712,12 +714,85 @@ model Prescription {
   email_next_attempt_at DateTime @default(now())
   email_locked_until DateTime?
   email_sent_at   DateTime?
+  clinical_visit_id String?
   created_at      DateTime @default(now())
   User            User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  ClinicalVisit   ClinicalVisit? @relation(fields: [clinical_visit_id], references: [id], onDelete: SetNull)
   @@unique([source, external_id])
   @@index([user_id, created_at(sort: Desc)])
   @@index([user_id, issued_at(sort: Desc), id(sort: Desc)])
   @@index([email_status, email_next_attempt_at])
+  @@index([clinical_visit_id])
+}
+
+model ClinicalDoctor {
+  id String @id @default(uuid())
+  partner_subject String @unique
+  name String
+  registration String @unique
+  evidence_ref String
+  reviewed_by String
+  verified_until DateTime
+  revoked_at DateTime?
+  Assignments ClinicalAssignment[]
+}
+
+model ClinicalPractice {
+  id String @id @default(uuid())
+  name String
+  region String
+  address String
+  evidence_ref String
+  reviewed_by String
+  verified_until DateTime
+  revoked_at DateTime?
+  Assignments ClinicalAssignment[]
+}
+
+model ClinicalAssignment {
+  id String @id @default(uuid())
+  doctor_id String
+  practice_id String
+  verified_until DateTime
+  government_verified_until DateTime?
+  evidence_ref String
+  government_evidence_ref String?
+  reviewed_by String
+  revoked_at DateTime?
+  Doctor ClinicalDoctor @relation(fields: [doctor_id], references: [id], onDelete: Restrict)
+  Practice ClinicalPractice @relation(fields: [practice_id], references: [id], onDelete: Restrict)
+  Visits ClinicalVisit[]
+  @@unique([doctor_id, practice_id])
+  @@index([practice_id])
+}
+
+model ClinicalVisit {
+  id String @id @default(uuid())
+  user_id String
+  assignment_id String
+  encounter_reference String
+  created_at DateTime @default(now())
+  expires_at DateTime
+  patient_granted_at DateTime?
+  patient_report_access Boolean @default(false)
+  patient_prescription_access Boolean @default(false)
+  revoked_at DateTime?
+  User User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  Assignment ClinicalAssignment @relation(fields: [assignment_id], references: [id], onDelete: Restrict)
+  Events ClinicalAccessEvent[]
+  Prescriptions Prescription[]
+  @@unique([assignment_id, encounter_reference])
+  @@index([user_id, created_at(sort: Desc)])
+}
+
+model ClinicalAccessEvent {
+  id String @id @default(uuid())
+  visit_id String
+  section String
+  resource_ref String @default("")
+  opened_at DateTime @default(now())
+  Visit ClinicalVisit @relation(fields: [visit_id], references: [id], onDelete: Cascade)
+  @@unique([visit_id, section, resource_ref])
 }
 
 model HomepageContent {

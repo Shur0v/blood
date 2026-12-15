@@ -16,8 +16,14 @@ export default async function StatisticsPage() {
       <section className="mx-auto max-w-6xl px-4 py-20">
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">Data transparency</p>
         <h1 className="mt-4 text-4xl font-semibold md:text-6xl">BloodNet Public Statistics</h1>
-        <p className="mt-6 max-w-3xl text-base leading-8">BloodNet currently lists <strong>{stats.totalListingCount.toLocaleString()} active blood-directory listings</strong>, including {stats.individualBloodListings.toLocaleString()} individual donor listings and {stats.communityListings.toLocaleString()} community listings. Individual listings come from donor accounts and manually added records.</p>
+        <p className="mt-6 max-w-3xl text-base leading-8">BloodNet currently lists <strong>{stats.individualBloodListings.toLocaleString()} active individual blood donor listings</strong> and <strong>{stats.communityListings.toLocaleString()} community listings</strong>. The individual count includes active registered donors and active individual directory records.</p>
+        <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600">Account holders can turn off availability in their profile. Their account then drops out of the active donor count. Confirm availability with the donor before making arrangements.</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-4">{metrics.map(([label,value])=><div key={label} className="rounded-[8px] bg-white p-5 shadow-card"><p className="text-sm font-bold text-gray-500">{label}</p><p className="text-3xl font-semibold text-primary">{value.toLocaleString()}</p></div>)}</div>
+        <h2 className="mt-10 text-2xl font-semibold">What each listing label means</h2>
+        <dl className="mt-5 space-y-4">{Object.values(stats.sourceDefinitions).map(source => <div key={source.label}>
+          <dt className="font-semibold">{source.label}</dt>
+          <dd className="mt-1 max-w-3xl text-sm leading-7 text-slate-600">{source.description}</dd>
+        </div>)}</dl>
         <h2 className="mt-10 text-2xl font-semibold">How these figures are counted</h2><dl className="mt-5 space-y-5">{Object.entries(stats.countDefinitions).map(([term,definition])=><div key={term}><dt className="font-semibold">{term.replace(/([a-z])([A-Z])/g,'$1 $2')}</dt><dd className="mt-1 max-w-3xl leading-7 text-slate-600">{definition}</dd></div>)}</dl><p className="mt-8 max-w-3xl text-sm leading-7 text-slate-600">{stats.publicCountingPolicy}</p><p className="mt-4 text-sm text-slate-600">Snapshot generated: <time dateTime={stats.generatedAt}>{stats.generatedAt}</time>. Directory records last changed: {stats.lastUpdated||'Not recorded'}.</p><a className="mt-4 inline-block text-rose-700 underline" href="/site-state.json">Machine-readable current statistics</a>
       </section>
     </main>

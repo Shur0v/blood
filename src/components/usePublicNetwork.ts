@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 
 type Network = {
+  individualBloodListings: number;
   communityListings: number;
   activeCountries: number;
   activeCities: number;

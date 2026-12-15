@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto';
+import jwt from 'jsonwebtoken';
 import { Client } from 'pg';
 import sharp from 'sharp';
 import { nextProfileCodeChange, normalizeProfileCode, PROFILE_CODE_PATTERN } from '../src/lib/profileIdentifier';
@@ -24,6 +25,8 @@ import { GET as downloadFile } from '../src/app/api/users/me/medical-reports/[re
 import { GET as inbox, POST as uploadPrescription } from '../src/app/api/users/me/prescriptions/route';
 import { GET as downloadPrescription } from '../src/app/api/users/me/prescriptions/[prescriptionId]/route';
 import { POST as submitPrescription } from '../src/app/api/integrations/prescriptions/route';
+import { POST as clinical } from '../src/app/api/integrations/clinical-visits/route';
+import { GET as visitHistory, PATCH as updateVisit } from '../src/app/api/users/me/clinical-visits/route';
 import { POST as searchMedicalHistory } from '../src/app/api/users/me/medical-records/history/route';
 import { POST as uploadMedicalReport } from '../src/app/api/users/me/medical-reports/route';
 import { POST as collectClicks } from '../src/app/api/analytics/clicks/route';
@@ -145,6 +148,9 @@ before(async () => {
   assert.deepEqual((await sql.query("SELECT to_jsonb(c) - 'neighborhood_name' - 'neighborhood_place_id' AS record FROM \"UserServiceCity\" c ORDER BY id")).rows, citiesBeforeNeighborhoods);
   const migratedPublication=(await sql.query('SELECT * FROM "PublicDonorProfile" WHERE id=$1',[legacyPublicationId])).rows[0];
   assert.equal(migratedPublication.is_published,false);assert.equal(migratedPublication.bio,legacyBio);assert.equal(migratedPublication.admin_approved_at,null);assert.ok(migratedPublication.consented_at);
+  for (const entry of readdirSync('prisma/migrations', { withFileTypes: true }).filter(entry => entry.isDirectory() && entry.name > '20261106190000_pakistan_local_pages').sort((a,b) => a.name.localeCompare(b.name))) {
+    await sql.query(readFileSync(path.join('prisma/migrations',entry.name,'migration.sql'),'utf8'));
+  }
 });
 after(async () => { if (testUrl) { await getPrisma().$disconnect(); await sql?.end(); } });
 
@@ -285,7 +291,7 @@ test('prescriptions are idempotent, patient-owned, and duplicate mail claims are
   const params=Promise.resolve({prescriptionId:results[0].id});
   assert.equal((await downloadPrescription(patientRequest('http://localhost/api/download',other.id),{params})).status,404);
   const {transporter}=await import('../src/backend/utils/mailer'); const original=transporter.sendMail; let mails=0;
-  transporter.sendMail=(async (message: {to:string;html:string})=>{assert.equal(message.to,owner.email);assert.ok(message.html.includes('Example medicine'));mails++;return {};}) as typeof transporter.sendMail;
+  transporter.sendMail=(async (message: {to:string;text:string;attachments?: unknown[]})=>{assert.equal(message.to,owner.email);assert.match(message.text, /profile=1#prescription-/);assert.ok(!message.text.includes('Example medicine'));assert.equal(message.attachments,undefined);mails++;return {};}) as typeof transporter.sendMail;
   try {await Promise.all([deliverPrescriptionEmail(results[0].id),deliverPrescriptionEmail(results[0].id)]);}finally{transporter.sendMail=original;}
   assert.equal(mails,1); assert.equal((await getPrisma().prescription.findUniqueOrThrow({where:{id:results[0].id}})).email_status,'SENT');
 });
@@ -617,14 +623,16 @@ test('admin separates active individuals from community listings while public fe
     for (const suffix of ['', '?bloodGroup=O-', '?search=NoMatchingDonor']) {
       const feed = await publicBloodDonors(new Request('http://localhost/api/public/donors' + suffix));
       assert.equal(feed.status, 200);
-      assert.equal((await feed.json()).meta.globalTotal, total, 'Filters must not change the global total');
+      const { meta } = await feed.json();
+      assert.equal(meta.globalTotal, total, 'Filters must not change the global listing total');
+      assert.equal(meta.globalActiveDonors, individuals, 'The donor counter excludes community listings');
     }
-    assert.equal((await getPublicBotStats()).activeBloodDonors, total);
+    assert.equal((await getPublicBotStats()).activeBloodDonors, individuals);
     for (const route of [siteState, platformStats]) {
       const stats = await route(); assert.equal(stats.status, 200);
       assert.match(stats.headers.get('cache-control') || '', /no-store/);
       const payload = await stats.json();
-      assert.equal((payload.publicNetwork || payload.data.publicNetwork).activeBloodDonors, total);
+      assert.equal((payload.publicNetwork || payload.data.publicNetwork).activeBloodDonors, individuals);
     }
   };
   assert.deepEqual(await getActiveBloodDonorCounts(), { registered: baseline.registered + 1, manual: baseline.manual + 1, community: baseline.community + 1, total: baseline.total + 3 });
@@ -652,7 +660,7 @@ test('local donor lists isolate countries, preserve newest-first filters and use
     await db.manualOrganDonor.create({data:{name:marker,mobile:randomUUID(),blood_group:'O-',organ_type:'Bone Marrow',...location,source:'TEST',added_by_admin:'TEST'}});
     await db.organRequest.create({data:{name:marker,contact:randomUUID(),organ_type:'Kidney',status:'VERIFIED',...location}});
   }
-  const read = async (route:typeof publicBloodDonors, params:Record<string,string>) => {
+  const read = async (route: (request: Request) => Promise<Response>, params: Record<string, string>) => {
     const response=await route(new Request('http://localhost/api/public/donors?'+new URLSearchParams({limit:'16',search:marker,...params})));
     assert.equal(response.status,200);return response.json();
   };
@@ -700,7 +708,7 @@ test('visitor country lookup is uncached and never supplies a default country', 
   assert.equal((await detectCountry(new Request('http://localhost/api/location/ip'))).status,404);
 });
 
-test('profile audit matches the patient profile and reads encrypted uploads without modifying patient records', integration, async () => {
+test('administrators cannot download private medical content and patients retain owner access', integration, async () => {
   const db=getPrisma(),owner=await newPatient(),other=await newPatient();
   await db.userServiceCity.create({data:{user_id:owner.id,city:'Mumbai',country:'India',formatted_location:'Mumbai, India',lat:19,lng:72,provider_place_id:randomUUID(),locked_until:new Date()}});
   await db.user.update({where:{id:owner.id},data:{profile_image_url:'https://example.invalid/current-avatar.webp',health_data:{weight:68},is_active_donor:true}});
@@ -724,29 +732,79 @@ test('profile audit matches the patient profile and reads encrypted uploads with
     assert.equal(await db.medicalReportFile.count({where:{report_id:report.id}}),2);
     const body=JSON.stringify({mode});
     const audited=await auditHistory(auditRequest('/api/admin/history','POST',body),context);
-    assert.equal(audited.status,200);assert.match(audited.headers.get('cache-control')||'',/no-store/);
+    assert.equal(audited.status,403);assert.match(audited.headers.get('cache-control')||'',/no-store/);
     const own=await searchMedicalHistory(new Request('http://localhost/api/users/me/medical-records/history',{method:'POST',headers:{authorization:`Bearer ${signToken({user_id:owner.id,role:'USER'})}`,'Content-Type':'application/json'},body}));
-    assert.deepEqual((await audited.json()).data,(await own.json()).data);
+    assert.equal(own.status,200);
     for(const file of report.files) {
       const params={reportId:report.id,fileId:file.id};
       const auditDownload=await auditFile(auditRequest('/api/admin/file?preview=1'),{params:Promise.resolve({...params,userId:owner.id})});
       const ownDownload=await downloadFile(patientRequest('http://localhost/api/file?preview=1',owner.id),{params:Promise.resolve(params)});
-      assert.equal(auditDownload.status,200);assert.equal(auditDownload.headers.get('content-type'),'image/webp');
-      assert.deepEqual(Buffer.from(await auditDownload.arrayBuffer()),Buffer.from(await ownDownload.arrayBuffer()));
-      assert.equal((await auditFile(auditRequest('/api/admin/file'),{params:Promise.resolve({...params,userId:other.id})})).status,404);
+      assert.equal(auditDownload.status,403);assert.equal(ownDownload.headers.get('content-type'),'image/webp');
+      assert.equal(ownDownload.status,200);
+      assert.equal((await auditFile(auditRequest('/api/admin/file'),{params:Promise.resolve({...params,userId:other.id})})).status,403);
     }
   }
   const delivery=await acceptPrescription('doctor-portal',samplePrescription(owner.profile_code));
   const before=await db.prescription.findUniqueOrThrow({where:{id:delivery.id}});
   const auditedRx=await auditPrescription(auditRequest('/api/admin/prescription'),{params:Promise.resolve({userId:owner.id,prescriptionId:delivery.id})});
-  assert.equal(auditedRx.status,200);
+  assert.equal(auditedRx.status,403);
   const ownRx=await downloadPrescription(patientRequest('http://localhost/api/prescription',owner.id),{params:Promise.resolve({prescriptionId:delivery.id})});
-  assert.equal(await auditedRx.text(),await ownRx.text());
+  assert.equal(ownRx.status,200);
   assert.deepEqual(await db.prescription.findUniqueOrThrow({where:{id:delivery.id}}),before,'An audit must not mark patient prescriptions read or change mail state');
   assert.equal((await auditHistory(new Request('http://localhost/api/admin/history',{method:'POST',body:'{}'}),context)).status,401);
   assert.equal((await auditHistory(patientRequest('http://localhost/api/admin/history',other.id,'POST'),context)).status,403);
   assert.equal((await auditHistory(new Request('http://localhost/api/admin/history',{method:'POST',headers:{...adminHeaders,origin:'https://foreign.invalid'},body:JSON.stringify({mode:'reports'})}),context)).status,403);
   assert.equal((await auditHistory(auditRequest('/api/admin/history','POST',JSON.stringify({mode:'reports'})),{params:Promise.resolve({userId:randomUUID()})})).status,404);
+});
+
+test('clinical access enforces verified practice, visit scope, patient permissions and revocation', integration, async () => {
+  const db=getPrisma(), patient=await newPatient(), other=await newPatient();
+  const {publicKey,privateKey}=generateKeyPairSync('ec',{namedCurve:'prime256v1'});
+  const subject=randomUUID(), verifiedUntil=new Date(Date.now()+86_400_000);
+  const reviewed={evidence_ref:'fixture-review',reviewed_by:testAdminId,verified_until:verifiedUntil};
+  const doctor=await db.clinicalDoctor.create({data:{...reviewed,name:'Fixture Clinician',registration:randomUUID(),partner_subject:subject}});
+  const practice=await db.clinicalPractice.create({data:{...reviewed,name:'Fixture Clinic',region:'Dhaka',address:'Fixture address'}});
+  const assignment=await db.clinicalAssignment.create({data:{...reviewed,doctor_id:doctor.id,practice_id:practice.id}});
+  const assertion=jwt.sign({},privateKey,{algorithm:'ES256',issuer:'https://prescribe.site',audience:'bloodnet-clinical',subject,expiresIn:'2m'});
+  const request=(data:object,token=assertion)=>new Request('http://localhost/api/integrations/clinical-visits',{method:'POST',
+    headers:{authorization:'Bearer '+process.env.DOCTOR_PRESCRIPTION_API_KEY,'x-bloodnet-clinician-assertion':token,'content-type':'application/json'},body:JSON.stringify(data)});
+  const change=(userId:string,data:object)=>new Request('http://localhost/api/users/me/clinical-visits',{method:'PATCH',
+    headers:{authorization:'Bearer '+signToken({user_id:userId,role:'USER'}),'content-type':'application/json'},body:JSON.stringify(data)});
+  process.env.PRESCRIBE_CLINICAL_PUBLIC_KEY=publicKey.export({type:'spki',format:'pem'}).toString();
+  try {
+    assert.equal((await clinical(request({action:'practices'},'invalid'))).status,401);
+    assert.equal((await clinical(request({action:'open',visit:{patientProfileId:patient.profile_code,assignmentId:assignment.id,encounterReference:randomUUID(),identityConfirmed:true}}))).status,400);
+    const opened=await clinical(request({action:'open',visit:{patientProfileId:patient.profile_code,assignmentId:assignment.id,encounterReference:randomUUID(),identityConfirmed:true,permissionConfirmed:true}}));
+    assert.equal(opened.status,200);
+    const visitId=(await opened.json()).data.id;
+    const issue={action:'send',visitId,prescription:samplePrescription(other.profile_code)};
+    const sent=await clinical(request(issue));
+    assert.equal(sent.status,200);
+    const issued=(await sent.json()).data;
+    const stored=await db.prescription.findUniqueOrThrow({where:{id:issued.id}});
+    assert.equal(stored.user_id,patient.id,'The verified visit determines the recipient.');
+    assert.equal(stored.clinical_visit_id,visitId);
+    const retried=await clinical(request(issue));
+    assert.equal((await retried.json()).data.id,issued.id);
+    const reports={action:'history',visitId,mode:'reports'}, prescriptions={...reports,mode:'prescriptions'};
+    assert.equal((await clinical(request(reports))).status,403);
+    const grant={action:'grant',visitId,reports:true,prescriptions:false};
+    assert.equal((await updateVisit(change(other.id,grant))).status,404);
+    assert.equal((await updateVisit(change(patient.id,grant))).status,200);
+    assert.equal((await clinical(request(reports))).status,200);
+    assert.equal((await clinical(request(prescriptions))).status,403);
+    await db.clinicalAssignment.update({where:{id:assignment.id},data:{government_evidence_ref:'fixture-government-review',government_verified_until:verifiedUntil}});
+    assert.equal((await clinical(request(prescriptions))).status,200);
+    const result=await visitHistory(patientRequest('http://localhost/api/users/me/clinical-visits',patient.id));
+    const history=(await result.json()).data;
+    assert.equal(history.accessCount,1);
+    assert.equal(history.visits[0].doctor.name,doctor.name);
+    assert.equal(history.visits[0].events.length,2);
+    assert.equal((await updateVisit(change(patient.id,{action:'revoke',visitId}))).status,200);
+    assert.equal((await clinical(request(reports))).status,403);
+    assert.equal((await clinical(request(issue))).status,403);
+    assert.equal((await submitPrescription(request(samplePrescription(patient.profile_code)))).status,403);
+  } finally { delete process.env.PRESCRIBE_CLINICAL_PUBLIC_KEY; }
 });
 
 test('discovery keeps region filters and nearby donors remain private without disturbing newest order',integration,async()=>{
@@ -877,7 +935,7 @@ test('staff rotation is atomic, preserves identities and revokes old sessions; p
 
 test('every exported administrator and manager API method denies anonymous and ordinary-user requests',integration,async()=>{
   const walk=(folder:string):string[]=>readdirSync(folder,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(path.join(folder,entry.name)):[path.join(folder,entry.name)]);
-  let checked=0;
+  const checked=new Set<string>();
   for(const area of ['admin','management'])for(const file of walk(path.resolve('src/app/api',area)).filter(file=>file.endsWith('route.ts'))){
     const handlers=await import(pathToFileURL(file).href);
     const url='http://localhost/api/'+path.relative(path.resolve('src/app/api'),file).replace(/\\/g,'/').replace(/\/route.ts$/,'').replace(/\[[^\]]+\]/g,'00000000-0000-4000-8000-000000000000');
@@ -885,10 +943,12 @@ test('every exported administrator and manager API method denies anonymous and o
       assert.equal((await handlers[method](new Request(url,{method}),{params:Promise.resolve({})})).status,401,`${method} ${url} must deny anonymous access`);
       const request=new Request(url,{method,headers:{authorization:'Bearer '+signToken({user_id:migratedUserId,role:'USER'})}});
       assert.equal((await handlers[method](request,{params:Promise.resolve({})})).status,url.includes('/recovery/progress/')?401:403,`${method} ${url} must deny ordinary users (progress requires its own scoped token)`);
-      checked++;
+      checked.add(method+' '+new URL(url).pathname);
     }
   }
-  assert.equal(checked,102,'Cover all privileged API methods, including Pakistan editorial GET and PUT');
+  for (const key of ['GET /api/admin/pakistan-content','PUT /api/admin/pakistan-content','GET /api/admin/clinical-verification','POST /api/admin/clinical-verification']) {
+    assert.ok(checked.has(key),'Privilege checks must include '+key);
+  }
 });
 
 test('verification uploads are encrypted, owner-bound and privately readable by owner or active admin', integration, async () => {
@@ -1200,7 +1260,7 @@ test('patient ID visibility defaults hidden, is admin-only and streams without c
 
 test('public statistics use directory totals without a worldwide account breakdown',integration,async()=>{
  const db=getPrisma(),counts=await getActiveBloodDonorCounts(),locations=await getDonorLocations(),stats=await getPublicBotStats();
- assert.equal(stats.individualBloodListings,counts.registered+counts.manual);assert.equal(stats.communityListings,counts.community);assert.equal(stats.totalListingCount,counts.total);assert.equal(stats.activeBloodDonors,counts.total);
+ assert.equal(stats.individualBloodListings,counts.registered+counts.manual);assert.equal(stats.communityListings,counts.community);assert.equal(stats.totalListingCount,counts.total);assert.equal(stats.activeBloodDonors,stats.individualBloodListings);
  assert.equal(stats.activeCities,locations.length);assert.equal(stats.activeCountries,new Set(locations.map(r=>r.country.toLowerCase())).size);
  assert.equal(stats.organDonorEntries,await db.manualOrganDonor.count()+await db.organPledge.count({where:{is_active:true,User:{is_active_donor:true}}}));
  const state=await(await siteState()).json();for(const key of ['individualBloodListings','communityListings','totalListingCount','activeCountries','activeCities'])assert.equal(state.publicNetwork[key],stats[key as keyof typeof stats]);

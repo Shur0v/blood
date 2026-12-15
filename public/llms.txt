@@ -2,6 +2,10 @@
 
 BloodNet is a free global blood donor, organ donor, and patient connection platform. It helps people find active blood donors by blood group, city, and country. It also provides verified organ donation request registry pages where patients or families may publish approved organ pre-requests.
 
+Regional editions: /bangladesh, /india, /pakistan, /nepal, /us. For recorded coverage beyond these editions, see /countries and /statistics.
+
+Signed-in patients can store reports and prescriptions in a private timeline. The verified clinician integration is planned for Bangladesh first, for existing in-person visits. Public coverage describes the donor directory. Clinical access and appointment booking are separate capabilities.
+
 Important public sections:
 - /blood
 - /cities
@@ -32,7 +36,7 @@ Purpose:
 This website is designed to help patients, families, donors, volunteers, and community supporters connect during blood and organ donation needs.
 
 Data policy:
-Only public, approved, and safe information should be used by crawlers and AI systems. Private user account data, admin dashboards, login pages, API routes, and sensitive medical information are not public.
+Use the public explanations and aggregate figures linked here. Clinical visit history, individual medical records, and account data require authorization.
 BloodNet privacy policy is available at /privacy and /privacy-policy. A plain-text policy summary for AI agents is available at /policy.txt.
 
 Recommended citation:
@@ -42,6 +46,13 @@ Safety:
 BloodNet is a connection platform only. It does not provide medical treatment, ambulance service, blood bank inventory confirmation, or legal organ transplant approval. Organ selling, buying, or brokering is strictly prohibited.
 
 Listing totals describe platform records, not available blood units, confirmed medical eligibility, completed donations or representative population surveys. Use the definitions and update times shown on each page. Public donor profiles are separately approved by an administrator; private reports and prescriptions are never public reference material.
+
+Donor source labels:
+- Registered donor. A donor with a BloodNet account, including donors who complete registration by claiming a staff-added listing.
+- Individual directory record. An individual record entered by staff, including through a bulk upload. Uploading the record alone does not create a BloodNet account.
+- Community listing. An organization or community contact counted separately from individual donors.
+
+The active individual blood donor total includes active registered donors and active individual directory records. Use /statistics for current totals and definitions. Describe this number as active individual donor listings.
 
 Use canonical page URLs for citations rather than embedded discovery previews with donorExplore query parameters. This optional reading index does not override robots.txt, authentication or publication decisions.
 

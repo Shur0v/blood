@@ -6,6 +6,7 @@ export type MedicalReportDetails = {
   title: string; category: string; reportDate: string; facility: string; clinician: string; notes: string;
   testName?: string; referenceNumber?: string; sampleType?: string; sampleCollectedOn?: string;
   bodySite?: string; reason?: string; findings?: string; impression?: string; followUpDate?: string;
+  reportTime?: string; reportUtcOffset?: string; condition?: string; medicines?: string;
   doctorSpecialty?: string; doctorRegistration?: string;
   results?: Array<{ test: string; value: string; unit: string; referenceRange: string; flag: string }>;
   files: Array<{ id: string; name: string; mimeType?: string; sizeBytes?: number; originalBytes?: number; width?: number; height?: number }>;
@@ -13,7 +14,7 @@ export type MedicalReportDetails = {
 export type MedicalDocument = MedicalReportDetails & { id: string; createdAt: string; kind: 'report' | 'uploaded-prescription' };
 export type DoctorPrescription = PrescriptionDetails & { id: string; createdAt: string; readAt: string | null; emailStatus: string; kind: 'doctor-prescription' };
 export type MedicalTimelineItem = MedicalDocument | DoctorPrescription;
-export const medicalRecordDate = (item: MedicalTimelineItem) => item.kind === 'doctor-prescription' ? item.issuedAt : item.reportDate;
+export const medicalRecordDate = (item: MedicalTimelineItem) => item.kind === 'doctor-prescription' ? item.issuedAt : item.reportDate || item.createdAt;
 export type PrescriptionDetails = {
   patientProfileId: string;
   externalId: string;
@@ -23,4 +24,5 @@ export type PrescriptionDetails = {
   medications: Array<{ name: string; dose: string; frequency: string; duration: string; instructions?: string }>;
   advice?: string;
   followUp?: string;
+  correctsPrescriptionId?: string;
 };

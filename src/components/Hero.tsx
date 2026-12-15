@@ -1,5 +1,6 @@
 "use client";
 import { discoverDonors } from '../lib/donorDiscovery';
+import { BLOOD_DONOR_SOURCES } from '../lib/bloodDonorSources';
 
 import usePublicAds from "./usePublicAds";
 import { motion, useMotionValue, useTransform, animate } from "motion/react";
@@ -45,6 +46,7 @@ interface DonorApiResponse {
   };
   meta?: {
     globalTotal?: number;
+    globalActiveDonors?: number;
   };
 }
 
@@ -111,10 +113,11 @@ const DONOR_GRID_AD_SLOTS = 4;
 export default function Hero({ forcedCountry, initialCity = '', initialGroup = null, headingLevel = 1, presentation = "default", regionalSections = false, contentOverride, usaEdition=false, indiaLocal=false, pakistanLocal=false, pakistanResults, usaResults }: { forcedCountry?: string; initialCity?: string; initialGroup?: string | null; headingLevel?: 1 | 2; presentation?: "default" | "regional"; regionalSections?: boolean; usaEdition?:boolean; indiaLocal?:boolean; pakistanLocal?:boolean; pakistanResults?:{title?:string;text?:string;variant?:string}; usaResults?:{title?:string;text?:string;variant?:string}; contentOverride?: {heading?:string;description?:string} }) {
   const resultContent=pakistanLocal?pakistanResults:usaResults;
   const adsConfig = usePublicAds();
+  const showIndividualDonorTotal = presentation === 'default';
   const readServerRenderedDonorTotal = () => {
-    if (forcedCountry) return 0;
+    if (!showIndividualDonorTotal) return 0;
     if (typeof window !== "undefined") {
-      const value = Number((window as any).__BLOODNET_PUBLIC_STATS__?.activeBloodDonors ?? 0);
+      const value = Number((window as Window & { __BLOODNET_PUBLIC_STATS__?: { individualBloodListings?: number } }).__BLOODNET_PUBLIC_STATS__?.individualBloodListings);
       if (Number.isFinite(value) && value > 0) return value;
     }
     if (typeof document === "undefined") return 0;
@@ -152,7 +155,8 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
   const regionKey=viewerGeo.country||'global';
   const localReady = Boolean(viewerGeo.resolved) && loadedCountry === regionKey;
   const indiaEdition = forcedCountry?.trim().toLowerCase() === 'india';
-  const donorCacheKey = `bloodnet_public_donors_cache:${indiaEdition?'v9-india-18':'v8'}:${viewerGeo.country}:${initialCity || viewerGeo.city || ''}:${activeGroup || 'all'}:${normalizedSearch}`;
+  const cacheVersion = showIndividualDonorTotal ? 'v9-global-individual' : (indiaEdition ? 'v9-india-18' : 'v8');
+  const donorCacheKey = `bloodnet_public_donors_cache:${cacheVersion}:${viewerGeo.country}:${initialCity || viewerGeo.city || ''}:${activeGroup || 'all'}:${normalizedSearch}`;
   const donorRequests = useRef<AbortController | null>(null);
   const buildBaseParams = () => {
     const params = new URLSearchParams({ limit: indiaEdition ? "18" : "16", sort: 'NEARBY',expand:'nearby' });
@@ -190,7 +194,7 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
       verificationStatus: row.verification_status ?? null,
       hemoglobin: row.hemoglobin ?? null,
       lastDonationDate: row.last_donation_date ?? null,
-      sourceType: row.source_type ?? "REGISTERED",
+      sourceType: row.source_type,
     }));
 
   const hydrateFromCache = () => {
@@ -213,7 +217,7 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
   };
 
   const hydrateFromSiteState = async (signal?: AbortSignal) => {
-    if (forcedCountry) return false;
+    if (!showIndividualDonorTotal) return false;
     try {
       const res = await fetch("/site-state.json", {
         method: "GET",
@@ -221,13 +225,8 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
         signal,
       });
       const payload = await res.json();
-      const nextTotal = Number(
-        payload?.publicNetwork?.activeBloodDonors ??
-          payload?.data?.publicNetwork?.activeBloodDonors ??
-          payload?.activeBloodDonors ??
-          0,
-      );
-      if (!res.ok || !Number.isFinite(nextTotal) || nextTotal <= 0) return false;
+      const nextTotal = payload?.publicNetwork?.individualBloodListings;
+      if (!res.ok || !Number.isSafeInteger(nextTotal) || nextTotal < 0 || signal?.aborted) return false;
       setTotalActiveDonors(nextTotal);
       return true;
     } catch {
@@ -276,9 +275,13 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
         setDonors(mapped);
         setLoadedCountry(regionKey);
         setNextCursor(payload.pagination?.nextCursor ?? null);
-        const nextTotal = Number(payload.meta?.globalTotal ?? payload.pagination?.total ?? 0);
-        setTotalActiveDonors(nextTotal);
-        persistCache(mapped, nextTotal);
+        const nextTotal = showIndividualDonorTotal
+          ? payload.meta?.globalActiveDonors
+          : payload.meta?.globalTotal ?? payload.pagination?.total ?? 0;
+        if (typeof nextTotal === 'number') {
+          setTotalActiveDonors(nextTotal);
+          persistCache(mapped, nextTotal);
+        }
         setIsDonorApiDown(false);
         setIsInitialDonorLoad(false);
       } catch (error) {
@@ -295,13 +298,8 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
 
     void loadDonors();
     return () => controller.abort();
-  }, [activeGroup, normalizedSearch, viewerGeo.city, viewerGeo.country, viewerGeo.resolved, viewerGeo.lat, viewerGeo.lng, forcedCountry, initialCity, retryAttempt]);
+  }, [activeGroup, normalizedSearch, viewerGeo.city, viewerGeo.country, viewerGeo.resolved, viewerGeo.lat, viewerGeo.lng, forcedCountry, initialCity, retryAttempt, showIndividualDonorTotal]);
 
-  useEffect(() => {
-    const reconnect = () => setRetryAttempt(value => value + 1);
-    window.addEventListener('online', reconnect);
-    return () => window.removeEventListener('online', reconnect);
-  }, []);
 
   useEffect(() => {
     setHasLoadedMoreOnce(false);
@@ -400,7 +398,7 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
               </div>
               <div className="px-4 py-2">
                 <span className="text-base font-bold lowercase tracking-[2px] text-white">
-                  {presentation==="regional"?(usaEdition?"worldwide entries":forcedCountry?.toLowerCase()==="pakistan"&&!initialCity?"worldwide entries":"country entries"):"active donor"}
+                  {presentation==="regional"?(usaEdition?"worldwide entries":forcedCountry?.toLowerCase()==="pakistan"&&!initialCity?"worldwide entries":"country entries"):"active donors"}
                 </span>
               </div>
             </motion.div>
@@ -472,7 +470,8 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
                     </div>
 
                     <div className="ml-3 flex flex-1 flex-col overflow-hidden">
-                      <h3 className="truncate text-sm font-bold tracking-tight text-gray-900">{donor.name}</h3>{(usaEdition||indiaLocal||pakistanLocal)&&<span className={pakistanLocal?"pl-source-label":indiaLocal?"in-source-label":"us-source-label"}>{donor.sourceType==="COMMUNITY"?"Organization listing":donor.sourceType==="MANUAL"?"Manual individual entry":"Registered account"}</span>}
+                      <h3 className="truncate text-sm font-bold tracking-tight text-gray-900">{donor.name}</h3>
+                      {donor.sourceType && <span className={pakistanLocal ? 'pl-source-label' : indiaLocal ? 'in-source-label' : usaEdition ? 'us-source-label' : 'block text-xs text-slate-600'}>{donor.sourceType === 'COMMUNITY' ? BLOOD_DONOR_SOURCES.COMMUNITY.label : 'Donor'}</span>}
                       <div className="mt-0.5 flex flex-col text-[10px] font-medium text-gray-600">
                         <span className="truncate">{donor.maskedPhone}</span>
                         <span className="truncate opacity-70">{donor.location}</span>

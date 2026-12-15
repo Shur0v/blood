@@ -126,10 +126,6 @@ function Overview({ region }: { region: AdminRegion }) {
 
   React.useEffect(() => {
     void loadOverview();
-    const timer = setInterval(() => {
-      if(document.visibilityState==='visible')void loadOverview();
-    }, 30000);
-    return () => clearInterval(timer);
   }, [loadOverview]);
 
   const KPIS = [

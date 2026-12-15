@@ -15,6 +15,21 @@ export async function GET() {
           "Free global blood donor, organ donor, and patient connection platform.",
         dataPolicy:
           publicNetwork.publicCountingPolicy,
+        references: {
+          capabilities: "/about",
+          coverage: "/countries",
+          currentStatistics: "/statistics",
+          directory: "/blood",
+          coordinationGuide: "/guides/coordinate-an-urgent-blood-request",
+          privateRecordsGuide: "/guides/protect-medical-records",
+        },
+        regionalEditions: [
+          { country: "Bangladesh", path: "/bangladesh" },
+          { country: "India", path: "/india" },
+          { country: "Pakistan", path: "/pakistan" },
+          { country: "Nepal", path: "/nepal" },
+          { country: "United States", path: "/us" },
+        ],
         publicNetwork,
         generatedAt: new Date().toISOString(),
         lastUpdated: publicNetwork.lastUpdated,

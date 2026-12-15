@@ -33,6 +33,12 @@ export default function MedicalRecordUploader({mode,userId,onSaved,onSessionExpi
         if(['files','error','key','results'].includes(name))continue;
         body.set(name,String(value||''));
       }
+      if (item.reportTime && item.reportDate) {
+        const offset = -new Date(`${item.reportDate}T${item.reportTime}`).getTimezoneOffset();
+        const hours = String(Math.floor(Math.abs(offset) / 60)).padStart(2, '0');
+        const minutes = String(Math.abs(offset) % 60).padStart(2, '0');
+        body.set('reportUtcOffset', `${offset < 0 ? '-' : '+'}${hours}:${minutes}`);
+      }
       body.set('uploadKey',item.key);body.set('results',JSON.stringify(item.results||[]));
       item.files.forEach(file=>body.append('files',file));
       try {
@@ -67,7 +73,10 @@ export default function MedicalRecordUploader({mode,userId,onSaved,onSessionExpi
         <div className="grid min-w-0 gap-5 sm:grid-cols-2">
           <Field label={prescription?'Prescription title':'Report title'} required maxLength={160} value={item.title} onChange={e=>update(item.key,{title:e.target.value})} placeholder={prescription?'e.g. Cardiology follow-up':'e.g. Complete blood count'}/>
           {!prescription&&<label className="min-w-0 text-sm font-semibold text-slate-700">Category<select value={item.category} onChange={e=>update(item.key,{category:e.target.value})} className={medicalFieldClass}>{REPORT_CATEGORIES.map(category=><option key={category}>{category}</option>)}</select></label>}
-          <Field label={prescription?'Date prescribed':'Report / test date'} type="date" required max={today} value={item.reportDate} onChange={e=>update(item.key,{reportDate:e.target.value})}/>
+          <Field label={prescription?'Date prescribed (if known)':'Report / test date (if known)'} type="date" max={today} value={item.reportDate} onChange={e=>update(item.key,{reportDate:e.target.value,reportTime:e.target.value?item.reportTime:''})}/>
+          <Field label="Time on the record (optional, in your device’s time zone)" type="time" disabled={!item.reportDate} value={item.reportTime||''} onChange={e=>update(item.key,{reportTime:e.target.value})}/>
+          <Field label="Condition (optional)" maxLength={160} value={item.condition||''} onChange={e=>update(item.key,{condition:e.target.value})}/>
+          <Field label="Medicines (optional)" maxLength={500} value={item.medicines||''} onChange={e=>update(item.key,{medicines:e.target.value})}/>
           <Field label={prescription?'Doctor name':'Doctor / referring clinician (optional)'} required={prescription} maxLength={160} value={item.clinician} onChange={e=>update(item.key,{clinician:e.target.value})}/>
           <Field label={prescription?'Clinic / hospital (optional)':'Hospital / laboratory'} required={!prescription} maxLength={200} value={item.facility} onChange={e=>update(item.key,{facility:e.target.value})}/>
           {!prescription&&<Field label="Test / examination name (optional)" maxLength={200} value={item.testName} onChange={e=>update(item.key,{testName:e.target.value})} placeholder="e.g. CBC, HbA1c, chest X-ray"/>}

@@ -82,7 +82,7 @@ export default function UnifiedDashboard({
   targetUserId,
   profile,
 }: UnifiedDashboardProps) {
-  const [medicalRecordsOpen, setMedicalRecordsOpen] = useState(false);
+  const [medicalRecordsOpen, setMedicalRecordsOpen] = useState(() => mode !== "admin" && typeof window !== "undefined" && /^#prescription-[0-9a-f-]{36}$/i.test(window.location.hash));
   const [weight, setWeight] = useState(70);
   const [weightTouched, setWeightTouched] = useState(false);
   const [weightUnknown, setWeightUnknown] = useState(false);
@@ -105,8 +105,7 @@ export default function UnifiedDashboard({
       } catch { /* Regional defaults remain available during a connection failure. */ }
     };
     void refresh();
-    window.addEventListener('focus', refresh);
-    return () => { current = false; controller.abort(); window.removeEventListener('focus', refresh); };
+    return () => { current = false; controller.abort(); };
   }, [profile?.country, profile?.city]);
   const [hemoglobin, setHemoglobin] = useState(14.5);
   const [hemoglobinTouched, setHemoglobinTouched] = useState(false);
@@ -786,12 +785,12 @@ export default function UnifiedDashboard({
               </div>
             </div>
           </div>
-          {profile?.id && <div className="mb-8">
+          {profile?.id && mode !== "admin" && <div className="mb-8">
             <button type="button" aria-expanded={medicalRecordsOpen} aria-controls="profile-medical-records" onClick={() => setMedicalRecordsOpen(value => !value)} className="flex min-h-14 w-full items-center justify-between gap-4 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-left text-rose-800 shadow-sm transition-colors hover:bg-rose-100">
               <span className="flex items-center gap-3"><BookOpen className="h-6 w-6 shrink-0" /><span><span className="block text-base font-semibold">Medical records</span><span className="block text-xs leading-5">Add reports or view your prescriptions</span></span></span>
               <ChevronRight className={`h-5 w-5 shrink-0 transition-transform ${medicalRecordsOpen ? 'rotate-90' : ''}`} />
             </button>
-            {medicalRecordsOpen && <div id="profile-medical-records" className="mt-4"><MedicalRecordsPanel key={profile.id} userId={profile.id} audit={mode === "admin"} onSessionExpired={onSessionExpired} /></div>}
+            {medicalRecordsOpen && <div id="profile-medical-records" className="mt-4"><MedicalRecordsPanel key={profile.id} userId={profile.id} onSessionExpired={onSessionExpired} /></div>}
           </div>}
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             {/* Left Column: Health Profile */}

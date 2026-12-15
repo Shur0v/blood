@@ -108,10 +108,6 @@ export default function InactiveDonorsPage() {
 
   React.useEffect(() => {
     void loadData();
-    const timer = setInterval(() => {
-      void loadData();
-    }, 15000);
-    return () => clearInterval(timer);
   }, [loadData]);
 
   const exportCsv = () => {

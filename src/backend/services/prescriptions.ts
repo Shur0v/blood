@@ -1,7 +1,9 @@
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import {readMaintenance} from '@/src/lib/maintenanceState.server';
 import { z } from 'zod';
+import type { Prisma } from '@prisma/client';
 import { getPrisma } from '../config/db';
+import { getPublicBaseUrl } from '../config/env';
 import { decryptMedical, encryptMedical, medicalKey, MedicalError } from '../utils/medicalPrivacy';
 import { normalizeProfileCode, PROFILE_CODE_PATTERN } from '@/src/lib/profileIdentifier';
 import type { PrescriptionDetails } from '@/src/lib/medicalRecords';
@@ -18,6 +20,7 @@ export const PrescriptionSchema = z.object({
     frequency: z.string().trim().min(1).max(200), duration: z.string().trim().min(1).max(200), instructions: z.string().trim().max(2000).optional() })).max(50),
   advice: z.string().trim().max(10000).optional(),
   followUp: z.string().trim().max(2000).optional(),
+  correctsPrescriptionId: z.string().uuid().optional(),
 }).strict().refine(value => value.medications.length > 0 || Boolean(value.advice), 'Include medicines or clinical advice.');
 
 export function authorizePrescriptionProvider(req: Request): string {
@@ -29,7 +32,9 @@ export function authorizePrescriptionProvider(req: Request): string {
   return process.env.DOCTOR_PRESCRIPTION_SOURCE?.trim() || 'doctor-portal';
 }
 
-export async function acceptPrescription(source: string, input: unknown) {
+export async function acceptPrescription(source: string, input: unknown, clinical?: {
+  visitId: string; doctorId: string; authorize: (tx: Prisma.TransactionClient) => Promise<string>;
+}) {
   medicalKey();
   const parsed = PrescriptionSchema.safeParse(input);
   if (!parsed.success) throw new MedicalError('Invalid prescription. Include the patient ID, consent, doctor registration, date, and complete prescription details.');
@@ -46,10 +51,16 @@ export async function acceptPrescription(source: string, input: unknown) {
       const users = await tx.$queryRaw<Array<{ id: string }>>`SELECT id FROM "User" WHERE profile_code = ${details.patientProfileId} FOR UPDATE`;
       const user = users[0];
       if (!user) throw new MedicalError('No registered patient has this active profile ID.', 404);
+      if (clinical && await clinical.authorize(tx) !== user.id) throw new MedicalError('The patient ID does not match this visit.', 409);
+      if (details.correctsPrescriptionId) {
+        const earlier = clinical && await tx.prescription.findFirst({ where: { id: details.correctsPrescriptionId,
+          user_id: user.id, ClinicalVisit: { Assignment: { doctor_id: clinical.doctorId } } }, select: { id: true } });
+        if (!earlier) throw new MedicalError('The original prescription is unavailable for correction.', 404);
+      }
       const id = randomUUID();
       await tx.prescription.create({ data: {
         id, user_id: user.id, recipient_code: details.patientProfileId, source,
-        external_id: details.externalId, request_hash: requestHash,
+        external_id: details.externalId, request_hash: requestHash, clinical_visit_id: clinical?.visitId,
         payload: encryptMedical(Buffer.from(JSON.stringify(details)), `prescription:${user.id}:${id}`), issued_at: new Date(details.issuedAt),
       } });
       return { id, duplicate: false };
@@ -89,17 +100,17 @@ export async function deliverPrescriptionEmail(id: string) {
     email_next_attempt_at: { lte: now }, OR: [{ email_locked_until: null }, { email_locked_until: { lt: now } }] },
     data: { email_status: 'SENDING', email_locked_until: new Date(now.getTime() + 5 * 60_000), email_attempts: { increment: 1 } } });
   if (!claimed.count) return;
-  const record = await prisma.prescription.findUnique({ where: { id }, include: { User: { select: { email: true, name: true } } } });
+  const record = await prisma.prescription.findUnique({ where: { id }, select: { email_attempts: true, User: { select: { email: true } } } });
   if (!record) return;
   try {
-    const details = decodePrescription(record);
     const { transporter } = await import('../utils/mailer');
-    const html = prescriptionHtml(details, record.User.name);
+    const link = new URL('/', getPublicBaseUrl());
+    link.searchParams.set('profile', '1');
+    link.hash = `prescription-${id}`;
     if(readMaintenance().enabled){await prisma.prescription.update({where:{id},data:{email_status:'PENDING',email_locked_until:null}});return;}
     await transporter.sendMail({ from: `"BloodNet" <${process.env.SMTP_USER}>`, to: record.User.email,
-      subject: 'Your medical prescription is available', messageId: `<prescription-${record.id}@bloodnet.live>`, html,
-      text: `Your prescription is attached and available in your BloodNet medical profile. Doctor: ${details.doctor.name}. Reference: ${details.externalId}.`,
-      attachments: [{ filename: 'prescription.html', content: html, contentType: 'text/html' }],
+      subject: 'Your prescription is available in BloodNet', messageId: `<prescription-${id}@bloodnet.live>`,
+      text: `Sign in to BloodNet to download your prescription: ${link.href}`,
     });
     await prisma.prescription.update({ where: { id }, data: { email_status: 'SENT', email_sent_at: new Date(), email_locked_until: null } });
   } catch {

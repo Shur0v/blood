@@ -15,6 +15,7 @@ import dynamic from "next/dynamic";
 
 import { usePathname, useRouter } from "next/navigation";
 import DonorDiscoveryPanel from './DonorDiscoveryPanel';
+import { refreshPublicNetwork } from './usePublicNetwork';
 import LocalizedSeoFooter from "../components/LocalizedSeoFooter";
 import ManagedNativeAdSlot from "../components/ManagedNativeAdSlot";
 
@@ -391,6 +392,7 @@ export function HomeExperience({ forcedCountry, locationDirectory, regionalFoote
     if (!payload.success) return;
 
     setProfileData((prev) => (prev ? { ...prev, ...payload.data } : prev));
+    refreshPublicNetwork();
   };
 
   const handleAuthClick = () => {

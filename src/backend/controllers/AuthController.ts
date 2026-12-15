@@ -19,6 +19,7 @@ import { securityJson, securityRateLimit, securityFailure } from '../utils/secur
 import { assertRegistrationAvailable, lockRegistrationIdentity, RegistrationConflict } from '../services/registrationIdentity';
 import { Prisma } from '@prisma/client';
 import { MedicalError } from '../utils/medicalPrivacy';
+import { campaignCodeKey, findCampaignDonor, sendCampaignMobileCode } from '../services/campaignDonorClaim';
 
 const authService = new AuthService();
 const userRepo = new UserRepository();
@@ -35,6 +36,7 @@ const VerifyOtpSchema = z.object({
   email: z.string().trim().email().max(254),
   mode: z.enum(['register', 'login']).optional(),
   otp: z.string().regex(/^\d{6}$/),
+  mobileOtp: z.string().regex(/^\d{6}$/).optional(),
   // Registration expansion fallback payload if the user doesn't already exist
   name: z.string().optional(),
   dateOfBirth: z.string().datetime().optional(),
@@ -163,7 +165,7 @@ export class AuthController {
         return NextResponse.json({ error: 'Invalid payload format' }, { status: 400 });
       }
 
-      const { email, otp, name, dateOfBirth, mobile, phone, bloodGroup, location, locations, deviceFingerprint, mode } = parsed.data;
+      const { email, otp, mobileOtp, name, dateOfBirth, mobile, phone, bloodGroup, location, locations, deviceFingerprint, mode } = parsed.data;
       const fingerprintHash = getFingerprintHash(deviceFingerprint);
       const ipHash = getIpHash(req);
       await securityRateLimit('otp-verify-ip',ipHash,100,15*60*1000);
@@ -183,8 +185,10 @@ export class AuthController {
 
       // Check if user exists to fetch ID, otherwise create gracefully if full data is provided
       let targetUser = await userRepo.findByEmail(email);
+      let registered = false;
 
       if (mode === 'login' && !targetUser) return NextResponse.json({ error: 'No account was found with this email address. Please register first.', code: 'ACCOUNT_NOT_FOUND' }, { status: 404 });
+      if (targetUser && mobileOtp) throw new RegistrationConflict('email');
 
       const identityBlocked = await ensureNotRestricted({
         userId: targetUser?.id,
@@ -266,6 +270,16 @@ export class AuthController {
           return NextResponse.json({ error: 'Choose one neighborhood per service city.', code: 'LOCATION_RESELECT_REQUIRED' }, { status: 400 });
         }
 
+        const campaignDonor = await findCampaignDonor(normalizedMobile);
+        if (campaignDonor && !mobileOtp) {
+          await sendCampaignMobileCode(campaignCodeKey(email, otp, campaignDonor.mobile, campaignDonor.id), campaignDonor.mobile, ipHash);
+          return NextResponse.json({ code: 'MOBILE_OTP_REQUIRED', message: 'Enter the code sent to your mobile number.' }, { status: 202, headers: { 'Cache-Control': 'private, no-store' } });
+        }
+        if (mobileOtp) {
+          if (!campaignDonor) throw new MedicalError('This mobile verification has expired. Start registration again.', 409);
+          await securityRateLimit('campaign-sms-verify-mobile', campaignDonor.mobile, 8, 15 * 60_000);
+        }
+
         if (fingerprintHash) {
           const device = await getPrisma().deviceFingerprint.findUnique({
             where: { fingerprint_hash: fingerprintHash },
@@ -285,13 +299,20 @@ export class AuthController {
         targetUser = await getPrisma().$transaction(async (tx) => {
           for (const item of readyLocations) await lockLocationPolicy(tx, req, verifyLocationProof(item.token));
           await lockRegistrationIdentity(tx, email, normalizedMobile);
+          const currentDonor = await findCampaignDonor(normalizedMobile, tx);
+          if (currentDonor?.id !== campaignDonor?.id) throw new MedicalError('The matching donor listing changed. Verify your email again to restart.', 409);
+          if (currentDonor && (!mobileOtp || !await authService.consumeOTP(campaignCodeKey(email, otp, currentDonor.mobile, currentDonor.id), mobileOtp, tx))) {
+            throw new MedicalError('Invalid or expired mobile code.', 401);
+          }
+          if (!await authService.consumeOTP(email, otp, tx)) throw new MedicalError('Invalid or expired email code. Start registration again.', 401);
           const profileCode = await reserveGeneratedProfileCode(tx);
           const created = await tx.user.create({
             data: {
               profile_code: profileCode,
               name,
               email,
-              mobile: normalizedMobile,
+              mobile: currentDonor?.mobile ?? normalizedMobile,
+              ...(currentDonor && { is_active_donor: currentDonor.is_active_donor }),
               date_of_birth: new Date(dateOfBirth),
               ...(phoneValidation?.ok && {
                 phone_country_name: phoneValidation.normalized.country_name,
@@ -309,6 +330,7 @@ export class AuthController {
               registration_area: firstLocation.registrationArea?.name,
               registration_area_place_id: firstLocation.registrationArea?.placeId,
               health_data: {
+                ...(currentDonor && { claimed_manual_donor_id: currentDonor.id, mobile_verified_at: new Date().toISOString() }),
                 location_formatted: firstLocation.formatted_location,
                 location_provider: 'geoapify',
                 service_city_count: readyLocations.length,
@@ -324,6 +346,10 @@ export class AuthController {
               },
             },
           });
+
+          if (currentDonor) {
+            await tx.manualBloodDonor.update({ where: { id: currentDonor.id }, data: { is_active_donor: false } });
+          }
 
           await tx.profileIdentifier.update({ where: { code: profileCode }, data: { user_id: created.id } });
           // Aggregate USA account creation only; no patient or contact identifiers enter analytics.
@@ -373,6 +399,7 @@ export class AuthController {
 
           return created;
         });
+        registered = true;
 
         await recordRiskEvent({
           eventType: 'ACCOUNT_CREATED',
@@ -384,8 +411,8 @@ export class AuthController {
         });
       }
 
-      // Atomically consume after payload validation, including the two-step signup.
-      if (!await getPrisma().$transaction(async tx=>{await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`registration-email:${normalizeLoginEmail(email)}`},0))`;const current=await findLoginUser(email,tx);return current?.id===targetUser!.id&&await authService.consumeOTP(email,otp,tx);})) return NextResponse.json({ error: 'Invalid or expired OTP code' }, { status: 401 });
+      // New accounts consume their codes in the account transaction. Existing sign-ins consume the email code here.
+      if (!registered && !await getPrisma().$transaction(async tx=>{await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`registration-email:${normalizeLoginEmail(email)}`},0))`;const current=await findLoginUser(email,tx);return current?.id===targetUser!.id&&await authService.consumeOTP(email,otp,tx);})) return NextResponse.json({ error: 'Invalid or expired OTP code' }, { status: 401 });
       // Mint Custom JWT Token
       const token = signToken({ user_id: targetUser.id, role: 'USER' });
 

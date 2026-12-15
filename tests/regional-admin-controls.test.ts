@@ -10,6 +10,8 @@ import { GET as publicSupport } from '../src/app/api/public/support-section/rout
 import { PATCH as switchSupport } from '../src/app/api/admin/support-section/route';
 import { POST as importBloodDonors } from '../src/app/api/admin/manual-blood-donors/csv-upload/route';
 import { GET as publicBloodDonors } from '../src/app/api/public/donors/route';
+import { signLocationProof } from '../src/backend/utils/locationProof';
+import { AuthService } from '../src/backend/services/AuthService';
 import { staffCredentialVersion } from '../src/backend/utils/staffCredential';
 import { signToken } from '../src/backend/utils/jwt';
 
@@ -26,6 +28,10 @@ before(async () => {
   Object.assign(process.env, {
     DATABASE_URL: fixture,
     JWT_SECRET: randomBytes(32).toString('hex'),
+    SMTP_HOST: 'smtp.example.invalid',
+    SMTP_USER: 'bloodnet@example.invalid',
+    SMTP_PASS: 'unused-test-password',
+    GEOAPIFY_API_KEY: 'unused-test-location-key',
     BLOODNET_BOOK_CHECKOUT_URL: 'https://book-store.lemonsqueezy.com/checkout/buy/book-id',
     BLOODNET_PATIENT_AID_APPROVED_HOST: 'aid.example.invalid',
     BLOODNET_PATIENT_AID_CHECKOUT_BANGLADESH: 'https://aid.example.invalid/bangladesh',
@@ -167,4 +173,66 @@ test('bulk donor CSV verifies quoted areas, retains city scope and supports priv
   const result = await payload(await publicBloodDonors(new Request('http://localhost/api/public/donors?country=Bangladesh&search=Kotbari')));
   assert.deepEqual(result.data.map((row: { id: string }) => row.id), [stored.id]);
   assert.doesNotMatch(JSON.stringify(result.data), /internal_(area|lat|lng)|fixture-kotbari/);
+});
+
+test('manual donor claims require email and mobile codes before creating a single account', { skip: !fixture }, async (t) => {
+  const { POST: verifyRegistration } = await import('../src/app/api/auth/otp/verify/route');
+  const db = getPrisma();
+  const email = 'campaign-claim@example.invalid';
+  const mobile = '+8801712345690';
+  const city = { city: 'Dhaka', country: 'Bangladesh', formatted_location: 'Dhaka, Bangladesh', latitude: 23.81, longitude: 90.41, provider_place_id: 'campaign-claim-test' };
+  const listing = await db.manualBloodDonor.create({ data: {
+    name: 'Campaign fixture', mobile, blood_group: 'A+', location_city: city.city, location_country: city.country,
+    location_lat: city.latitude, location_lng: city.longitude, source: 'TEST', added_by_admin: 'TEST',
+  } });
+  await new AuthService().storeOTP(email, '123456');
+  const submit = (extra: Record<string, unknown> = {}) => verifyRegistration(new Request('http://localhost/api/auth/otp/verify', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      mode: 'register', email, otp: '123456', name: 'Campaign fixture', mobile, bloodGroup: 'A+',
+      dateOfBirth: '2000-01-01T00:00:00.000Z', locations: [{ ...city, token: signLocationProof(city) }], ...extra,
+    }),
+  }));
+
+  const gateway = 'https://sms.example.invalid/send';
+  const gatewayVars = ['CAMPAIGN_SMS_GATEWAY_URL', 'CAMPAIGN_SMS_GATEWAY_TOKEN'] as const;
+  const previous = gatewayVars.map(key => process.env[key]);
+  for (const key of gatewayVars) delete process.env[key];
+  t.after(() => gatewayVars.forEach((key, index) => {
+    const value = previous[index];
+    if (value === undefined) delete process.env[key]; else process.env[key] = value;
+  }));
+  assert.equal((await submit()).status, 503);
+  assert.equal(await db.user.count({ where: { mobile } }), 0);
+
+  process.env.CAMPAIGN_SMS_GATEWAY_URL = gateway;
+  process.env.CAMPAIGN_SMS_GATEWAY_TOKEN = 'test-token';
+  let code = '';
+  const sms = t.mock.method(globalThis, 'fetch', async (url: URL, init: RequestInit) => {
+    assert.equal(String(url), gateway);
+    const message = JSON.parse(String(init.body));
+    assert.equal(message.to, mobile);
+    code = message.message.match(/\b\d{6}\b/)?.[0] ?? '';
+    return Response.json({ accepted: true });
+  });
+  assert.equal((await submit({ otp: '654321' })).status, 401);
+  assert.equal(sms.mock.callCount(), 0);
+  const challenge = await submit();
+  assert.equal(challenge.status, 202);
+  assert.equal((await challenge.json()).code, 'MOBILE_OTP_REQUIRED');
+  assert.equal(challenge.headers.get('set-cookie'), null);
+  assert.match(code, /^\d{6}$/);
+  assert.equal(await db.user.count({ where: { mobile } }), 0);
+  assert.equal((await submit({ mobileOtp: code === '111111' ? '111112' : '111111' })).status, 401);
+
+  const completed = await submit({ mobileOtp: code });
+  assert.equal(completed.status, 200);
+  assert.match(completed.headers.get('set-cookie') || '', /bloodnet_session=/);
+  assert.equal(await db.user.count({ where: { mobile } }), 1);
+  assert.equal((await db.manualBloodDonor.findUniqueOrThrow({ where: { id: listing.id } })).is_active_donor, false);
+  assert.equal((await submit({ mobileOtp: code })).status, 401);
+
+  const newEmail = 'ordinary-signup@example.invalid';
+  await new AuthService().storeOTP(newEmail, '123456');
+  assert.equal((await submit({ email: newEmail, mobile: '+8801712345691' })).status, 200);
+  assert.equal(sms.mock.callCount(), 1);
 });

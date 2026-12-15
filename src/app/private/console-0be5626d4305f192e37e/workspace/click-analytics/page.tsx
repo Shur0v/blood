@@ -85,10 +85,6 @@ export default function ClickAnalyticsPage() {
 
   React.useEffect(() => {
     void loadAnalytics();
-    const timer = setInterval(() => {
-      void loadAnalytics();
-    }, 10000);
-    return () => clearInterval(timer);
   }, [loadAnalytics]);
 
   const maxTrend = analytics.trend.reduce((max, row) => Math.max(max, row.count), 1);

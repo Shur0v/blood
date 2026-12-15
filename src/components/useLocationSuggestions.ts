@@ -37,9 +37,8 @@ export default function useLocationSuggestions(text: string, enabled = true, end
       if (live) setRefresh(value => value + 1);
     };
     void reload();
-    window.addEventListener('focus', reload);
     window.addEventListener(LOCATION_SETTINGS_EVENT, reload);
-    return () => { live = false; window.removeEventListener('focus', reload); window.removeEventListener(LOCATION_SETTINGS_EVENT, reload); };
+    return () => { live = false; window.removeEventListener(LOCATION_SETTINGS_EVENT, reload); };
   }, []);
 
   useEffect(() => {

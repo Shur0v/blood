@@ -16,9 +16,6 @@ async function refresh(){
 export default function useDonorCountries(){
   const [coverage,setCoverage]=useState<Coverage>({countries:[],counts:{},loaded:false,failed:false});
   useEffect(()=>{const sync=()=>setCoverage(state);listeners.add(sync);sync();void refresh();
-    const refreshVisible=()=>{if(document.visibilityState!=='hidden')void refresh();};
-    window.addEventListener('focus',refreshVisible);document.addEventListener('visibilitychange',refreshVisible);
-    const timer=setInterval(refreshVisible,60000);
-    return()=>{listeners.delete(sync);clearInterval(timer);window.removeEventListener('focus',refreshVisible);document.removeEventListener('visibilitychange',refreshVisible);};
+    return()=>{listeners.delete(sync);};
   },[]);return coverage;
 }

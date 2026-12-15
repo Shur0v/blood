@@ -11,12 +11,16 @@ const validDate = (value: string) => {
   const date = new Date(`${value}T00:00:00Z`);
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value;
 };
-const pastDate = z.string().refine(value => validDate(value) && new Date(`${value}T00:00:00Z`) <= new Date(), 'Use a valid date, not in the future.');
+const pastDate = z.string().refine(value => !value || (validDate(value) && new Date(`${value}T00:00:00Z`) <= new Date(Date.now()+14*3600_000)), 'Use a valid past date.');
 const optionalDate = z.string().default('').refine(value => !value || validDate(value), 'Use a valid calendar date.');
 export const ReportSchema = z.object({
   title: z.string().trim().min(2).max(160),
   category: z.enum([...REPORT_CATEGORIES, 'Prescription']),
   reportDate: pastDate,
+  reportTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$|^$/).default(''),
+  reportUtcOffset: z.string().regex(/^[+-](?:0\d|1[0-4]):[0-5]\d$|^$/).default(''),
+  condition: z.string().trim().max(300).default(''),
+  medicines: z.string().trim().max(1000).default(''),
   facility: z.string().trim().max(200),
   clinician: z.string().trim().max(160).default(''),
   notes: z.string().trim().max(10000).default(''),
@@ -35,8 +39,12 @@ export const ReportSchema = z.object({
 }).superRefine((value, ctx) => {
   if (value.category === 'Prescription' && !value.clinician) ctx.addIssue({code:'custom',path:['clinician'],message:'Enter the prescribing doctor name.'});
   if (value.category !== 'Prescription' && !value.facility) ctx.addIssue({code:'custom',path:['facility'],message:'Enter the hospital or laboratory.'});
-  if (value.sampleCollectedOn && value.sampleCollectedOn > value.reportDate) ctx.addIssue({code:'custom',path:['sampleCollectedOn'],message:'Sample collection must be on or before the report date.'});
+  if (value.sampleCollectedOn && value.reportDate && value.sampleCollectedOn > value.reportDate) ctx.addIssue({code:'custom',path:['sampleCollectedOn'],message:'Sample collection must be on or before the report date.'});
+  if (value.reportTime && (!value.reportDate || !value.reportUtcOffset || !(new Date(`${value.reportDate}T${value.reportTime}:00${value.reportUtcOffset}`).getTime() <= Date.now()))) ctx.addIssue({code:'custom',path:['reportTime'],message:'Enter a past date and time with its time zone.'});
 });
+
+const timelineAt = (value: Pick<MedicalReportDetails,'reportDate'|'reportTime'|'reportUtcOffset'>, uploaded: Date) =>
+  value.reportTime ? new Date(`${value.reportDate}T${value.reportTime}:00${value.reportUtcOffset}`) : value.reportDate ? new Date(`${value.reportDate}T00:00:00Z`) : uploaded;
 
 export function isMedicalFileSignature(buffer: Buffer, mime: string) {
   if (mime === 'application/pdf') return buffer.subarray(0,5).toString() === '%PDF-';
@@ -58,7 +66,7 @@ export async function optimizeMedicalImage(buffer: Buffer) {
 
 export async function createMedicalReport(userId: string, form: FormData, kind: 'REPORT' | 'PRESCRIPTION' = 'REPORT') {
   medicalKey();
-  const fields = ['title','category','reportDate','facility','clinician','notes','testName','referenceNumber','sampleType','sampleCollectedOn','bodySite','reason','findings','impression','followUpDate','doctorSpecialty','doctorRegistration'];
+  const fields = ['title','category','reportDate','reportTime','reportUtcOffset','condition','medicines','facility','clinician','notes','testName','referenceNumber','sampleType','sampleCollectedOn','bodySite','reason','findings','impression','followUpDate','doctorSpecialty','doctorRegistration'];
   let results: unknown = [];
   try { if (form.get('results')) results = JSON.parse(String(form.get('results'))); } catch { throw new MedicalError('Invalid test results.'); }
   const input = Object.fromEntries(fields.map(key => [key,form.get(key) || '']));
@@ -74,18 +82,25 @@ export async function createMedicalReport(userId: string, form: FormData, kind: 
   if (uploadKey && !z.string().uuid().safeParse(uploadKey).success) throw new MedicalError('Invalid upload identifier.');
   const buffers = [] as Array<{file:File;buffer:Buffer}>;
   const hash = createHash('sha256').update(JSON.stringify({kind,...parsed.data}));
+  const { reportTime, reportUtcOffset, condition, medicines, ...legacyDetails } = parsed.data;
+  const legacyHash = !reportTime && !reportUtcOffset && !condition && !medicines
+    ? createHash('sha256').update(JSON.stringify({kind,...legacyDetails})) : undefined;
   for (const file of typed) {
     const buffer = Buffer.from(await file.arrayBuffer());
     if (!isMedicalFileSignature(buffer,file.type)) throw new MedicalError('File content must match an allowed PDF or image format.');
-    buffers.push({file,buffer}); hash.update(JSON.stringify([file.name,file.type,buffer.length])); hash.update(buffer);
+    buffers.push({file,buffer});
+    const descriptor = JSON.stringify([file.name,file.type,buffer.length]);
+    hash.update(descriptor).update(buffer);
+    legacyHash?.update(descriptor).update(buffer);
   }
   const requestHash = hash.digest('hex');
+  const oldRequestHash = legacyHash?.digest('hex');
   const prisma = getPrisma();
   const retry = async () => {
     if (!uploadKey) return null;
     const previous = await prisma.medicalReport.findUnique({where:{user_id_upload_key:{user_id:userId,upload_key:uploadKey}}});
     if (!previous) return null;
-    if (previous.request_hash !== requestHash) throw new MedicalError('This upload was already saved with different content. Start a new entry.',409);
+    if (previous.request_hash !== requestHash && previous.request_hash !== oldRequestHash) throw new MedicalError('This upload was already saved with different content. Start a new entry.',409);
     return {id:previous.id,kind:previous.record_kind==='PRESCRIPTION'?'uploaded-prescription' as const:'report' as const,createdAt:previous.created_at.toISOString(),...JSON.parse(decryptMedical(previous.payload,`report:${userId}:${previous.id}`).toString()) as MedicalReportDetails};
   };
   const previous = await retry(); if (previous) return previous;
@@ -104,7 +119,7 @@ export async function createMedicalReport(userId: string, form: FormData, kind: 
   }
   const details: MedicalReportDetails = {...parsed.data,files:fileNames};
   let createdAt:Date;
-  try {const stored=await prisma.medicalReport.create({data:{id,user_id:userId,record_kind:kind,record_date:new Date(`${details.reportDate}T00:00:00Z`),upload_key:uploadKey||null,request_hash:requestHash,payload:encryptMedical(Buffer.from(JSON.stringify(details)),`report:${userId}:${id}`),Files:{create:attachments}}});createdAt=stored.created_at;}
+  try {const stored=await prisma.medicalReport.create({data:{id,user_id:userId,record_kind:kind,record_date:details.reportDate?new Date(`${details.reportDate}T00:00:00Z`):null,timeline_at:timelineAt(details,new Date()),upload_key:uploadKey||null,request_hash:requestHash,payload:encryptMedical(Buffer.from(JSON.stringify(details)),`report:${userId}:${id}`),Files:{create:attachments}}});createdAt=stored.created_at;}
   catch(error) {if ((error as {code?:string}).code==='P2002') {const duplicate=await retry();if(duplicate)return duplicate;}throw error;}
   return {id,...details,createdAt:createdAt.toISOString(),kind:kind==='PRESCRIPTION'?'uploaded-prescription' as const:'report' as const};
 }
@@ -112,12 +127,12 @@ export async function createMedicalReport(userId: string, form: FormData, kind: 
 async function backfillDates(userId: string) {
   const prisma = getPrisma();
   while (true) {
-    const rows = await prisma.medicalReport.findMany({where:{user_id:userId,record_date:null},select:{id:true,payload:true,created_at:true},take:100});
+    const rows = await prisma.medicalReport.findMany({where:{user_id:userId,record_date:null,timeline_at:null},select:{id:true,payload:true,created_at:true},take:100});
     if (!rows.length) return;
     await prisma.$transaction(rows.map(row => {
       const details = JSON.parse(decryptMedical(row.payload,`report:${userId}:${row.id}`).toString()) as MedicalReportDetails;
-      const day = validDate(details.reportDate) ? details.reportDate : row.created_at.toISOString().slice(0,10);
-      return prisma.medicalReport.updateMany({where:{id:row.id,user_id:userId,record_date:null},data:{record_date:new Date(`${day}T00:00:00Z`)}});
+      const day = validDate(details.reportDate) ? details.reportDate : null;
+      return prisma.medicalReport.updateMany({where:{id:row.id,user_id:userId,record_date:null,timeline_at:null},data:{record_date:day ? new Date(`${day}T00:00:00Z`) : null,timeline_at:day ? new Date(`${day}T00:00:00Z`) : row.created_at}});
     }));
   }
 }
@@ -129,6 +144,9 @@ export async function listMedicalTimeline(userId:string, mode:'reports'|'prescri
   await backfillDates(userId);
   const q=(params.get('q')||'').trim().toLowerCase().slice(0,200), category=params.get('category')||'';
   const from=params.get('from')||'',to=params.get('to')||'';
+  const textFilter=(name:string)=>(params.get(name)||'').trim().toLowerCase().slice(0,160);
+  const doctor=textFilter('doctor'),condition=textFilter('condition'),medicine=textFilter('medicine');
+  const includes=(value:string|undefined,query:string)=>!query||Boolean(value?.toLowerCase().includes(query));
   if ((from&&!validDate(from))||(to&&!validDate(to))||(from&&to&&from>to)) throw new MedicalError('Use a valid date range.');
   let cursor: z.infer<typeof CursorSchema> | null = null;
   if (params.get('cursor')) {
@@ -137,9 +155,9 @@ export async function listMedicalTimeline(userId:string, mode:'reports'|'prescri
       // Existing report clients used UUID cursors before the dated timeline.
       const legacy=params.get('cursor')!;
       const record=mode==='reports'&&z.string().uuid().safeParse(legacy).success
-        ? await getPrisma().medicalReport.findFirst({where:{id:legacy,user_id:userId,record_kind:'REPORT'},select:{id:true,record_date:true}}):null;
-      if(!record?.record_date)throw new MedicalError('Invalid history cursor.');
-      cursor={id:record.id,date:record.record_date.toISOString(),source:'DOCUMENT'};
+        ? await getPrisma().medicalReport.findFirst({where:{id:legacy,user_id:userId,record_kind:'REPORT'},select:{id:true,record_date:true,timeline_at:true,created_at:true}}):null;
+      if(!record)throw new MedicalError('Invalid history cursor.');
+      cursor={id:record.id,date:(record.timeline_at||record.record_date||record.created_at).toISOString(),source:'DOCUMENT'};
     }
   }
   const items: MedicalTimelineItem[] = [];
@@ -147,14 +165,14 @@ export async function listMedicalTimeline(userId:string, mode:'reports'|'prescri
   const recordKind=mode==='reports'?'REPORT':'PRESCRIPTION';
   while(items.length<21 && scanned<500) {
     const seek=cursor?Prisma.sql`AND (event_at,id,source) < (${new Date(cursor.date)}::timestamp,${cursor.id},${cursor.source})`:Prisma.empty;
-    const start=from?Prisma.sql`AND event_at >= ${new Date(`${from}T00:00:00Z`)}::timestamp`:Prisma.empty;
-    const end=to?Prisma.sql`AND event_at < ${new Date(new Date(`${to}T00:00:00Z`).getTime()+86400000)}::timestamp`:Prisma.empty;
+    const start=from?Prisma.sql`AND event_date >= ${from}::date`:Prisma.empty;
+    const end=to?Prisma.sql`AND event_date <= ${to}::date`:Prisma.empty;
     const rows=await getPrisma().$queryRaw<TimelineRow[]>(Prisma.sql`
       SELECT * FROM (
-        SELECT id,'DOCUMENT'::text AS source,record_date::timestamp AS event_at,created_at,payload,record_kind,NULL::timestamp AS read_at,NULL::text AS email_status
+        SELECT id,'DOCUMENT'::text AS source,COALESCE(timeline_at,record_date::timestamp,created_at) AS event_at,record_date AS event_date,created_at,payload,record_kind,NULL::timestamp AS read_at,NULL::text AS email_status
         FROM "MedicalReport" WHERE user_id=${userId} AND record_kind=${recordKind}
         UNION ALL
-        SELECT id,'DOCTOR'::text AS source,issued_at AS event_at,created_at,payload,'PRESCRIPTION'::text AS record_kind,read_at,email_status
+        SELECT id,'DOCTOR'::text AS source,issued_at AS event_at,issued_at::date AS event_date,created_at,payload,'PRESCRIPTION'::text AS record_kind,read_at,email_status
         FROM "Prescription" WHERE user_id=${userId} AND ${mode==='prescriptions'}
       ) history WHERE true ${seek} ${start} ${end} ORDER BY event_at DESC,id DESC,source DESC LIMIT 50`);
     more=rows.length===50;
@@ -165,6 +183,9 @@ export async function listMedicalTimeline(userId:string, mode:'reports'|'prescri
         : {...JSON.parse(decryptMedical(row.payload,`report:${userId}:${row.id}`).toString()) as MedicalReportDetails,id:row.id,kind:mode==='reports'?'report':'uploaded-prescription',createdAt:row.created_at.toISOString()};
       if(category && (item.kind==='doctor-prescription'?'Prescription':item.category)!==category)continue;
       if(q&&!JSON.stringify(item).toLowerCase().includes(q))continue;
+      if(item.kind==='doctor-prescription') {
+        if(!includes(item.doctor.name,doctor)||!includes(item.diagnosis,condition)||(medicine&&!item.medications.some(entry=>includes(entry.name,medicine))))continue;
+      } else if(!includes(item.clinician,doctor)||!includes(item.condition||item.reason,condition)||!includes(item.medicines,medicine))continue;
       if(items.length===20)return {items,nextCursor:encodeCursor(lastReturned!)};
       items.push(item);lastReturned=row;
     }

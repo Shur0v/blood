@@ -355,7 +355,7 @@ export async function GET(req: Request) {
     const totalValue = totalRows[0]?.total ?? 0;
     const total = typeof totalValue === 'bigint' ? Number(totalValue) : Number(totalValue);
 
-    const { total: globalTotal } = await getActiveBloodDonorCounts();
+    const globalCounts = await getActiveBloodDonorCounts();
 
     return NextResponse.json({
       success: true,
@@ -366,7 +366,8 @@ export async function GET(req: Request) {
         total,
       },
       meta: {
-        globalTotal,
+        globalTotal: globalCounts.total,
+        globalActiveDonors: globalCounts.registered + globalCounts.manual,
         ...(expand?{expanded:true,priorityCountry:selectedCountry||'',priorityCity:viewerCity||''}:{}),
       },
     }, { headers: freshDonorHeaders });
@@ -572,6 +573,7 @@ export async function GET(req: Request) {
         },
         meta: {
           globalTotal,
+          globalActiveDonors: globalCounts.registered + globalCounts.manual,
           fallback: true,
           ...(expand?{expanded:true,priorityCountry:selectedCountry||'',priorityCity:viewerCity||''}:{}),
         },

@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { Client } from 'pg';
 import { getPrisma } from '../src/backend/config/db';
 import { GET as platformStats } from '../src/app/api/public/platform-stats/route';
+import { GET as publicDonors } from '../src/app/api/public/donors/route';
 import { GET as siteStateJson } from '../src/app/site-state.json/route';
 import { GET as siteStateText } from '../src/app/site-state.txt/route';
 
@@ -32,7 +33,7 @@ test('public feeds publish listing totals without disclosing worldwide account t
     const previous = (await before.json()).data.publicNetwork;
     assert.equal(previous.individualBloodListings, 1);
     assert.equal(previous.communityListings, 1);
-    await db.user.create({ data: { ...location, name: 'New registrant', profile_code: 'T462', email: 'count-fixture@example.invalid', mobile: '+8801700000465', blood_group: 'A+', is_active_donor: true } });
+    const account = await db.user.create({ data: { ...location, name: 'New registrant', profile_code: 'T462', email: 'count-fixture@example.invalid', mobile: '+8801700000465', blood_group: 'A+', is_active_donor: true } });
     const after = await platformStats();
     assert.equal(after.status, 200);
     const { publicNetwork } = (await after.json()).data;
@@ -40,15 +41,28 @@ test('public feeds publish listing totals without disclosing worldwide account t
     assert.equal(state.status, 200);
     for (const snapshot of [publicNetwork, (await state.json()).publicNetwork]) {
       assert.equal(snapshot.individualBloodListings, 2);
+      assert.equal(snapshot.activeBloodDonors, 2);
       assert.equal(snapshot.totalListingCount, 3);
       assert.equal(snapshot.communityListings, 1);
+      assert.equal(snapshot.sourceDefinitions.MANUAL.label, 'Individual directory record');
+      assert.match(snapshot.sourceDefinitions.REGISTERED.description, /with a BloodNet account/);
       assert.doesNotMatch(JSON.stringify(snapshot), /"(?:totalRegisteredAccounts|registeredAccounts|activeRegisteredAccounts|registeredUsers|registeredDonors|manualDonorEntries)"/);
     }
     const feed = await siteStateText();
     assert.equal(feed.status, 200);
     const feedText = await feed.text();
     assert.match(feedText, /Active individual blood donor listings: 2/);
+    assert.match(feedText, /Individual directory record\. An individual donor record entered by BloodNet staff/);
     assert.doesNotMatch(feedText, /(?:registered (?:donor )?accounts|manual donor entries):/i);
+    const searchResponse = await publicDonors(new Request('http://localhost/api/public/donors?bloodGroup=O%2B'));
+    assert.equal(searchResponse.status, 200);
+    const { meta } = await searchResponse.json();
+    assert.equal(meta.globalActiveDonors, 2);
+    assert.equal(meta.globalTotal, 3);
+    await db.user.update({ where: { id: account.id }, data: { is_active_donor: false } });
+    const unavailable = (await (await platformStats()).json()).data.publicNetwork;
+    assert.equal(unavailable.individualBloodListings, 1);
+    assert.equal(unavailable.communityListings, 1);
   } finally {
     await db.$disconnect();
     await sql.end();

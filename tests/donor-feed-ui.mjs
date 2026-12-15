@@ -21,13 +21,13 @@ globalThis.fetch = async input => {
   const url = new URL(String(input), 'http://localhost');
   if (url.pathname === '/api/location/ip') return Response.json({success:true,data:{country:'India',city:'Mumbai',lat:19.076,lng:72.8777}});
   if (url.pathname === '/api/public/donor-countries') return Response.json({success:true,data:['Anguilla','Bangladesh','India']});
-  if (url.pathname === '/site-state.json') return Response.json({publicNetwork:{activeBloodDonors:11463}});
+  if (url.pathname === '/site-state.json') return Response.json({publicNetwork:{individualBloodListings:10946,communityListings:526,totalListingCount:11472}});
   if (url.pathname === '/api/public/donors') {
     calls.push(url.searchParams);
     if (fail) throw new Error('Synthetic network outage');
     const country=url.searchParams.get('country');
     const city=url.searchParams.get('search')||url.searchParams.get('viewerCity')||'Odisha';
-    return Response.json({success:true,data:country==='Anguilla'?[]:[{id:url.searchParams.has('cursor')?'donor-2':'donor-1',name:country==='India'?`${city} volunteer`:'Bangladesh volunteer',mobile:'+8801000000000',blood_group:url.searchParams.get('bloodGroup')||'O+',location_city:country==='India'?city:'Dhaka',location_country:country}],pagination:{nextCursor:paginate&&!url.searchParams.has('cursor')?'next-page':null,total:paginate?2:1},meta:{globalTotal:11463}});
+    return Response.json({success:true,data:country==='Anguilla'?[]:[{id:url.searchParams.has('cursor')?'donor-2':'donor-1',name:country==='India'?`${city} volunteer`:'Bangladesh volunteer',mobile:'+8801000000000',blood_group:url.searchParams.get('bloodGroup')||'O+',location_city:country==='India'?city:'Dhaka',location_country:country,source_type:'MANUAL'}],pagination:{nextCursor:paginate&&!url.searchParams.has('cursor')?'next-page':null,total:paginate?2:1},meta:{globalActiveDonors:10946,globalTotal:11472}});
   }
   return Response.json({success:true,data:{adsRuntimeEnabled:false,adUnits:[]}});
 };
@@ -38,8 +38,11 @@ await render({key:'home'});
 await act(async()=>{await new Promise(resolve=>setTimeout(resolve,30));});
 assert.match(document.body.textContent,/No matching donor entries in Anguilla/);
 assert.match(document.body.textContent,/Choose another location/);
+await act(async()=>{await new Promise(resolve=>setTimeout(resolve,1350));});
+assert.equal(document.querySelector('.tabular-nums').textContent,'10946','Homepage hero uses active individual donors even when the selected location has no matches');
 await act(async()=>{localStorage.setItem('bloodnet_donor_country_v1','Bangladesh');window.dispatchEvent(new CustomEvent('bloodnet-donor-country',{detail:'Bangladesh'}));await new Promise(resolve=>setTimeout(resolve,30));});
 assert.match(document.body.textContent,/Bangladesh volunteer/);
+assert.match(document.body.textContent,/Bangladesh volunteerDonor/);
 await render({key:'odisha',forcedCountry:'India',initialCity:'Odisha',initialGroup:'O+',headingLevel:2});
 await act(async()=>{await new Promise(resolve=>setTimeout(resolve,30));});
 const params=calls.at(-1);
@@ -71,7 +74,7 @@ await render({key:'outage'});
 await act(async()=>{await new Promise(resolve=>setTimeout(resolve,30));});
 assert.match(document.body.textContent,/Bangladesh volunteer/,'A successful statistics response must not prevent cached donor cards from rendering');
 assert.match(document.body.textContent,/Showing saved results/);
-localStorage.removeItem('bloodnet_public_donors_cache:v8:Bangladesh::all:');
+for (const key of Object.keys(localStorage).filter(key=>key.startsWith('bloodnet_public_donors_cache:v9-global-individual:Bangladesh:'))) localStorage.removeItem(key);
 await render({key:'uncached-outage'});
 await act(async()=>{await new Promise(resolve=>setTimeout(resolve,30));});
 assert.match(document.body.textContent,/Donor cards could not be loaded/);

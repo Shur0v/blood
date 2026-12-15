@@ -62,8 +62,7 @@ export default function DonorBroadcastPanel({ region, globalEntry }: {
     const refresh = () => broadcastFetch<Account>('?view=account', undefined, controller.signal)
       .then(data => setAccount(data)).catch(() => {});
     void refresh();
-    const timer = expanded ? setInterval(refresh, 4000) : undefined;
-    return () => { controller.abort(); clearInterval(timer); };
+    return () => controller.abort();
   }, [expanded]);
 
   async function act(work: () => Promise<void>) {
@@ -98,6 +97,7 @@ export default function DonorBroadcastPanel({ region, globalEntry }: {
       <a href="/donors">Find donors for free</a>
     </div>
     {expanded && <div className={styles.content}>
+    <button type="button" disabled={busy} onClick={() => void act(refreshAccount)}>Refresh request status</button>
       {mode !== 'off' && <>
         <ol className={styles.broadcastSteps} aria-label="Request progress">
           {['Compose', 'Review', 'Pay', 'Track'].map((step, index) =>

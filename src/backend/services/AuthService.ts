@@ -18,14 +18,15 @@ export class AuthService {
    * @param email Target user email
    * @param otp 6-digit string
    */
-  public async storeOTP(email: string, otp: string) {
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+  public async storeOTP(email: string, otp: string, lifetime = 10 * 60 * 1000) {
+    const expiresAt = new Date(Date.now() + lifetime);
 
     await getPrisma().otpVerification.upsert({
       where: { email },
       update: { code: protectedOtp(email,otp), expires_at: expiresAt },
       create: { email, code: protectedOtp(email,otp), expires_at: expiresAt },
     });
+    return expiresAt;
   }
 
   /**

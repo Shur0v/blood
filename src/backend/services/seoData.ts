@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { getPrisma } from "@/src/backend/config/db";
 import { BLOOD_GROUPS, type BloodGroup, cityToSlug, organFromSlug, organToSlug } from "@/src/lib/seoRouting";
 import { normalizeOrganName } from "@/src/lib/organCatalog";
+import { BLOOD_DONOR_SOURCES } from '@/src/lib/bloodDonorSources';
 import { getDonorLocations } from './donorLocations';
 import { getActiveBloodDonorCounts } from './donorCounts';
 
@@ -265,17 +266,18 @@ export const getPublicBotStats = cache(async () => {
     prisma.organRequest.count({where:{status:'VERIFIED'}}),
   ]);
   return {
-    schemaVersion:4,
+    schemaVersion:5,
     individualBloodListings:counts.registered+counts.manual, communityListings:counts.community,
-    activeBloodDonors:counts.total, totalListingCount:counts.total,
+    activeBloodDonors:counts.registered+counts.manual, totalListingCount:counts.total,
     organDonorEntries:manualOrganDonors+activePledges, verifiedOrganRequests,
     activeCountries:new Set(locations.map(row=>row.country.toLowerCase())).size, activeCities:locations.length,
+    sourceDefinitions:BLOOD_DONOR_SOURCES,
     countDefinitions:{
-      individualBloodListings:'Active individual blood donor listings from donor accounts and manually added records.',
+      individualBloodListings:'Individual blood donor listings marked active, including registered donors and imported individual records. Account holders can turn off availability to remove their account from this count.',
       communityListings:'Active community or organisation listings.',
       totalListingCount:'Active individual blood donor and community listings, counted once per source record.',
     },
-    publicCountingPolicy:'BloodNet counts each active blood-directory listing once across all its service cities. Geographic coverage includes participating blood and organ entries. Listing counts describe directory records and do not measure completed donations or available blood units.',
+    publicCountingPolicy:'BloodNet counts each active blood-directory listing once across its service cities. Individual and community listings have separate counts. Turning off availability removes an account from the active individual count when the data is refreshed. Active status is a directory setting. Confirm current availability with the donor and donation eligibility with the collecting service. Geographic coverage includes participating blood and organ entries.',
     lastUpdated:locations.length?new Date(Math.max(...locations.map(row=>row.updatedAt.getTime()))).toISOString():null,
     generatedAt:new Date().toISOString(),
   };
