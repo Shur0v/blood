@@ -77,7 +77,12 @@ export function middleware(request: NextRequest) {
   const canonical = canonicalAliasUrl(request.url, request.headers.get('host'), publicOrigin);
   if (canonical && ['GET', 'HEAD'].includes(request.method)) return NextResponse.redirect(canonical, 301);
   if(pathname.startsWith('/api/')&&!isAllowedWriteRequest(request,publicOrigin))return NextResponse.json({success:false,message:'Cross-origin request rejected.'},{status:403,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+  const isolated = /^\/(presentation|incidents|government)(\/|$)/.test(pathname);
   const response = NextResponse.next();
+  if(isolated){
+    response.headers.set('Cache-Control','private, no-store');
+    response.headers.set('X-Robots-Tag','noindex, nofollow');
+  }
 
   if (!isStaticAsset(pathname)) {
     const existingLocale = request.cookies.get(LOCALE_COOKIE)?.value;
@@ -118,6 +123,10 @@ export function middleware(request: NextRequest) {
   const preview = (request.nextUrl.searchParams.get('heatmapPreview') === '1' && !/^\/(api|admin-dashboard|dashboard|profile)(\/|$)/.test(pathname)) || (request.nextUrl.searchParams.get('donorExplore') === '1' && isDiscoveryPath(pathname));
   if (preview) response.headers.set('Cache-Control', 'no-store');
   applySecurityHeaders(response, isApiRoute, preview);
+  if (isolated || pathname.endsWith('/workspace/incidents')) {
+    const policy = response.headers.get('Content-Security-Policy');
+    if (policy) response.headers.set('Content-Security-Policy', policy + "; worker-src 'self' blob:");
+  }
 
   return response;
 }

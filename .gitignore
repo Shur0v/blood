@@ -8,3 +8,6 @@ coverage/
 !.env.example
 .next/
 .next/
+
+/public/exhibition/map-worker.js
+/public/exhibition/areas.json

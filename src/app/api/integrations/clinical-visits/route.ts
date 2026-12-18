@@ -6,6 +6,8 @@ import { medicalFileResponse, medicalHistoryResponse, medicalPrescriptionRespons
 import { acceptPrescription } from '@/src/backend/services/prescriptions';
 import { MedicalError, medicalFailure, privateHeaders } from '@/src/backend/utils/medicalPrivacy';
 import { securityJson, securityRateLimit } from '@/src/backend/utils/security';
+import { boundedBody } from '@/src/backend/utils/boundedBody';
+import { isMedicalFileSignature, optimizeMedicalImage } from '@/src/backend/services/medicalReports';
 
 export const runtime = 'nodejs';
 const id = z.string().uuid();
@@ -21,6 +23,14 @@ const command = z.discriminatedUnion('action', [
 export async function POST(req: Request) {
   try {
     const doctorId = await clinicalActor(req);
+    const mime = req.headers.get('content-type')?.split(';')[0] ?? '';
+    if (['image/png', 'image/jpeg', 'image/webp'].includes(mime)) {
+      await securityRateLimit('clinical-image', doctorId, 12, 60_000);
+      const bytes = Buffer.from(await boundedBody(req, 5 * 1024 * 1024));
+      if (!isMedicalFileSignature(bytes, mime)) throw new MedicalError('Unsupported image.');
+      const optimized = await optimizeMedicalImage(bytes).catch(() => { throw new MedicalError('The image could not be processed.'); });
+      return new Response(new Uint8Array(optimized.data), { headers: { ...privateHeaders, 'Content-Type': 'image/webp' } });
+    }
     await securityRateLimit('clinical-request', doctorId, 120, 60_000);
     const parsed = command.safeParse(await securityJson(req, 64 * 1024));
     if (!parsed.success) throw new MedicalError('Invalid clinical request.');

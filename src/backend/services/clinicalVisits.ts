@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { getPrisma } from '../config/db';
+import { getPublicBaseUrl } from '../config/env';
 import { MedicalError } from '../utils/medicalPrivacy';
 import { securityRateLimit } from '../utils/security';
 import { authorizePrescriptionProvider } from './prescriptions';
@@ -26,6 +27,13 @@ export async function clinicalActor(req: Request) {
     if (typeof claims === 'string' || typeof claims.exp !== 'number' || typeof claims.sub !== 'string' || !claims.sub || claims.sub.length > 128) throw Error();
     subject = claims.sub;
   } catch { throw new MedicalError('Clinician authentication failed.', 401); }
+  if (subject.startsWith('synthetic:')) {
+    const host = new URL(getPublicBaseUrl()).hostname;
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(host) ||
+      (process.env.NODE_ENV !== 'development' && process.env.PRESCRIBE_ALLOW_SYNTHETIC !== '1')) {
+      throw new MedicalError('Synthetic clinician access requires an isolated BloodNet instance.', 403);
+    }
+  }
   const doctor = await getPrisma().clinicalDoctor.findFirst({ where: { partner_subject: subject, ...activeUntil(new Date()) }, select: { id: true } });
   if (!doctor) throw new MedicalError('Clinician access is unavailable.', 403);
   return doctor.id;
@@ -41,10 +49,12 @@ export async function openClinicalVisit(doctorId: string, input: unknown) {
   const db = getPrisma();
   const { patientProfileId, assignmentId, encounterReference } = parsed.data;
   const assignment = await db.clinicalAssignment.findFirst({ where: { id: assignmentId, doctor_id: doctorId, ...activeUntil(now),
-    Doctor: activeUntil(now), Practice: activeUntil(now) }, select: { id: true } });
+    Doctor: activeUntil(now), Practice: activeUntil(now) }, select: { id: true, Doctor: { select: { partner_subject: true } } } });
   if (!assignment) throw new MedicalError('Practice access is unavailable.', 403);
-  const patient = await db.user.findUnique({ where: { profile_code: patientProfileId }, select: { id: true } });
-  if (!patient) throw new MedicalError('The current patient ID could not be confirmed.', 404);
+  const patient = await db.user.findUnique({ where: { profile_code: patientProfileId }, select: { id: true, email: true } });
+  if (!patient || (assignment.Doctor.partner_subject.startsWith('synthetic:') && !patient.email.toLowerCase().endsWith('.invalid'))) {
+    throw new MedicalError('The current patient ID could not be confirmed.', 404);
+  }
   const visit = await db.clinicalVisit.upsert({ where: { assignment_id_encounter_reference: { assignment_id: assignmentId, encounter_reference: encounterReference } },
     create: { user_id: patient.id, assignment_id: assignmentId, encounter_reference: encounterReference, expires_at: new Date(now.getTime() + 4 * 60 * 60_000) }, update: {},
     select: { id: true, user_id: true, expires_at: true, revoked_at: true } });

@@ -1,0 +1,612 @@
+{
+  "corporate": [
+    {
+      "title": "When someone needs blood, every connection matters.",
+      "body": "Families can spend precious time finding someone willing to help.",
+      "bn": "রক্তের প্রয়োজনে প্রতিটি যোগাযোগ গুরুত্বপূর্ণ।",
+      "detail": "একজন ইচ্ছুক রক্তদাতার সন্ধানে পরিবারের মূল্যবান সময় চলে যায়।",
+      "scene": "network",
+      "visible": true,
+      "notes": "Choose a contact and follow the line from a family to a volunteer. Ask where families lose the most time.",
+      "notesBn": "পরিবার থেকে স্বেচ্ছাসেবী পর্যন্ত যোগাযোগের পথ দেখান। কোন ধাপে সবচেয়ে বেশি সময় যায় জানতে চান।"
+    },
+    {
+      "title": "A simpler way to find support.",
+      "body": "Choose a blood group and location to explore donors and community organizations.",
+      "bn": "সহায়তা খোঁজার সহজ উপায়।",
+      "detail": "রক্তের গ্রুপ ও এলাকা বেছে রক্তদাতা ও সামাজিক সংগঠন খুঁজুন।",
+      "scene": "search",
+      "visible": true,
+      "notes": "Switch the group and city. Explain why a family still needs to call before travelling.",
+      "notesBn": "গ্রুপ ও শহর পাল্টান। রওনা হওয়ার আগে কেন ফোন করতে হয় তা বলুন।"
+    },
+    {
+      "title": "Explore our network.",
+      "body": "Compare active individual listings and community organizations across the directory.",
+      "bn": "আমাদের নেটওয়ার্ক দেখুন।",
+      "detail": "ডিরেক্টরিতে সক্রিয় ব্যক্তিগত তালিকা ও সামাজিক সংগঠনের সংখ্যা দেখুন।",
+      "scene": "stats",
+      "visible": true,
+      "notes": "Point to the date. Explain how an active individual listing differs from a participating organization.",
+      "notesBn": "তথ্যের সময় দেখান। ব্যক্তিগত তালিকা আর সামাজিক সংগঠনের পার্থক্য বোঝান।"
+    },
+    {
+      "title": "Where can your organization contribute?",
+      "body": "Choose technology, awareness, communication or community expansion.",
+      "bn": "আপনার প্রতিষ্ঠান কোথায় অবদান রাখতে পারে?",
+      "detail": "প্রযুক্তি, সচেতনতা, যোগাযোগ বা সামাজিক সম্প্রসারণ বেছে নিন।",
+      "scene": "contribution",
+      "visible": true,
+      "notes": "Ask the partner to choose a problem their team is equipped to solve. Carry that choice into the campaign.",
+      "notesBn": "সহযোগীর দল কোন সমস্যায় অবদান রাখতে পারে জানতে চান। সেই পছন্দে ক্যাম্পেইন সাজান।"
+    },
+    {
+      "title": "Imagine your brand here.",
+      "body": "Choose a sample organization and explore its presence across BloodNet.",
+      "bn": "এখানে আপনার প্রতিষ্ঠানকে কল্পনা করুন।",
+      "detail": "একটি নমুনা প্রতিষ্ঠান বেছে নিয়ে বিভিন্ন স্থানে তার উপস্থিতি দেখুন।",
+      "scene": "brand",
+      "visible": true,
+      "notes": "Let the audience pick a company. Change the package and show where the sponsorship disclosure appears.",
+      "notesBn": "দর্শকদের একটি কোম্পানি বেছে নিতে দিন। প্যাকেজ পাল্টে স্পনসরের পরিচয় কোথায় দেখা যায় দেখান।"
+    },
+    {
+      "title": "See the public experience.",
+      "body": "Compare mobile and desktop placements after donor discovery.",
+      "bn": "ব্যবহারকারীর অভিজ্ঞতা দেখুন।",
+      "detail": "রক্তদাতা অনুসন্ধানের পরে মোবাইল ও ডেস্কটপে প্রচার দেখুন।",
+      "scene": "mobile",
+      "visible": true,
+      "notes": "Move between desktop and mobile. Point out how donor search comes before sponsor recognition.",
+      "notesBn": "ডেস্কটপ ও মোবাইল দেখান। স্পনসরের পরিচয়ের আগেই রক্তদাতা খোঁজার সুবিধা থাকে তা বোঝান।"
+    },
+    {
+      "title": "Sponsor a meaningful campaign.",
+      "body": "Help communities organize voluntary donor drives and awareness initiatives.",
+      "bn": "অর্থবহ একটি ক্যাম্পেইনে সহযোগিতা করুন।",
+      "detail": "স্বেচ্ছায় রক্তদান ও সচেতনতামূলক কার্যক্রম আয়োজনে সহায়তা করুন।",
+      "scene": "campaign",
+      "visible": true,
+      "notes": "Choose the campaign and city together. Agree on the audience before discussing reach.",
+      "notesBn": "একসঙ্গে ক্যাম্পেইন ও শহর বেছে নিন। কতজনের কাছে পৌঁছাবেন তার আগে কাদের জন্য উদ্যোগ তা ঠিক করুন।"
+    },
+    {
+      "title": "Support emergency communication.",
+      "body": "Cover outreach costs for eligible requests through a capped pilot fund.",
+      "bn": "জরুরি যোগাযোগে সহায়তা করুন।",
+      "detail": "সীমিত তহবিল দিয়ে যোগ্য অনুরোধের যোগাযোগ ব্যয় বহন করুন।",
+      "scene": "sms",
+      "visible": true,
+      "notes": "Move the funding slider. A funded request pays for outreach. A response still depends on a volunteer.",
+      "notesBn": "তহবিলের পরিমাণ বদলান। যোগাযোগের খরচ বহন করলেও সাড়া দেওয়া স্বেচ্ছাসেবীর সিদ্ধান্ত।"
+    },
+    {
+      "title": "Engage your employees.",
+      "body": "Invite colleagues to a voluntary workplace drive. Participation stays private.",
+      "bn": "কর্মীদের সম্পৃক্ত করুন।",
+      "detail": "স্বেচ্ছামূলক রক্তদান আয়োজনে সহকর্মীদের আমন্ত্রণ জানান। অংশগ্রহণ গোপন থাকবে।",
+      "scene": "drive",
+      "visible": true,
+      "notes": "Choose an office and invite volunteers. Show only the aggregate participation count to the employer.",
+      "notesBn": "কর্মস্থল বেছে স্বেচ্ছাসেবীদের আমন্ত্রণ দেখান। নিয়োগকর্তা কেবল মোট অংশগ্রহণ দেখতে পাবেন।"
+    },
+    {
+      "title": "Measure your contribution.",
+      "body": "Compare campaign reach, participation, funded requests and spending.",
+      "bn": "আপনার অবদান পরিমাপ করুন।",
+      "detail": "প্রচার, অংশগ্রহণ, অর্থায়িত অনুরোধ ও ব্যয়ের তুলনা করুন।",
+      "scene": "report",
+      "visible": true,
+      "notes": "Distinguish views from participation and funded requests. Ask which figure belongs in the monthly report.",
+      "notesBn": "ভিউ, অংশগ্রহণ ও অর্থায়িত অনুরোধের পার্থক্য বলুন। মাসিক প্রতিবেদনে কোন তথ্য চান জিজ্ঞেস করুন।"
+    },
+    {
+      "title": "Choose your partnership.",
+      "body": "Compare a single campaign with a longer commitment. Exclusivity requires an agreement.",
+      "bn": "সহযোগিতার ধরন বেছে নিন।",
+      "detail": "একটি ক্যাম্পেইন ও দীর্ঘমেয়াদি সহযোগিতার তুলনা করুন। একচেটিয়া অধিকার চুক্তিসাপেক্ষ।",
+      "scene": "packages",
+      "visible": true,
+      "notes": "Compare an initial campaign with an annual contribution. Confirm any exclusivity in writing.",
+      "notesBn": "একটি প্রচার উদ্যোগের সঙ্গে বার্ষিক সহায়তার তুলনা করুন। একচেটিয়া অধিকার লিখিতভাবে নিশ্চিত করতে বলুন।"
+    },
+    {
+      "title": "Let’s design our first pilot together.",
+      "body": "For the first 90 days, which community, budget, coordinator and reporting schedule should we choose?",
+      "bn": "একসঙ্গে প্রথম পাইলট পরিকল্পনা করি।",
+      "detail": "প্রথম ৯০ দিনের জন্য কোন এলাকা, বাজেট, সমন্বয়কারী ও প্রতিবেদন সূচি বেছে নেব?",
+      "scene": "end",
+      "visible": true,
+      "notes": "Pause here. Agree on one target area, a maximum cost, the responsible person and a 90-day review date.",
+      "notesBn": "এখানে থামুন। একটি এলাকা, সর্বোচ্চ ব্যয়, দায়িত্বপ্রাপ্ত ব্যক্তি ও ৯০ দিনের মূল্যায়নের তারিখ ঠিক করুন।"
+    }
+  ],
+  "government": [
+    {
+      "title": "Connecting communities with essential services.",
+      "body": "Explore a proposed digital collaboration for Bangladesh.",
+      "bn": "জনগণের সঙ্গে প্রয়োজনীয় সেবার সংযোগ।",
+      "detail": "বাংলাদেশের জন্য প্রস্তাবিত ডিজিটাল সহযোগিতা সম্পর্কে জানুন।",
+      "scene": "map",
+      "visible": true,
+      "notes": "Open the Bangladesh view and choose the audience’s district. Introduce this as an example of a proposed pilot.",
+      "notesBn": "বাংলাদেশের মানচিত্রে দর্শকদের জেলা বেছে নিন। প্রস্তাবিত পাইলটের নমুনা হিসেবে দেখান।"
+    },
+    {
+      "title": "The challenges people face.",
+      "body": "Finding a donor, carrying documents and reporting a local problem can take many separate steps.",
+      "bn": "মানুষের দৈনন্দিন সমস্যা।",
+      "detail": "রক্তদাতা খোঁজা, নথি বহন ও স্থানীয় সমস্যার কথা জানাতে অনেক ধাপ পেরোতে হয়।",
+      "scene": "phone",
+      "visible": true,
+      "notes": "Follow one resident through search, a clinic visit and a neighborhood observation. Ask which step takes longest.",
+      "notesBn": "রক্তদাতা খোঁজা, চিকিৎসকের কাছে যাওয়া ও এলাকার সমস্যা জানানোর ধাপ দেখান। কোনটিতে বেশি সময় লাগে জানতে চান।"
+    },
+    {
+      "title": "The BloodNet foundation.",
+      "body": "Explore directories, private records, education and community participation.",
+      "bn": "ব্লাডনেটের বর্তমান ভিত্তি।",
+      "detail": "ডিরেক্টরি, ব্যক্তিগত নথি, শিক্ষা ও সামাজিক অংশগ্রহণ দেখুন।",
+      "scene": "stats",
+      "visible": true,
+      "notes": "Explain how the directory counts individual entries and community organizations separately.",
+      "notesBn": "ডিরেক্টরিতে ব্যক্তি ও প্রতিষ্ঠানের তালিকা কীভাবে আলাদাভাবে গণনা করা হয় বোঝান।"
+    },
+    {
+      "title": "Finding nearby support.",
+      "body": "Search by group and area, then confirm availability directly.",
+      "bn": "কাছাকাছি সহায়তা খোঁজা।",
+      "detail": "গ্রুপ ও এলাকা অনুযায়ী খুঁজে সরাসরি প্রাপ্যতা নিশ্চিত করুন।",
+      "scene": "search",
+      "visible": true,
+      "notes": "Change the group and city. Discuss direct confirmation and the collecting service’s role.",
+      "notesBn": "গ্রুপ ও শহর পাল্টান। সরাসরি যোগাযোগ ও রক্ত সংগ্রহকারী প্রতিষ্ঠানের ভূমিকা নিয়ে আলোচনা করুন।"
+    },
+    {
+      "title": "A personal medical timeline.",
+      "body": "Patients can organize reports and prescriptions by date.",
+      "bn": "ব্যক্তিগত চিকিৎসা টাইমলাইন।",
+      "detail": "রোগীরা তারিখ অনুযায়ী রিপোর্ট ও প্রেসক্রিপশন সংরক্ষণ করতে পারেন।",
+      "scene": "timeline",
+      "visible": true,
+      "notes": "Select a report, then the follow-up. The patient chooses what to share during an authorized visit.",
+      "notesBn": "রিপোর্ট ও পরবর্তী সাক্ষাতের তথ্য দেখান। অনুমোদিত সাক্ষাতে কোন তথ্য দেখাবেন তা রোগী বেছে নেন।"
+    },
+    {
+      "title": "From consultation to a readable prescription.",
+      "body": "Explore the Prescribe.site preview. Target launch January 1, 2027, subject to readiness.",
+      "bn": "পরামর্শ থেকে সহজপাঠ্য প্রেসক্রিপশন।",
+      "detail": "Prescribe.site এর নমুনা দেখুন। প্রস্তুতি সাপেক্ষে উদ্বোধনের লক্ষ্য ১ জানুয়ারি ২০২৭।",
+      "scene": "doctor",
+      "visible": true,
+      "notes": "Use the fictional ID DEMO. Confirm identity and practice. January 1 is a target pending verification.",
+      "notesBn": "নমুনা আইডি DEMO ব্যবহার করুন। পরিচয় ও কর্মস্থল নিশ্চিত করুন। যাচাই সাপেক্ষে ১ জানুয়ারি উদ্বোধনের লক্ষ্য।"
+    },
+    {
+      "title": "Controlled clinical access.",
+      "body": "The ID identifies a patient. Access requires an approved practice and authorized visit. Visit access ends within four hours or on revocation.",
+      "bn": "নিয়ন্ত্রিত চিকিৎসা তথ্যের প্রবেশাধিকার।",
+      "detail": "আইডি রোগীকে শনাক্ত করে। অনুমোদিত কর্মস্থল ও সাক্ষাৎ প্রয়োজন। চার ঘণ্টার মধ্যে বা বাতিল করলে অনুমতি শেষ হয়।",
+      "scene": "doctor",
+      "visible": true,
+      "notes": "Show the visit grant and the access log. Government assignments are verified by practice. Other doctors require a patient grant for each visit.",
+      "notesBn": "সাক্ষাতের অনুমতি ও ইতিহাস দেখান। সরকারি দায়িত্ব কর্মস্থল অনুযায়ী যাচাই হয়। অন্য চিকিৎসকের প্রতি সাক্ষাতে রোগীর অনুমতি প্রয়োজন।"
+    },
+    {
+      "title": "A prescription reaches the patient.",
+      "body": "The timeline updates and a secure sign-in link arrives by email.",
+      "bn": "রোগীর কাছে প্রেসক্রিপশন পৌঁছানো।",
+      "detail": "টাইমলাইন হালনাগাদ হয় ও ইমেইলে নিরাপদ লগইন লিংক আসে।",
+      "scene": "doctor",
+      "visible": true,
+      "notes": "Complete sample delivery and open the patient side. Explain that email contains a sign-in link.",
+      "notesBn": "নমুনা প্রেরণ শেষ করে রোগীর দিকটি দেখান। ইমেইলে নিরাপদ লগইন লিংক যায় তা বলুন।"
+    },
+    {
+      "title": "A voice for every community.",
+      "body": "Registered residents can describe what they observed and where.",
+      "bn": "প্রতিটি এলাকার মানুষের কথা জানানোর সুযোগ।",
+      "detail": "নিবন্ধিত বাসিন্দারা কোথায় কী দেখেছেন তা জানাতে পারেন।",
+      "scene": "incident",
+      "visible": true,
+      "notes": "Pick an area and record a fictional observation. Explain what the review team sees.",
+      "notesBn": "এলাকা বেছে নমুনা পর্যবেক্ষণ জমা দিন। পর্যালোচক কী দেখতে পান বোঝান।"
+    },
+    {
+      "title": "Explore changes across Bangladesh.",
+      "body": "Compare reports across districts, subdistricts and periods.",
+      "bn": "বাংলাদেশের বিভিন্ন এলাকার পরিবর্তন দেখুন।",
+      "detail": "জেলা, উপজেলা ও সময় অনুযায়ী প্রতিবেদন তুলনা করুন।",
+      "scene": "map",
+      "visible": true,
+      "notes": "Compare both periods. Clarify that color represents the volume of observations.",
+      "notesBn": "দুই সময়ের তুলনা করুন। রঙ যে পর্যবেক্ষণের পরিমাণ বোঝায় তা বলুন।"
+    },
+    {
+      "title": "A dengue reporting scenario.",
+      "body": "Review increased mosquito observations, link duplicates and refer concerns for investigation.",
+      "bn": "ডেঙ্গু সংক্রান্ত প্রতিবেদনের উদাহরণ।",
+      "detail": "মশার উপদ্রবের তথ্য পর্যালোচনা করে একই ঘটনার প্রতিবেদন যুক্ত করুন ও তদন্তে পাঠান।",
+      "scene": "map",
+      "visible": true,
+      "notes": "Select dengue. Link duplicates, refer for investigation and record resolution. Report counts cannot confirm an outbreak.",
+      "notesBn": "ডেঙ্গু বেছে একই ঘটনার তথ্য যুক্ত করুন। তদন্তে পাঠিয়ে সমাধান নথিভুক্ত করুন। প্রতিবেদনের সংখ্যা দিয়ে প্রাদুর্ভাব নিশ্চিত হয় না।"
+    },
+    {
+      "title": "Environmental and emergency concerns.",
+      "body": "Explore flooding, suspected contamination and other reports requiring specialist review.",
+      "bn": "পরিবেশগত ও জরুরি সমস্যা।",
+      "detail": "বন্যা, সম্ভাব্য দূষণ ও বিশেষজ্ঞ পর্যালোচনার প্রয়োজন এমন সমস্যা দেখুন।",
+      "scene": "map",
+      "visible": true,
+      "notes": "Compare flood and contamination observations. Ask which specialist team should receive a referral.",
+      "notesBn": "বন্যা ও দূষণের পর্যবেক্ষণ তুলনা করুন। কোন বিশেষজ্ঞ দলকে জানাতে হবে জিজ্ঞেস করুন।"
+    },
+    {
+      "title": "Understanding hospital resources.",
+      "body": "Compare reported medicine quantities, expiry dates and reporting freshness in a proposed inventory.",
+      "bn": "হাসপাতালের সম্পদের অবস্থা জানা।",
+      "detail": "প্রস্তাবিত ব্যবস্থায় ওষুধের পরিমাণ, মেয়াদ ও তথ্যের সময় তুলনা করুন।",
+      "scene": "stock",
+      "visible": true,
+      "notes": "Compare two fictional branches. Look at quantities, expiry and the last update before discussing availability.",
+      "notesBn": "নমুনা দুটি শাখার পরিমাণ, মেয়াদ ও তথ্য হালনাগাদের সময় তুলনা করুন।"
+    },
+    {
+      "title": "Working with national systems.",
+      "body": "Agree on responsibility, permitted data and referral channels before any exchange.",
+      "bn": "জাতীয় ব্যবস্থার সঙ্গে সমন্বয়।",
+      "detail": "তথ্য বিনিময়ের আগে দায়িত্ব, অনুমোদিত তথ্য ও পাঠানোর পথ নির্ধারণ করুন।",
+      "scene": "referral",
+      "visible": true,
+      "notes": "Walk through the proposed handoff. Agree on authorized fields and a responsible official.",
+      "notesBn": "তথ্য পাঠানোর প্রস্তাবিত ধাপ দেখান। অনুমোদিত তথ্য ও দায়িত্বপ্রাপ্ত কর্মকর্তা ঠিক করুন।"
+    },
+    {
+      "title": "Privacy and accountability.",
+      "body": "Review the history of access. Officials see area totals, with small groups withheld.",
+      "bn": "গোপনীয়তা ও জবাবদিহি।",
+      "detail": "প্রবেশের ইতিহাস দেখুন। কর্মকর্তারা এলাকার মোট তথ্য দেখেন। ছোট দলের তথ্য গোপন থাকে।",
+      "scene": "audit",
+      "visible": true,
+      "notes": "Follow the audit trail. Government reporting access is separate from clinical permissions.",
+      "notesBn": "প্রবেশের ইতিহাস দেখান। সরকারি প্রতিবেদন দেখার অনুমতি ও চিকিৎসা তথ্য দেখার অনুমতি আলাদা।"
+    },
+    {
+      "title": "A proposed Bangladesh pilot.",
+      "body": "Select participating districts, responsible officials and evaluation criteria.",
+      "bn": "বাংলাদেশে প্রস্তাবিত পাইলট।",
+      "detail": "অংশগ্রহণকারী জেলা, দায়িত্বপ্রাপ্ত কর্মকর্তা ও মূল্যায়নের মানদণ্ড নির্ধারণ করুন।",
+      "scene": "pilot",
+      "visible": true,
+      "notes": "Choose a trial district and define a measurable review deadline with the responsible team.",
+      "notesBn": "পাইলট জেলা বেছে দায়িত্বপ্রাপ্ত দলের সঙ্গে পর্যালোচনার সময়সীমা নির্ধারণ করুন।"
+    },
+    {
+      "title": "What should we solve together first?",
+      "body": "Which district and responsible team could review the first referrals?",
+      "bn": "একসঙ্গে প্রথমে কোন সমস্যার সমাধান করব?",
+      "detail": "কোন জেলা ও দায়িত্বপ্রাপ্ত দল প্রথম প্রতিবেদনগুলো পর্যালোচনা করবে?",
+      "scene": "end",
+      "visible": true,
+      "notes": "Pause for the agency to identify a district, counterpart and review meeting date.",
+      "notesBn": "একটি জেলা, প্রতিনিধির নাম ও পরবর্তী বৈঠকের তারিখ ঠিক করতে আলোচনার সময় দিন।"
+    }
+  ],
+  "fundraising": [
+    {
+      "title": "A local problem with international relevance.",
+      "body": "During difficult moments, people need a simple way to find help.",
+      "bn": "স্থানীয় সমস্যা, আন্তর্জাতিক গুরুত্ব।",
+      "detail": "কঠিন সময়ে সহজে সহায়তা খুঁজে পাওয়ার ব্যবস্থা মানুষের প্রয়োজন।",
+      "scene": "stats",
+      "visible": true,
+      "notes": "Show the coverage figures and ask how families currently seek help in the audience’s region.",
+      "notesBn": "পরিধির তথ্য দেখিয়ে দর্শকদের এলাকায় পরিবার কীভাবে সহায়তা খুঁজছে জানতে চান।"
+    },
+    {
+      "title": "What BloodNet provides.",
+      "body": "Explore donor discovery, community directories and private records.",
+      "bn": "ব্লাডনেট যা প্রদান করে।",
+      "detail": "রক্তদাতা অনুসন্ধান, সামাজিক সংগঠনের তালিকা ও ব্যক্তিগত নথি দেখুন।",
+      "scene": "phone",
+      "visible": true,
+      "notes": "Move through discovery, records and community actions from the perspective of one resident.",
+      "notesBn": "একজন বাসিন্দার দৃষ্টিতে অনুসন্ধান, চিকিৎসা নথি ও সামাজিক কার্যক্রম দেখান।"
+    },
+    {
+      "title": "Where the network reaches today.",
+      "body": "Explore recorded coverage. Each listing still requires direct confirmation.",
+      "bn": "বর্তমান নেটওয়ার্কের বিস্তৃতি।",
+      "detail": "তালিকার পরিধি দেখুন। প্রতিটির প্রাপ্যতা সরাসরি নিশ্চিত করতে হবে।",
+      "scene": "stats",
+      "visible": true,
+      "notes": "Discuss how directory participation differs from reliable local service coverage.",
+      "notesBn": "ডিরেক্টরিতে উপস্থিতি ও স্থানীয় সেবা পাওয়ার পার্থক্য নিয়ে আলোচনা করুন।"
+    },
+    {
+      "title": "Where support is needed.",
+      "body": "Explore gaps in infrastructure, awareness and local participation.",
+      "bn": "যেখানে সহযোগিতা প্রয়োজন।",
+      "detail": "অবকাঠামো, সচেতনতা ও স্থানীয় অংশগ্রহণের ঘাটতি দেখুন।",
+      "scene": "gaps",
+      "visible": true,
+      "notes": "Choose a capacity gap. Identify the evidence needed before assigning funds.",
+      "notesBn": "সক্ষমতার ঘাটতি বেছে নিন। অর্থ বরাদ্দের আগে কী প্রমাণ দরকার ঠিক করুন।"
+    },
+    {
+      "title": "What funding can support.",
+      "body": "Explore investment in technology, security, outreach and operations.",
+      "bn": "অর্থায়নের সম্ভাব্য ব্যবহার।",
+      "detail": "প্রযুক্তি, নিরাপত্তা, প্রচার ও পরিচালনায় বিনিয়োগের সুযোগ দেখুন।",
+      "scene": "allocation",
+      "visible": true,
+      "notes": "Show the six cost categories. Ask which categories fit the funder’s mandate.",
+      "notesBn": "ছয়টি ব্যয়ের খাত দেখান। কোন খাত দাতার লক্ষ্যের সঙ্গে মেলে জানতে চান।"
+    },
+    {
+      "title": "Build a funding scenario.",
+      "body": "Adjust the sample budget to reflect your priorities.",
+      "bn": "একটি অর্থায়ন পরিকল্পনা তৈরি করুন।",
+      "detail": "অগ্রাধিকার অনুযায়ী নমুনা বাজেট পরিবর্তন করুন।",
+      "scene": "budget",
+      "visible": true,
+      "notes": "Change the grant size and allocation. The total stays at 100%. Discuss the trade-offs.",
+      "notesBn": "অনুদান ও বরাদ্দ পরিবর্তন করুন। মোট ১০০% থাকে। অগ্রাধিকার নিয়ে আলোচনা করুন।"
+    },
+    {
+      "title": "Measure progress responsibly.",
+      "body": "Track participation and reliability. Count outcomes only after verification.",
+      "bn": "দায়িত্বশীলভাবে অগ্রগতি পরিমাপ করুন।",
+      "detail": "অংশগ্রহণ ও নির্ভরযোগ্যতা দেখুন। যাচাইয়ের পর ফলাফল গণনা করুন।",
+      "scene": "report",
+      "visible": true,
+      "notes": "Clarify the denominator for each measure. Establish a baseline before setting a target.",
+      "notesBn": "প্রতিটি পরিমাপের ভিত্তি ব্যাখ্যা করুন। লক্ষ্য নির্ধারণের আগে প্রাথমিক অবস্থা নথিভুক্ত করুন।"
+    },
+    {
+      "title": "Transparent spending.",
+      "body": "Review proposed expenditure, milestones and reporting commitments.",
+      "bn": "স্বচ্ছ ব্যয় ব্যবস্থাপনা।",
+      "detail": "ব্যয়ের খাত, কাজের ধাপ ও প্রতিবেদন দেওয়ার পরিকল্পনা দেখুন।",
+      "scene": "spending",
+      "visible": true,
+      "notes": "Agree on evidence of spending, the reporting cycle and who reviews expenditure.",
+      "notesBn": "ব্যয়ের প্রমাণ, প্রতিবেদন দেওয়ার সময় ও পর্যালোচক ঠিক করুন।"
+    },
+    {
+      "title": "Expanding carefully.",
+      "body": "Establish local partnerships, language support and operating capacity before expansion.",
+      "bn": "পরিকল্পিত সম্প্রসারণ।",
+      "detail": "নতুন এলাকায় স্থানীয় সহযোগিতা, ভাষা ও পরিচালন সক্ষমতা নিশ্চিত করুন।",
+      "scene": "roadmap",
+      "visible": true,
+      "notes": "Ask which local organization can lead an initial test and review translations.",
+      "notesBn": "কোন স্থানীয় সংগঠন প্রথম পরীক্ষা ও অনুবাদ যাচাই করতে পারে জানতে চান।"
+    },
+    {
+      "title": "Choose a milestone to support.",
+      "body": "Which project, funding level and evaluation period fit your priorities?",
+      "bn": "সহযোগিতার জন্য একটি লক্ষ্য বেছে নিন।",
+      "detail": "কোন প্রকল্প, অর্থের পরিমাণ ও মূল্যায়নের সময়সীমা আপনার উপযোগী?",
+      "scene": "end",
+      "visible": true,
+      "notes": "Invite a milestone proposal. Record decisions outside the demonstration.",
+      "notesBn": "একটি নির্দিষ্ট লক্ষ্য নিয়ে আলোচনা করুন। সিদ্ধান্ত প্রদর্শনীর বাইরে লিখে রাখুন।"
+    }
+  ],
+  "overview": [
+    {
+      "title": "Welcome to BloodNet.",
+      "body": "Find donors, community organizations and useful healthcare information.",
+      "bn": "ব্লাডনেটে স্বাগতম।",
+      "detail": "রক্তদাতা, সামাজিক সংগঠন ও প্রয়োজনীয় স্বাস্থ্য তথ্য খুঁজুন।",
+      "scene": "stats",
+      "visible": true,
+      "notes": "Read the date and explain what each figure counts. A listing can be active even when a donor is temporarily busy.",
+      "notesBn": "সময় ও গণনার নিয়ম ব্যাখ্যা করুন। সক্রিয় তালিকার রক্তদাতাও সাময়িক ব্যস্ত থাকতে পারেন।"
+    },
+    {
+      "title": "Find a donor.",
+      "body": "Choose a blood group and location to explore relevant listings.",
+      "bn": "রক্তদাতা খুঁজুন।",
+      "detail": "রক্তের গ্রুপ ও এলাকা নির্বাচন করে প্রাসঙ্গিক তালিকা দেখুন।",
+      "scene": "search",
+      "visible": true,
+      "notes": "Select a blood group and city. Show the sample contact step without placing a call.",
+      "notesBn": "গ্রুপ ও শহর বেছে নমুনা যোগাযোগের ধাপ দেখান। কোনো কল যাবে না।"
+    },
+    {
+      "title": "Offer help when you can.",
+      "body": "Register voluntarily and update your availability.",
+      "bn": "সুযোগ হলে সহযোগিতা করুন।",
+      "detail": "স্বেচ্ছায় নিবন্ধন করে নিজের প্রাপ্যতা হালনাগাদ করুন।",
+      "scene": "available",
+      "visible": true,
+      "notes": "Toggle availability and show how a listing enters and leaves the sample results.",
+      "notesBn": "প্রাপ্যতা পাল্টে নমুনা অনুসন্ধানের তালিকায় পরিবর্তন দেখান।"
+    },
+    {
+      "title": "Explore your community.",
+      "body": "Discover participating organizations and local resources.",
+      "bn": "আপনার এলাকার সংগঠন খুঁজুন।",
+      "detail": "অংশগ্রহণকারী প্রতিষ্ঠান ও স্থানীয় সহায়তা সম্পর্কে জানুন।",
+      "scene": "community",
+      "visible": true,
+      "notes": "Choose a community group and review how to confirm a local activity before visiting.",
+      "notesBn": "একটি দল বেছে স্থানীয় কার্যক্রমে যাওয়ার আগে কীভাবে নিশ্চিত হতে হবে দেখান।"
+    },
+    {
+      "title": "Organize your medical documents.",
+      "body": "Store reports and prescriptions in your private profile.",
+      "bn": "চিকিৎসার নথি গুছিয়ে রাখুন।",
+      "detail": "ব্যক্তিগত প্রোফাইলে রিপোর্ট ও প্রেসক্রিপশন সংরক্ষণ করুন।",
+      "scene": "timeline",
+      "visible": true,
+      "notes": "Open a dated item and explain how users can find their earlier documents.",
+      "notesBn": "তারিখসহ একটি নথি খুলে আগের কাগজপত্র খুঁজে পাওয়ার উপায় দেখান।"
+    },
+    {
+      "title": "Learn and participate safely.",
+      "body": "Read educational guides, learn about organ pledges and report suspicious listings.",
+      "bn": "জানুন ও নিরাপদে অংশগ্রহণ করুন।",
+      "detail": "তথ্যভিত্তিক লেখা পড়ুন, অঙ্গদানের অঙ্গীকার সম্পর্কে জানুন ও সন্দেহজনক তালিকা সম্পর্কে জানান।",
+      "scene": "guides",
+      "visible": true,
+      "notes": "Pick a topic. Explain the difference between a pledge and a completed donation.",
+      "notesBn": "একটি বিষয় বেছে নিন। অঙ্গদানের অঙ্গীকার ও সম্পন্ন দানের পার্থক্য বোঝান।"
+    },
+    {
+      "title": "Share local concerns.",
+      "body": "Explore community reporting where available.",
+      "bn": "স্থানীয় সমস্যার কথা জানান।",
+      "detail": "সেবা চালু থাকা এলাকায় কমিউনিটি রিপোর্টিং ব্যবহার করুন।",
+      "scene": "incident",
+      "visible": true,
+      "notes": "Submit an example concern. Remind participants to use official emergency services for immediate danger.",
+      "notesBn": "নমুনা সমস্যা জমা দিন। তাৎক্ষণিক বিপদে সরকারি জরুরি সেবায় যোগাযোগ করতে বলুন।"
+    },
+    {
+      "title": "BloodNet on your phone.",
+      "body": "Preview the planned mobile experience.",
+      "bn": "আপনার মোবাইলে ব্লাডনেট।",
+      "detail": "পরিকল্পিত মোবাইল অ্যাপের অভিজ্ঞতা দেখুন।",
+      "scene": "phone",
+      "visible": true,
+      "notes": "Try all five destinations. Introduce this as a proposed application.",
+      "notesBn": "পাঁচটি বিভাগ ব্যবহার করে দেখান। এটি পরিকল্পিত অ্যাপের নমুনা বলে জানান।"
+    },
+    {
+      "title": "Every contribution matters.",
+      "body": "How would you like to participate today?",
+      "bn": "প্রতিটি অবদান গুরুত্বপূর্ণ।",
+      "detail": "আজ কীভাবে অংশগ্রহণ করতে চান?",
+      "scene": "end",
+      "visible": true,
+      "notes": "Invite questions about volunteering, community participation or document storage.",
+      "notesBn": "স্বেচ্ছাসেবা, সামাজিক অংশগ্রহণ ও নথি সংরক্ষণ নিয়ে প্রশ্ন করতে বলুন।"
+    }
+  ],
+  "hospitals": [
+    {
+      "title": "Make your institution easier to discover.",
+      "body": "People need clear information about nearby healthcare services.",
+      "bn": "আপনার প্রতিষ্ঠানকে সহজে খুঁজে পাওয়ার সুযোগ দিন।",
+      "detail": "মানুষের কাছাকাছি স্বাস্থ্যসেবা সম্পর্কে পরিষ্কার তথ্য প্রয়োজন।",
+      "scene": "city",
+      "visible": true,
+      "notes": "Choose the audience’s city and show a visitor’s path from discovery to services.",
+      "notesBn": "দর্শকদের শহর বেছে অনুসন্ধান থেকে সেবার তালিকায় যাওয়ার পথ দেখান।"
+    },
+    {
+      "title": "Explore BloodNet’s network.",
+      "body": "See where healthcare information could complement existing services.",
+      "bn": "ব্লাডনেটের নেটওয়ার্ক দেখুন।",
+      "detail": "কোথায় স্বাস্থ্যসেবার তথ্য যুক্ত করা যায় দেখুন।",
+      "scene": "stats",
+      "visible": true,
+      "notes": "Compare the number of organizations with individual listings. Ask which branch needs better information.",
+      "notesBn": "সংগঠন ও ব্যক্তিগত তালিকার সংখ্যা তুলনা করে কোন শাখার তথ্য উন্নত করা দরকার জানতে চান।"
+    },
+    {
+      "title": "Your hospital on BloodNet.",
+      "body": "Choose a sample institution to personalize the demonstration.",
+      "bn": "ব্লাডনেটে আপনার হাসপাতাল।",
+      "detail": "একটি নমুনা প্রতিষ্ঠান বেছে নিয়ে প্রদর্শনীটি সাজান।",
+      "scene": "brand",
+      "visible": true,
+      "notes": "Select an example institution. Follow its identity across the profile and campaign.",
+      "notesBn": "নমুনা প্রতিষ্ঠান বেছে প্রোফাইল ও ক্যাম্পেইনে পরিচয় দেখান।"
+    },
+    {
+      "title": "Homepage visibility.",
+      "body": "Explore a labelled partner feature after donor discovery.",
+      "bn": "হোমপেজে দৃশ্যমানতা।",
+      "detail": "রক্তদাতা অনুসন্ধানের পরে চিহ্নিত অংশীদার বিভাগ দেখুন।",
+      "scene": "brand",
+      "visible": true,
+      "notes": "Show the sponsored label below discovery. Confirm that urgent listing order stays independent.",
+      "notesBn": "অনুসন্ধানের নিচে স্পনসরের পরিচয় দেখান। জরুরি তালিকার ক্রম স্বাধীন থাকে তা বলুন।"
+    },
+    {
+      "title": "Reach relevant local audiences.",
+      "body": "Explore healthcare discovery by city.",
+      "bn": "প্রাসঙ্গিক এলাকার মানুষের কাছে পৌঁছান।",
+      "detail": "শহরভিত্তিক স্বাস্থ্যসেবা অনুসন্ধান দেখুন।",
+      "scene": "city",
+      "visible": true,
+      "notes": "Switch the city. Discuss where approved branch information would be relevant.",
+      "notesBn": "শহর পাল্টে কোন এলাকায় শাখার তথ্য প্রাসঙ্গিক হবে আলোচনা করুন।"
+    },
+    {
+      "title": "A complete institutional profile.",
+      "body": "Present approved facilities, departments, hours and contact information.",
+      "bn": "প্রতিষ্ঠানের বিস্তারিত প্রোফাইল।",
+      "detail": "অনুমোদিত সুবিধা, বিভাগ, সময়সূচি ও যোগাযোগের তথ্য প্রদর্শন করুন।",
+      "scene": "profile",
+      "visible": true,
+      "notes": "Open the profile. Ask who will confirm facilities and visiting hours before publication.",
+      "notesBn": "প্রোফাইল খুলুন। প্রকাশের আগে সুবিধা ও সময় কে যাচাই করবেন জানতে চান।"
+    },
+    {
+      "title": "Help visitors understand your services.",
+      "body": "Explore doctors, diagnostic services and facilities.",
+      "bn": "সেবাগুলো সম্পর্কে মানুষকে জানতে সাহায্য করুন।",
+      "detail": "চিকিৎসক, ডায়াগনস্টিক সেবা ও সুবিধার তথ্য দেখুন।",
+      "scene": "services",
+      "visible": true,
+      "notes": "Choose a department and preview the contact action. Explain that no booking is created.",
+      "notesBn": "বিভাগ বেছে যোগাযোগের নমুনা দেখান। কোনো বুকিং তৈরি হয় না।"
+    },
+    {
+      "title": "Create a community campaign.",
+      "body": "Demonstrate a health awareness initiative.",
+      "bn": "কমিউনিটি ক্যাম্পেইন তৈরি করুন।",
+      "detail": "স্বাস্থ্যসচেতনতা উদ্যোগ দেখুন।",
+      "scene": "campaign",
+      "visible": true,
+      "notes": "Build a local awareness campaign and identify its review owner.",
+      "notesBn": "স্থানীয় সচেতনতামূলক ক্যাম্পেইন তৈরি করে পর্যালোচক নির্ধারণ করুন।"
+    },
+    {
+      "title": "See the mobile experience.",
+      "body": "Explore how people could discover your hospital on their phones.",
+      "bn": "মোবাইল অভিজ্ঞতা দেখুন।",
+      "detail": "মোবাইল থেকে মানুষ কীভাবে আপনার হাসপাতাল খুঁজে পেতে পারে দেখুন।",
+      "scene": "mobile",
+      "visible": true,
+      "notes": "Show the mobile profile and compare it with desktop placement.",
+      "notesBn": "মোবাইল প্রোফাইল দেখিয়ে ডেস্কটপের সঙ্গে তুলনা করুন।"
+    },
+    {
+      "title": "Understand engagement.",
+      "body": "Review example views, contact actions and campaign interactions.",
+      "bn": "মানুষের আগ্রহ সম্পর্কে জানুন।",
+      "detail": "নমুনা প্রোফাইল ভিউ, যোগাযোগের উদ্যোগ ও ক্যাম্পেইনের কার্যক্রম দেখুন।",
+      "scene": "report",
+      "visible": true,
+      "notes": "Compare profile views and deliberate contact actions. Neither establishes patient visits.",
+      "notesBn": "ভিউ ও যোগাযোগের উদ্যোগ তুলনা করুন। রোগী আসার সংখ্যা আলাদাভাবে যাচাই করতে হয়।"
+    },
+    {
+      "title": "Choose an appropriate partnership.",
+      "body": "Compare local promotion, campaigns and proposed integrations. Verification is independent of payment.",
+      "bn": "উপযুক্ত সহযোগিতা বেছে নিন।",
+      "detail": "স্থানীয় প্রচার, ক্যাম্পেইন ও ভবিষ্যৎ সংযোগ তুলনা করুন। যাচাই অর্থ প্রদানের ওপর নির্ভর করে না।",
+      "scene": "packages",
+      "visible": true,
+      "notes": "Select a monthly package. Identify which services need a separate agreement.",
+      "notesBn": "মাসিক প্যাকেজ বেছে কোন সেবায় আলাদা চুক্তি লাগবে ঠিক করুন।"
+    },
+    {
+      "title": "Where should we begin?",
+      "body": "Select a branch, target area and measurable pilot objective.",
+      "bn": "আমরা কোথা থেকে শুরু করব?",
+      "detail": "একটি শাখা, এলাকা ও পরিমাপযোগ্য পাইলট লক্ষ্য নির্ধারণ করি।",
+      "scene": "end",
+      "visible": true,
+      "notes": "Discuss one branch, an approved information owner and a review date.",
+      "notesBn": "একটি শাখা, তথ্যের দায়িত্বপ্রাপ্ত ব্যক্তি ও পর্যালোচনার তারিখ নিয়ে আলোচনা করুন।"
+    }
+  ]
+}

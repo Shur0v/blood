@@ -29,3 +29,18 @@
 @media(prefers-reduced-motion:reduce){.bn-notification-highlight,.bn-notification-highlight>td{animation:none!important;background:#fef0b8!important}[data-admin-theme=dark] .bn-notification-highlight,[data-admin-theme=dark] .bn-notification-highlight>td{background:#654b1c!important}}
 
 .bn-admin-review{--bg-app:#fff;--text-main:#17243a;--text-muted:#647187;--border-main:#e4e8f0;--glass-border:#e4e8f0;--primary:#be1744;--primary-glow:#fff0f4}.bn-admin-review .glass{background:var(--bg-app)}[data-admin-theme=dark] .bn-admin-review{--bg-app:#182437;--text-main:#edf1f9;--text-muted:#abb7cb;--border-main:#344158;--glass-border:#344158;--primary:#fb8eaa;--primary-glow:#3c2333}
+.admin-menu-group { --menu-accent: #475569; --menu-tint: #f1f5f9; }
+.admin-menu-group[data-menu-color="rose"] { --menu-accent: #be123c; --menu-tint: #fff1f2; }
+.admin-menu-group[data-menu-color="emerald"] { --menu-accent: #047857; --menu-tint: #ecfdf5; }
+.admin-menu-group[data-menu-color="indigo"] { --menu-accent: #4338ca; --menu-tint: #eef2ff; }
+.admin-menu-group[data-menu-color="sky"] { --menu-accent: #0369a1; --menu-tint: #f0f9ff; }
+.admin-menu-group[data-menu-color="amber"] { --menu-accent: #92400e; --menu-tint: #fffbeb; }
+.admin-menu-heading, .admin-menu-icon { color: var(--menu-accent); }
+.admin-menu-item:hover, .admin-menu-item[aria-current="page"] { background: var(--menu-tint); }
+.admin-menu-item[aria-current="page"] { color: var(--menu-accent); font-weight: 700; }
+[data-admin-theme="dark"] .admin-menu-group { --menu-accent: #a5b4c8; --menu-tint: #253247; }
+[data-admin-theme="dark"] .admin-menu-group[data-menu-color="rose"] { --menu-accent: #fda4af; --menu-tint: #432231; }
+[data-admin-theme="dark"] .admin-menu-group[data-menu-color="emerald"] { --menu-accent: #6ee7b7; --menu-tint: #153730; }
+[data-admin-theme="dark"] .admin-menu-group[data-menu-color="indigo"] { --menu-accent: #a5b4fc; --menu-tint: #2c3055; }
+[data-admin-theme="dark"] .admin-menu-group[data-menu-color="sky"] { --menu-accent: #7dd3fc; --menu-tint: #193747; }
+[data-admin-theme="dark"] .admin-menu-group[data-menu-color="amber"] { --menu-accent: #fcd34d; --menu-tint: #3f3424; }

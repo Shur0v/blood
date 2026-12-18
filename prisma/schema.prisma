@@ -964,3 +964,149 @@ model EmergencySmsTemplate {
   published_at DateTime?
   @@index([language, status, published_at])
 }
+
+model Presentation {
+  slug String @id
+  draft Json
+  published Json?
+  updatedAt DateTime @updatedAt
+}
+
+model PresentationRevision {
+  id String @id @default(uuid())
+  slug String
+  content Json
+  actor String
+  createdAt DateTime @default(now())
+  @@index([slug,createdAt])
+}
+
+model PresentationAccess {
+  id String @id
+  hash String
+  scopes String[]
+  starts DateTime
+  expires DateTime
+  disabled Boolean @default(false)
+  revoked Boolean @default(false)
+  version String @default(uuid())
+  brand Json?
+}
+
+model PresentationSession {
+  digest String @id
+  login String
+  version String
+  expires DateTime
+  @@index([login])
+}
+
+model PresentationAccessEvent {
+  id String @id @default(uuid())
+  login String
+  event String
+  at DateTime @default(now())
+  @@index([at])
+}
+
+model IncidentViewerGrant {
+  id String @id
+  hash String
+  institution String
+  evidence String
+  approvedBy String
+  area String
+  secret Bytes
+  expires DateTime
+  lastStep BigInt @default(0)
+  disabled Boolean @default(false)
+  session String? @unique
+  sessionEnd DateTime?
+}
+
+model CommunityIncident {
+  id String @id
+  reporter String?
+  category String
+  area String
+  description Bytes?
+  observed DateTime
+  createdAt DateTime @default(now())
+  state String @default("Pending")
+  assigned String?
+  duplicate String?
+  closed DateTime?
+  hold Boolean @default(false)
+  @@index([area,category,createdAt])
+  @@index([state,createdAt,id])
+  @@index([reporter,createdAt])
+}
+
+model IncidentAttachment {
+  id String @id
+  incident String
+  payload Bytes
+  @@index([incident])
+}
+
+model IncidentReviewEvent {
+  id String @id @default(uuid())
+  incident String
+  actor String
+  state String
+  note Bytes?
+  at DateTime @default(now())
+  @@index([incident,at])
+}
+
+model IncidentStaff {
+  id String @id
+  role String
+  expires DateTime
+}
+
+model PartnerOrganization {
+  id String @id @default(uuid())
+  name String
+  kind String
+  approved Boolean @default(false)
+  profile Json
+}
+
+model PartnerCampaign {
+  id String @id @default(uuid())
+  partner String
+  name String
+  state String @default("Draft")
+  starts DateTime
+  ends DateTime
+  configuration Json
+  @@index([partner,state])
+}
+
+model PartnerPlacement {
+  id String @id @default(uuid())
+  campaign String
+  slot String
+  country String
+  city String?
+  creative Json
+  @@index([slot,country])
+}
+
+model PartnerMetricDaily {
+  placement String
+  day DateTime @db.Date
+  impressions Int @default(0)
+  clicks Int @default(0)
+  @@id([placement,day])
+}
+
+model PartnerBudgetEntry {
+  id String @id @default(uuid())
+  campaign String
+  amount Decimal @db.Decimal(14,2)
+  actor String
+  reference String @unique
+  createdAt DateTime @default(now())
+}

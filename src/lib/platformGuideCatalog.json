@@ -289,6 +289,39 @@
   },
   {
     "kind": "api",
+    "name": "/api/admin/incidents",
+    "flow": "connected",
+    "access": "Administrator",
+    "source": "src/app/api/admin/incidents/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "sha256": "d1fde02d7e1a94353f89fb8a47665da6b06de35be4009604d4aab21d4eb1d2cb"
+  },
+  {
+    "kind": "api",
+    "name": "/api/admin/incidents/[id]",
+    "flow": "connected",
+    "access": "Administrator",
+    "source": "src/app/api/admin/incidents/[id]/route.ts",
+    "methods": [
+      "PATCH"
+    ],
+    "sha256": "4101609902f8cf7206bb74d9f479a147d8f8d453b1c4e5d83596d75c1bea5825"
+  },
+  {
+    "kind": "api",
+    "name": "/api/admin/incidents/map",
+    "flow": "connected",
+    "access": "Administrator",
+    "source": "src/app/api/admin/incidents/map/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "sha256": "502b142bb0a4d1d7e2b997fcbace462c6b0d9d462056b03bcae77987532cc622"
+  },
+  {
+    "kind": "api",
     "name": "/api/admin/india-content",
     "flow": "regional",
     "access": "Administrator",
@@ -369,7 +402,7 @@
     "methods": [
       "GET"
     ],
-    "sha256": "0ac3af1324a5b86831537d8f01febce84c7f490c14cf672ef9414a1ece2db2e3"
+    "sha256": "cc99ba844d4d3facc1cb3e63f7f682e02f5c1f122ccfbd344d4fdb3c0f89253e"
   },
   {
     "kind": "api",
@@ -439,6 +472,30 @@
       "PUT"
     ],
     "sha256": "72ad514eec3e3e1a520518b70e894f905648fc66d1b57cc9df599f84307e3702"
+  },
+  {
+    "kind": "api",
+    "name": "/api/admin/presentations",
+    "flow": "connected",
+    "access": "Administrator",
+    "source": "src/app/api/admin/presentations/route.ts",
+    "methods": [
+      "POST",
+      "GET"
+    ],
+    "sha256": "6f01c2096426e6d4ed50a49af6576e81d09525398c6f7cba714c9ca5c646b410"
+  },
+  {
+    "kind": "api",
+    "name": "/api/admin/presentations/access",
+    "flow": "connected",
+    "access": "Administrator",
+    "source": "src/app/api/admin/presentations/access/route.ts",
+    "methods": [
+      "POST",
+      "GET"
+    ],
+    "sha256": "6f01c2096426e6d4ed50a49af6576e81d09525398c6f7cba714c9ca5c646b410"
   },
   {
     "kind": "api",
@@ -823,6 +880,51 @@
   },
   {
     "kind": "api",
+    "name": "/api/government/incidents/map",
+    "flow": "connected",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/government/incidents/map/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "sha256": "0280697b8395bf73c7b14ff544cb12d4afdd199a227da9a8efa0cfa6db7f3512"
+  },
+  {
+    "kind": "api",
+    "name": "/api/government/incidents/reports",
+    "flow": "connected",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/government/incidents/reports/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "sha256": "0280697b8395bf73c7b14ff544cb12d4afdd199a227da9a8efa0cfa6db7f3512"
+  },
+  {
+    "kind": "api",
+    "name": "/api/government/incidents/trends",
+    "flow": "connected",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/government/incidents/trends/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "sha256": "0280697b8395bf73c7b14ff544cb12d4afdd199a227da9a8efa0cfa6db7f3512"
+  },
+  {
+    "kind": "api",
+    "name": "/api/government/session",
+    "flow": "connected",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/government/session/route.ts",
+    "methods": [
+      "POST",
+      "DELETE"
+    ],
+    "sha256": "a7d0f98beef78ac6acffa3480f86543fd4b99bac7ecc2d0fc9a4c5b28002e4e7"
+  },
+  {
+    "kind": "api",
     "name": "/api/health",
     "flow": "deployment",
     "access": "Public or endpoint-specific guard",
@@ -834,6 +936,58 @@
   },
   {
     "kind": "api",
+    "name": "/api/incidents",
+    "flow": "connected",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/incidents/route.ts",
+    "methods": [],
+    "sha256": "004d0a2ac35b3eb840b3603fdb36bd34e2a39f75ef5567fc84796f32706ac107"
+  },
+  {
+    "kind": "api",
+    "name": "/api/incidents/areas",
+    "flow": "connected",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/incidents/areas/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "sha256": "efb686ac35a1b8a221d9f51fe8b69235ed3147fcf718223a222feade448623cd"
+  },
+  {
+    "kind": "api",
+    "name": "/api/incidents/mine",
+    "flow": "connected",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/incidents/mine/route.ts",
+    "methods": [],
+    "sha256": "7e7d8c46c718f0a2f87fb9c81bf29622171cfa905abb946615766934fe15e8b3"
+  },
+  {
+    "kind": "api",
+    "name": "/api/incidents/review",
+    "flow": "connected",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/incidents/review/route.ts",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "sha256": "29437e2124ef1cafb533b1c0c30c90bdc01c1c8f80511f486fe714a4987853aa"
+  },
+  {
+    "kind": "api",
+    "name": "/api/incidents/review/map",
+    "flow": "connected",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/incidents/review/map/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "sha256": "8573ffb0d062c299fdded8ebf4a6c6b8da01112d4b80bee96c5be8579237c251"
+  },
+  {
+    "kind": "api",
     "name": "/api/integrations/clinical-visits",
     "flow": "records",
     "access": "Authorized provider",
@@ -841,7 +995,7 @@
     "methods": [
       "POST"
     ],
-    "sha256": "e904cf16756094bfafa5b2197354fe0d0a0742eb9742888a3341b6525e05fb5c"
+    "sha256": "556e62b74e6953d51593d89bd8289b26d76d7dd201fdec614437a3ffa5145a67"
   },
   {
     "kind": "api",
@@ -958,6 +1112,51 @@
       "PATCH"
     ],
     "sha256": "27555a8dfd694a02ec207efdb51fdbc95ce3841de803d5f9684b0ba10e1abac7"
+  },
+  {
+    "kind": "api",
+    "name": "/api/presentations",
+    "flow": "connected",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/presentations/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "sha256": "5ef66e121f26b4c8e51c5459bf9c7321970be9662a4907965ffdd3e6c0ff8044"
+  },
+  {
+    "kind": "api",
+    "name": "/api/presentations/[slug]",
+    "flow": "connected",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/presentations/[slug]/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "sha256": "bce390f122cbe8007498fc36379342eb91f95583c9a466131234c1d1295b46a3"
+  },
+  {
+    "kind": "api",
+    "name": "/api/presentations/[slug]/demo",
+    "flow": "connected",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/presentations/[slug]/demo/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "sha256": "bce390f122cbe8007498fc36379342eb91f95583c9a466131234c1d1295b46a3"
+  },
+  {
+    "kind": "api",
+    "name": "/api/presentations/session",
+    "flow": "connected",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/presentations/session/route.ts",
+    "methods": [
+      "POST",
+      "DELETE"
+    ],
+    "sha256": "7ba9d32d2aa4e9f43dd147fff7f8beb297c8b6088f1a97ae5f6e927144860dac"
   },
   {
     "kind": "api",
@@ -1518,6 +1717,15 @@
   },
   {
     "kind": "model",
+    "name": "CommunityIncident",
+    "flow": "connected",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "a9c0c686b520898d24b1827f30590c561d0ba94a259a4a4f1ec85d1b95a63f40"
+  },
+  {
+    "kind": "model",
     "name": "DeviceFingerprint",
     "flow": "security",
     "access": "Server-managed; record-level publication/authorization",
@@ -1650,6 +1858,42 @@
     "source": "prisma/schema.prisma",
     "methods": [],
     "sha256": "1f84eced1e062f2e8df08f4314d0ea48fb8a5a3de7f87c27322a8f3c9ff780db"
+  },
+  {
+    "kind": "model",
+    "name": "IncidentAttachment",
+    "flow": "connected",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "c8a144b9f7878d9fcd24f04a615764da259511df97e14cd6aedfd450b9f094e1"
+  },
+  {
+    "kind": "model",
+    "name": "IncidentReviewEvent",
+    "flow": "connected",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "537cad3d027654ccdbc7f05d8345ef0bdb4d7b83905210957c0b79ac3aae2ddf"
+  },
+  {
+    "kind": "model",
+    "name": "IncidentStaff",
+    "flow": "connected",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "c8fab7c3ec5736d865689b32d3e7e374e23daaf6ba0ef11bde86a73161e4dd8b"
+  },
+  {
+    "kind": "model",
+    "name": "IncidentViewerGrant",
+    "flow": "connected",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "a02feebbd544ebbb22693e4d0c31165bd7c9f9478ead7100f0c6c3d1ada8c7e9"
   },
   {
     "kind": "model",
@@ -1788,6 +2032,51 @@
   },
   {
     "kind": "model",
+    "name": "PartnerBudgetEntry",
+    "flow": "connected",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "59e2cf4051406a008147871fed585a2b25ce85e0e74b53cf56bf4fbe2703b112"
+  },
+  {
+    "kind": "model",
+    "name": "PartnerCampaign",
+    "flow": "connected",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "eb80a2604206623410cfd50af3b88495c320f458dca2ee721393c238b4ed4a94"
+  },
+  {
+    "kind": "model",
+    "name": "PartnerMetricDaily",
+    "flow": "connected",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "571ffa5ab8252bbaaea558878a4c64bed50dfa070834c8480bbf63b7594b034e"
+  },
+  {
+    "kind": "model",
+    "name": "PartnerOrganization",
+    "flow": "connected",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "3f734e74841fec1e70e99a4b16ef69cab02304b75c8793c96e612dca8077a2c1"
+  },
+  {
+    "kind": "model",
+    "name": "PartnerPlacement",
+    "flow": "connected",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "a934998133cd2721dc8fb37b746a3282980982b42b6629c388cf62c92d3f4e70"
+  },
+  {
+    "kind": "model",
     "name": "PlatformSettings",
     "flow": "appearance",
     "access": "Server-managed; record-level publication/authorization",
@@ -1812,6 +2101,51 @@
     "source": "prisma/schema.prisma",
     "methods": [],
     "sha256": "60e432f863474b4145af455aca57d9518f97843283db7a28b4f132f550297d6e"
+  },
+  {
+    "kind": "model",
+    "name": "Presentation",
+    "flow": "connected",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "6f0851de00ffaf7e0ab507baa92b7796b92689f251399bb49b2a222bd96992b3"
+  },
+  {
+    "kind": "model",
+    "name": "PresentationAccess",
+    "flow": "connected",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "8b070d158785f9c73dbd4812ece609c93e35d41ab7772997ef78d8dfc1a52c36"
+  },
+  {
+    "kind": "model",
+    "name": "PresentationAccessEvent",
+    "flow": "connected",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "baae9136c0bb05143fabd3e8387da3d26fcf22cfe19baa04a40580d3aa20fad1"
+  },
+  {
+    "kind": "model",
+    "name": "PresentationRevision",
+    "flow": "connected",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "224d014bffcb4b44e352f29c1d0b9e3b16c5862a106629f2bdb7a797d4f0b191"
+  },
+  {
+    "kind": "model",
+    "name": "PresentationSession",
+    "flow": "connected",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "1d5968a7661c81dbfb57d48265156834fe8a4240f23efda8c0d3d046e405c7fb"
   },
   {
     "kind": "model",
@@ -2270,7 +2604,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/AdminWorkspaceShell.tsx",
     "methods": [],
-    "sha256": "66356a5991635785869bb71768d38b5da020b4073d2f0b24ed2793390364add5"
+    "sha256": "c961bcd93192ae4d18598728f88369dcd4269e00e65f2e606779a205801e409e"
   },
   {
     "kind": "module",
@@ -2634,6 +2968,24 @@
   },
   {
     "kind": "module",
+    "name": "src/connected/access.ts",
+    "flow": "connected",
+    "access": "Reviewed supporting implementation",
+    "source": "src/connected/access.ts",
+    "methods": [],
+    "sha256": "59ba187aa8d86f52472c2db10c35443fc408275aa79b7d303f55b862173f39d8"
+  },
+  {
+    "kind": "module",
+    "name": "src/connected/incidents.ts",
+    "flow": "connected",
+    "access": "Reviewed supporting implementation",
+    "source": "src/connected/incidents.ts",
+    "methods": [],
+    "sha256": "4958b458cd2769e8b81ab65a43259e42ec19fdf6e97f1225dce35a372142e2f9"
+  },
+  {
+    "kind": "module",
     "name": "src/lib/adsRuntimeStore.ts",
     "flow": "appearance",
     "access": "Reviewed supporting implementation",
@@ -2865,6 +3217,33 @@
     "source": "src/lib/usaSeo.ts",
     "methods": [],
     "sha256": "9d14839a88a38799d5a205875d08c109294c1624de5c8568b2c4aeffd98be30a"
+  },
+  {
+    "kind": "module",
+    "name": "src/pages/government.tsx",
+    "flow": "connected",
+    "access": "Reviewed supporting implementation",
+    "source": "src/pages/government.tsx",
+    "methods": [],
+    "sha256": "c36c36eb8dd6305a2698eb90c20e62eb514cd533ceca3e8065bb4bf34dde1b4b"
+  },
+  {
+    "kind": "module",
+    "name": "src/pages/incidents.tsx",
+    "flow": "connected",
+    "access": "Reviewed supporting implementation",
+    "source": "src/pages/incidents.tsx",
+    "methods": [],
+    "sha256": "5a15d83c04f0cad3177ff57cb59f4cb9743b5e2ddc1bbe50ab4df70399d4fa6a"
+  },
+  {
+    "kind": "module",
+    "name": "src/pages/presentation/[[...path]].tsx",
+    "flow": "connected",
+    "access": "Reviewed supporting implementation",
+    "source": "src/pages/presentation/[[...path]].tsx",
+    "methods": [],
+    "sha256": "3bd48d61e2ccdd79f42c8b82ab9fc5c6275eb855e3ea6f96da2a571cf854497f"
   },
   {
     "kind": "page",
@@ -3624,6 +4003,15 @@
   },
   {
     "kind": "page",
+    "name": "/private/console-0be5626d4305f192e37e/workspace/incidents",
+    "flow": "connected",
+    "access": "Administrator",
+    "source": "src/app/private/console-0be5626d4305f192e37e/workspace/incidents/page.tsx",
+    "methods": [],
+    "sha256": "049bf8d765243604033c7f61c7d40c9911cae91e0d173a40427f6593da6aa7a8"
+  },
+  {
+    "kind": "page",
     "name": "/private/console-0be5626d4305f192e37e/workspace/live-site-controls",
     "flow": "live-controls",
     "access": "Administrator",
@@ -3665,7 +4053,7 @@
     "access": "Administrator",
     "source": "src/app/private/console-0be5626d4305f192e37e/workspace/medical-operations/page.tsx",
     "methods": [],
-    "sha256": "d15929d59bdbb348c47808086c42775d43f60939884c2300a8b8b7444f047032"
+    "sha256": "3ee36f7977e7014a174bc9060085cd98c061d498ed60ac63dfa557ef3f6d82ba"
   },
   {
     "kind": "page",
@@ -3693,6 +4081,24 @@
     "source": "src/app/private/console-0be5626d4305f192e37e/workspace/policy/page.tsx",
     "methods": [],
     "sha256": "93b66178e2bb0f233de1f5eded5cd80b03106e09e807c4529814f0d3ec1ed8a5"
+  },
+  {
+    "kind": "page",
+    "name": "/private/console-0be5626d4305f192e37e/workspace/prescribe-site",
+    "flow": "platform",
+    "access": "Administrator",
+    "source": "src/app/private/console-0be5626d4305f192e37e/workspace/prescribe-site/page.tsx",
+    "methods": [],
+    "sha256": "19ad2dd4d7e2a4243802791baeb544602d1d605f2080a5653b9c82d0565e8ea9"
+  },
+  {
+    "kind": "page",
+    "name": "/private/console-0be5626d4305f192e37e/workspace/presentations",
+    "flow": "connected",
+    "access": "Administrator",
+    "source": "src/app/private/console-0be5626d4305f192e37e/workspace/presentations/page.tsx",
+    "methods": [],
+    "sha256": "3a0546488502d42971403e82c97442bc4c5f51ddb52989de5a99e47b61da792b"
   },
   {
     "kind": "page",
@@ -4169,7 +4575,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/clinicalVisits.ts",
     "methods": [],
-    "sha256": "2014dba20bd2e18b2b8e7d88a4ad8c3aa418b58c5924b029bda40565e0724a1e"
+    "sha256": "e6625795bd672d03ab47d2a8cd7ce5b7794dc784bafa6edcbfd231479334af7b"
   },
   {
     "kind": "service",
