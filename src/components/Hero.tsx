@@ -165,6 +165,8 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
     }
     if (activeGroup) {
       params.set("bloodGroup", activeGroup);
+    } else {
+      params.set("mix", "groups");
     }
     if (normalizedSearch) {
       params.set("search", normalizedSearch);

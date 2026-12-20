@@ -48,6 +48,7 @@ await act(async()=>{await new Promise(resolve=>setTimeout(resolve,30));});
 const params=calls.at(-1);
 assert.equal(params.get('limit'),'18','India uses complete three-column batches');
 assert.equal(params.get('country'),'India');assert.equal(params.get('viewerCity'),'Odisha');assert.equal(params.get('search'),'Odisha');assert.equal(params.get('preferSearch'),'true');assert.equal(params.get('expand'),'nearby');assert.equal(params.get('bloodGroup'),'O+');assert.equal(params.get('sort'),'NEARBY');
+assert.equal(params.has('mix'),false,'Exact group queries keep the existing ranking');
 assert.equal(params.has('viewerLat'),false,'A Mumbai visitor cannot move Odisha matches below their current city');
 assert.match(document.body.textContent,/Odisha volunteer/);
 assert.equal(document.querySelector('button[data-analytics-component="Blood Filter O+"]').getAttribute('aria-pressed'),'true');
@@ -59,6 +60,7 @@ for(const city of ['Chennai','Chandigarh'])for(const group of ['A+','A-','B+','B
 }
 await act(async()=>{document.querySelector('button[data-analytics-component="Blood Filter All"]').click();await new Promise(resolve=>setTimeout(resolve,30));});
 assert.equal(calls.at(-1).get('search'),'Chandigarh');assert.equal(calls.at(-1).has('bloodGroup'),false,'Switching to All groups preserves the route city search');
+assert.equal(calls.at(-1).get('mix'),'groups');
 paginate=true;
 await render({key:'india-pagination',forcedCountry:'India',initialCity:'Delhi',headingLevel:2});
 await act(async()=>{document.querySelector('button[data-analytics-component="Blood Donor Show More"]').click();await new Promise(resolve=>setTimeout(resolve,30));});
@@ -68,6 +70,7 @@ assert.equal(calls.at(-1).get('limit'),'16','Other editions retain their existin
 assert.equal(calls.at(-1).get('search'),'Dhaka');assert.equal(calls.at(-1).has('bloodGroup'),false,'All-groups city pages keep the city search without adding a group');
 await act(async()=>{document.querySelector('button[data-analytics-component="Blood Donor Show More"]').click();await new Promise(resolve=>setTimeout(resolve,30));});
 assert.equal(calls.at(-1).get('cursor'),'next-page');assert.equal(calls.at(-1).get('search'),'Dhaka');assert.equal(calls.at(-1).get('preferSearch'),'true');assert.equal(calls.at(-1).has('bloodGroup'),false);
+assert.equal(calls.at(-1).get('mix'),'groups','Load more keeps the same server ordering as the first page');
 paginate=false;
 fail=true;
 await render({key:'outage'});

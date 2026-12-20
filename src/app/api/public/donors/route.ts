@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import { getPrisma } from '@/src/backend/config/db';
 import { getActiveBloodDonorCounts } from '@/src/backend/services/donorCounts';
-import {compareDonors,selectServiceCity} from '@/src/lib/donorOrdering';
+import {compareDonors,donorSearchRank,selectServiceCity} from '@/src/lib/donorOrdering';
+import {donorFeedWindow,mixDonorFeed} from '@/src/lib/donorFeedMix';
 import {getDiscoveryOrigin} from '@/src/backend/services/donorCoverage';
 import { NEARBY_COUNTRY_MAP, normalizeCountryToken } from '@/src/lib/geoCountry';
 
@@ -23,6 +24,7 @@ const QuerySchema = z.object({
   sort: z.enum(['NEWEST', 'NEARBY']).default('NEWEST'),
   expand: z.enum(['nearby']).optional(),
   preferSearch: z.enum(['true']).optional(),
+  mix: z.enum(['groups']).optional(),
 });
 
 interface PublicDonorRow {
@@ -42,6 +44,7 @@ interface PublicDonorRow {
   sort_at: Date;
   is_community: boolean;
   community_rank: number;
+  feed_search_rank: number;
 }
 
 interface CountRow {
@@ -70,6 +73,7 @@ export async function GET(req: Request) {
       sort: url.searchParams.get('sort') || 'NEWEST',
       expand: url.searchParams.get('expand') || undefined,
       preferSearch: url.searchParams.get('preferSearch') || undefined,
+      mix: url.searchParams.get('mix') || undefined,
     });
 
     if (!parsed.success) {
@@ -88,6 +92,8 @@ export async function GET(req: Request) {
     const communityKeyword = 'community';
     const isCommunitySearchOnly = normalizedSearchLower === communityKeyword;
     const hasCommunityKeyword = normalizedSearchLower.includes(communityKeyword);
+    const mix = Boolean(parsed.data.mix && expand && !bloodGroup && !hasCommunityKeyword);
+    const window = donorFeedWindow(safeOffset, limit, mix);
     const communityCountryHint = hasCommunityKeyword
       ? normalizedSearchLower.replace(communityKeyword, '').trim()
       : '';
@@ -183,8 +189,17 @@ export async function GET(req: Request) {
         END`
       : Prisma.sql`2`;
 
+    const searchRank = preferSearch && searchLike ? Prisma.sql`
+      CASE WHEN LOWER(TRIM(donors.location_city))=LOWER(TRIM(${search||''}))
+        OR LOWER(TRIM(donors.location_country))=LOWER(TRIM(${search||''}))
+        OR LOWER(TRIM(donors.internal_area))=LOWER(TRIM(${search||''})) THEN -1
+        WHEN donors.name ILIKE ${searchLike} OR donors.location_city ILIKE ${searchLike}
+          OR donors.location_country ILIKE ${searchLike} OR donors.internal_area ILIKE ${searchLike}
+          OR donors.mobile ILIKE ${searchLike} THEN 0 ELSE 1 END
+    ` : Prisma.sql`0::integer`;
+
     const rows = await prisma.$queryRaw<PublicDonorRow[]>(Prisma.sql`
-      SELECT *
+      SELECT donors.*, ${searchRank} AS feed_search_rank
       FROM (
         SELECT
           u.id,
@@ -297,7 +312,7 @@ export async function GET(req: Request) {
         ${communityFilterBySearch}
       ) AS donors
       ORDER BY
-        ${preferSearch&&searchLike?Prisma.sql`CASE WHEN LOWER(TRIM(donors.location_city))=LOWER(TRIM(${search||''})) OR LOWER(TRIM(donors.location_country))=LOWER(TRIM(${search||''})) OR LOWER(TRIM(donors.internal_area))=LOWER(TRIM(${search||''})) THEN -1 WHEN donors.name ILIKE ${searchLike} OR donors.location_city ILIKE ${searchLike} OR donors.location_country ILIKE ${searchLike} OR donors.internal_area ILIKE ${searchLike} OR donors.mobile ILIKE ${searchLike} THEN 0 ELSE 1 END`:Prisma.sql`0::integer`} ASC,
+        feed_search_rank ASC,
         ${expand?Prisma.sql`CASE WHEN LOWER(TRIM(donors.location_country))=LOWER(TRIM(${selectedCountry||''})) THEN CASE WHEN LOWER(TRIM(donors.location_city))=LOWER(TRIM(${viewerCity||''})) THEN 0 ELSE 1 END ELSE 2 END`:Prisma.sql`0::integer`} ASC,
         CASE WHEN ${localFreshness} THEN CASE WHEN ${hasCommunityKeyword} AND donors.is_community THEN -1 WHEN donors.source_type='REGISTERED' THEN 0 WHEN donors.source_type='MANUAL' THEN 1 ELSE 2 END ELSE 0 END ASC,
         CASE WHEN ${localFreshness} THEN donors.created_at ELSE NULL END DESC,
@@ -315,13 +330,14 @@ export async function GET(req: Request) {
         donors.location_country ASC,
         donors.sort_at DESC,
         donors.id DESC
-      LIMIT ${limit + 1}
-      OFFSET ${safeOffset}
+      LIMIT ${window.take}
+      OFFSET ${window.skip}
     `);
 
-    const hasMore = rows.length > limit;
-    const data = rows.slice(0, limit);
-    const publicData = data.map(({internal_lat,internal_lng,internal_area,...row})=>row);
+    const hasMore = rows.length > window.pageStart + limit;
+    const ordered = mix ? mixDonorFeed(rows, {sort, viewerLat, viewerLng}, row => row.feed_search_rank) : rows;
+    const data = ordered.slice(window.pageStart, window.pageStart + limit);
+    const publicData = data.map(({internal_lat,internal_lng,internal_area,feed_search_rank,...row})=>row);
 
     const totalRows = await prisma.$queryRaw<CountRow[]>(Prisma.sql`
       SELECT (
@@ -387,6 +403,7 @@ export async function GET(req: Request) {
         sort: url.searchParams.get('sort') || 'NEWEST',
         expand: url.searchParams.get('expand') || undefined,
         preferSearch: url.searchParams.get('preferSearch') || undefined,
+        mix: url.searchParams.get('mix') || undefined,
       });
 
       if (!parsed.success) {
@@ -404,6 +421,8 @@ export async function GET(req: Request) {
       const qLower = q?.toLowerCase() || '';
       const isCommunitySearchOnly = qLower === 'community';
       const hasCommunityKeyword = qLower.includes('community');
+      const mix = Boolean(parsed.data.mix && expand && !bloodGroup && !hasCommunityKeyword);
+      const window = donorFeedWindow(safeOffset, limit, mix);
       const communityCountryHint = hasCommunityKeyword ? qLower.replace('community', '').trim() : '';
       const normalizedViewerCity = viewerCity?.trim().toLowerCase();
       const normalizedViewerCountry = viewerCountry?.trim().toLowerCase();
@@ -556,9 +575,10 @@ export async function GET(req: Request) {
         })),
       ].sort((a,b)=>compareDonors(a,b,orderContext));
 
-      const slice = merged.slice(safeOffset, safeOffset + limit + 1);
-      const hasMore = slice.length > limit;
-      const data = slice.slice(0, limit);
+      const rows = merged.slice(window.skip, window.skip + window.take);
+      const ordered = mix ? mixDonorFeed(rows, orderContext, row => donorSearchRank(row, preferSearch ? q : undefined)) : rows;
+      const hasMore = ordered.length > window.pageStart + limit;
+      const data = ordered.slice(window.pageStart, window.pageStart + limit);
       const publicData = data.map(({internal_lat,internal_lng,internal_area,...row})=>row);
       const total = userCount + manualCount + communityCount;
       const globalTotal = globalCounts.total;
