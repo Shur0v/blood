@@ -158,6 +158,7 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
   const cacheVersion = showIndividualDonorTotal ? 'v9-global-individual' : (indiaEdition ? 'v9-india-18' : 'v8');
   const donorCacheKey = `bloodnet_public_donors_cache:${cacheVersion}:${viewerGeo.country}:${initialCity || viewerGeo.city || ''}:${activeGroup || 'all'}:${normalizedSearch}`;
   const donorRequests = useRef<AbortController | null>(null);
+  const mixSeed = useRef('');
   const buildBaseParams = () => {
     const params = new URLSearchParams({ limit: indiaEdition ? "18" : "16", sort: 'NEARBY',expand:'nearby' });
     if (viewerGeo.country) {
@@ -167,6 +168,8 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
       params.set("bloodGroup", activeGroup);
     } else {
       params.set("mix", "groups");
+      if (!mixSeed.current) mixSeed.current = globalThis.crypto?.randomUUID?.() || 'directory';
+      params.set("mixSeed", mixSeed.current);
     }
     if (normalizedSearch) {
       params.set("search", normalizedSearch);

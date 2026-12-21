@@ -67,10 +67,13 @@ await act(async()=>{document.querySelector('button[data-analytics-component="Blo
 assert.equal(calls.at(-1).get('limit'),'18');assert.equal(calls.at(-1).get('cursor'),'next-page');assert.equal(calls.at(-1).get('country'),'India');
 await render({key:'all-dhaka',forcedCountry:'Bangladesh',initialCity:'Dhaka',headingLevel:2});
 assert.equal(calls.at(-1).get('limit'),'16','Other editions retain their existing batch size');
+const mixSeed = calls.at(-1).get('mixSeed');
+assert.ok(mixSeed);
 assert.equal(calls.at(-1).get('search'),'Dhaka');assert.equal(calls.at(-1).has('bloodGroup'),false,'All-groups city pages keep the city search without adding a group');
 await act(async()=>{document.querySelector('button[data-analytics-component="Blood Donor Show More"]').click();await new Promise(resolve=>setTimeout(resolve,30));});
 assert.equal(calls.at(-1).get('cursor'),'next-page');assert.equal(calls.at(-1).get('search'),'Dhaka');assert.equal(calls.at(-1).get('preferSearch'),'true');assert.equal(calls.at(-1).has('bloodGroup'),false);
 assert.equal(calls.at(-1).get('mix'),'groups','Load more keeps the same server ordering as the first page');
+assert.equal(calls.at(-1).get('mixSeed'),mixSeed);
 paginate=false;
 fail=true;
 await render({key:'outage'});

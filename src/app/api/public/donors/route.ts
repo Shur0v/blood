@@ -4,7 +4,7 @@ import { Prisma } from '@prisma/client';
 import { getPrisma } from '@/src/backend/config/db';
 import { getActiveBloodDonorCounts } from '@/src/backend/services/donorCounts';
 import {compareDonors,donorSearchRank,selectServiceCity} from '@/src/lib/donorOrdering';
-import {donorFeedWindow,mixDonorFeed} from '@/src/lib/donorFeedMix';
+import {mixDonorFeed} from '@/src/lib/donorFeedMix';
 import {getDiscoveryOrigin} from '@/src/backend/services/donorCoverage';
 import { NEARBY_COUNTRY_MAP, normalizeCountryToken } from '@/src/lib/geoCountry';
 
@@ -25,6 +25,7 @@ const QuerySchema = z.object({
   expand: z.enum(['nearby']).optional(),
   preferSearch: z.enum(['true']).optional(),
   mix: z.enum(['groups']).optional(),
+  mixSeed: z.string().regex(/^[a-z0-9-]{1,48}$/).optional(),
 });
 
 interface PublicDonorRow {
@@ -51,6 +52,9 @@ interface CountRow {
   total: bigint | number | string;
 }
 
+type RankedDonorKey = Pick<PublicDonorRow, 'id' | 'source_type' | 'blood_group' | 'location_city' | 'location_country' | 'is_community' | 'feed_search_rank'>;
+const donorKey = (donor: Pick<PublicDonorRow, 'id' | 'source_type'>) => `${donor.source_type}:${donor.id}`;
+
 function getImportedAreaName(health: Prisma.JsonValue) {
   if (!health || typeof health !== 'object' || Array.isArray(health)) return null;
   const area = health.importArea;
@@ -74,6 +78,7 @@ export async function GET(req: Request) {
       expand: url.searchParams.get('expand') || undefined,
       preferSearch: url.searchParams.get('preferSearch') || undefined,
       mix: url.searchParams.get('mix') || undefined,
+      mixSeed: url.searchParams.get('mixSeed') || undefined,
     });
 
     if (!parsed.success) {
@@ -93,7 +98,7 @@ export async function GET(req: Request) {
     const isCommunitySearchOnly = normalizedSearchLower === communityKeyword;
     const hasCommunityKeyword = normalizedSearchLower.includes(communityKeyword);
     const mix = Boolean(parsed.data.mix && expand && !bloodGroup && !hasCommunityKeyword);
-    const window = donorFeedWindow(safeOffset, limit, mix);
+    const seed = parsed.data.mixSeed ?? 'directory';
     const communityCountryHint = hasCommunityKeyword
       ? normalizedSearchLower.replace(communityKeyword, '').trim()
       : '';
@@ -198,8 +203,12 @@ export async function GET(req: Request) {
           OR donors.mobile ILIKE ${searchLike} THEN 0 ELSE 1 END
     ` : Prisma.sql`0::integer`;
 
-    const rows = await prisma.$queryRaw<PublicDonorRow[]>(Prisma.sql`
-      SELECT donors.*, ${searchRank} AS feed_search_rank
+    const selectedIds = (page: readonly RankedDonorKey[] | undefined, source: PublicDonorRow['source_type'], column: Prisma.Sql) => {
+      if (!page) return Prisma.empty;
+      const ids = page.filter((row) => row.source_type === source).map((row) => row.id);
+      return ids.length ? Prisma.sql`AND ${column} IN (${Prisma.join(ids)})` : Prisma.sql`AND FALSE`;
+    };
+    const rankedDonors = (page?: readonly RankedDonorKey[]) => Prisma.sql`
       FROM (
         SELECT
           u.id,
@@ -236,6 +245,7 @@ export async function GET(req: Request) {
           LIMIT 1
         ) sc ON TRUE
         WHERE u.is_active_donor = true
+        ${selectedIds(page, 'REGISTERED', Prisma.sql`u.id`)}
         ${userFilterByCountry}
         ${userFilterByBlood}
         ${userFilterBySearch}
@@ -264,6 +274,7 @@ export async function GET(req: Request) {
           1 AS community_rank
         FROM "ManualBloodDonor" mbd
         WHERE mbd.is_active_donor = true
+        ${selectedIds(page, 'MANUAL', Prisma.sql`mbd.id`)}
         ${manualFilterByCountry}
         ${manualFilterByBlood}
         ${manualFilterBySearch}
@@ -306,6 +317,7 @@ export async function GET(req: Request) {
           GROUP BY location_country
         ) dc ON LOWER(dc.location_country) = LOWER(cd.location_country)
         WHERE cd.is_active = true
+         ${selectedIds(page, 'COMMUNITY', Prisma.sql`cd.id`)}
          ${bloodGroup ? Prisma.sql`AND FALSE` : Prisma.empty}
         
         ${communityFilterByCountry}
@@ -330,13 +342,32 @@ export async function GET(req: Request) {
         donors.location_country ASC,
         donors.sort_at DESC,
         donors.id DESC
-      LIMIT ${window.take}
-      OFFSET ${window.skip}
-    `);
+    `;
 
-    const hasMore = rows.length > window.pageStart + limit;
-    const ordered = mix ? mixDonorFeed(rows, {sort, viewerLat, viewerLng}, row => row.feed_search_rank) : rows;
-    const data = ordered.slice(window.pageStart, window.pageStart + limit);
+    const { data, hasMore } = mix
+      ? await prisma.$transaction(async (db) => {
+        // Rank only the fields needed for mixing. Fetch complete cards for this
+        // page from the same snapshot, keeping contact fields out of the scan.
+        const ranked = await db.$queryRaw<RankedDonorKey[]>(Prisma.sql`
+          SELECT donors.id, donors.source_type, donors.blood_group, donors.location_city,
+            donors.location_country, donors.is_community, ${searchRank} AS feed_search_rank
+          ${rankedDonors()}
+        `);
+        const page = mixDonorFeed(ranked, (row) => row.feed_search_rank, seed).slice(safeOffset, safeOffset + limit);
+        const rows = page.length ? await db.$queryRaw<PublicDonorRow[]>(Prisma.sql`
+          SELECT donors.*, ${searchRank} AS feed_search_rank
+          ${rankedDonors(page)}
+        `) : [];
+        const byKey = new Map(rows.map((row) => [donorKey(row), row]));
+        const ordered = page.map((row) => byKey.get(donorKey(row)));
+        if (ordered.some((row) => !row)) throw new Error('Donor page could not be read from its ranked snapshot.');
+        return { data: ordered, hasMore: ranked.length > safeOffset + limit };
+      }, { isolationLevel: 'RepeatableRead', timeout: 10000 })
+      : await prisma.$queryRaw<PublicDonorRow[]>(Prisma.sql`
+        SELECT donors.*, ${searchRank} AS feed_search_rank
+        ${rankedDonors()}
+        LIMIT ${limit + 1} OFFSET ${safeOffset}
+      `).then((rows) => ({ data: rows.slice(0, limit), hasMore: rows.length > limit }));
     const publicData = data.map(({internal_lat,internal_lng,internal_area,feed_search_rank,...row})=>row);
 
     const totalRows = await prisma.$queryRaw<CountRow[]>(Prisma.sql`
@@ -404,6 +435,7 @@ export async function GET(req: Request) {
         expand: url.searchParams.get('expand') || undefined,
         preferSearch: url.searchParams.get('preferSearch') || undefined,
         mix: url.searchParams.get('mix') || undefined,
+        mixSeed: url.searchParams.get('mixSeed') || undefined,
       });
 
       if (!parsed.success) {
@@ -422,7 +454,7 @@ export async function GET(req: Request) {
       const isCommunitySearchOnly = qLower === 'community';
       const hasCommunityKeyword = qLower.includes('community');
       const mix = Boolean(parsed.data.mix && expand && !bloodGroup && !hasCommunityKeyword);
-      const window = donorFeedWindow(safeOffset, limit, mix);
+      const seed = parsed.data.mixSeed ?? 'directory';
       const communityCountryHint = hasCommunityKeyword ? qLower.replace('community', '').trim() : '';
       const normalizedViewerCity = viewerCity?.trim().toLowerCase();
       const normalizedViewerCountry = viewerCountry?.trim().toLowerCase();
@@ -575,10 +607,9 @@ export async function GET(req: Request) {
         })),
       ].sort((a,b)=>compareDonors(a,b,orderContext));
 
-      const rows = merged.slice(window.skip, window.skip + window.take);
-      const ordered = mix ? mixDonorFeed(rows, orderContext, row => donorSearchRank(row, preferSearch ? q : undefined)) : rows;
-      const hasMore = ordered.length > window.pageStart + limit;
-      const data = ordered.slice(window.pageStart, window.pageStart + limit);
+      const ordered = mix ? mixDonorFeed(merged, (row) => donorSearchRank(row, preferSearch ? q : undefined), seed) : merged;
+      const hasMore = ordered.length > safeOffset + limit;
+      const data = ordered.slice(safeOffset, safeOffset + limit);
       const publicData = data.map(({internal_lat,internal_lng,internal_area,...row})=>row);
       const total = userCount + manualCount + communityCount;
       const globalTotal = globalCounts.total;

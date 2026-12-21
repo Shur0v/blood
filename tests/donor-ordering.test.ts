@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {compareDonors,distanceScore,selectServiceCity} from '../src/lib/donorOrdering';
 import {discoverySnapshot} from '../src/lib/discoveryState';
-import {donorFeedWindow,mixDonorFeed} from '../src/lib/donorFeedMix';
+import {mixDonorFeed} from '../src/lib/donorFeedMix';
 
 const feedDonor = (id: string, group: string | null, city = 'Dhaka') => ({
  id, blood_group: group, location_city: city, location_country: 'Bangladesh',
@@ -9,51 +9,42 @@ const feedDonor = (id: string, group: string | null, city = 'Dhaka') => ({
  internal_lat: 23.8, internal_lng: 90.4, searchRank: 0,
 });
 
-test('mixed donor pages keep their order across requests and window boundaries', () => {
- const rows = Array.from({length: 106}, (_, i) => feedDonor(String(i),
-   [20, 25, 30, 68, 73, 80, 100].includes(i) ? 'O+' : 'B+'));
- const order = {sort: 'NEARBY' as const, viewerLat: 23.8, viewerLng: 90.4};
- const mixed = mixDonorFeed(rows, order, row => row.searchRank);
+test('long imported runs mix throughout All groups and keep a stable page sequence', () => {
+ const rows = ['B+', 'O+', 'A+', 'AB+', 'O-', 'A-', 'B-', 'AB-'].flatMap((group, index) =>
+   Array.from({length: index === 0 ? 240 : 48}, (_, position) => feedDonor(group + position, group)),
+ );
+ const mixed = mixDonorFeed(rows, row => row.searchRank, 'fixture');
  const ids = (list: typeof rows) => list.map(row => row.id);
- assert.deepEqual(ids(mixed.slice(0, 4)), ids(rows.slice(0, 4)));
- for (const group of ['B+', 'O+']) {
+ assert.equal(mixed[0], rows[0]);
+ assert.deepEqual(ids(mixed).sort(), ids(rows).sort());
+ for (const group of new Set(rows.map(row => row.blood_group))) {
   assert.deepEqual(ids(mixed.filter(row => row.blood_group === group)), ids(rows.filter(row => row.blood_group === group)));
  }
- for (const limit of [16, 18]) {
-  const pages = [];
-  for (let offset = 0; offset < rows.length; offset += limit) {
-   const {skip, take, pageStart} = donorFeedWindow(offset, limit, true);
-   const window = rows.slice(skip, skip + take);
-   const page = mixDonorFeed(window, order, row => row.searchRank).slice(pageStart, pageStart + limit);
-   assert.equal(window.length > pageStart + limit, offset + limit < rows.length);
-   pages.push(page);
+ for (const size of [16, 18]) {
+  for (let offset = 0; offset <= rows.length - size; offset += size) {
+   const page = mixDonorFeed(rows, row => row.searchRank, 'fixture').slice(offset, offset + size);
+   assert.deepEqual(ids(page), ids(mixed.slice(offset, offset + size)));
+   assert.ok(new Set(page.map(row => row.blood_group)).size > 1, 'page at ' + offset + ' should be mixed');
   }
-  assert.deepEqual(ids(pages.flat()), ids(mixed));
-  assert.equal(new Set(ids(pages.flat())).size, rows.length);
-  assert.equal(new Set(pages[0].map(row => row.blood_group)).size, 2);
-  assert.equal(new Set(pages[1].map(row => row.blood_group)).size, 2);
-  assert.equal(new Set(pages[3].map(row => row.blood_group)).size, 2);
  }
- assert.deepEqual(donorFeedWindow(16, 16, false), {skip:16, take:17, pageStart:0});
+ assert.deepEqual(new Set(mixed.slice(0,16).map(row=>row.blood_group)), new Set(rows.map(row=>row.blood_group)));
+ assert.doesNotMatch(mixed.map(row => row.blood_group === 'B+' ? 'B' : '.').join(''), /BBBB/);
+ assert.notDeepEqual(ids(mixDonorFeed(rows,row=>row.searchRank,'another-instance')),ids(mixed));
 });
 
-test('mixing cannot borrow donors across search, city, source, distance or community boundaries', () => {
- const base = Array.from({length:10}, (_, i) => feedDonor(`local-${i}`, 'B+'));
- const alternate = feedDonor('alternate', 'O+');
- const order = {sort: 'NEARBY' as const, viewerLat: 23.8, viewerLng: 90.4};
- for (const after of [
-  [{...alternate, searchRank:1}],
-  [{...alternate, location_city:'Chattogram'}],
-  [{...alternate, source_type:'REGISTERED'}],
-  [{...alternate, internal_lat:23.9}],
-  [feedDonor('community', null), alternate],
- ]) {
-  const rows = [...base, ...after];
-  assert.deepEqual(mixDonorFeed(rows, order, row => row.searchRank), rows);
- }
- assert.deepEqual(mixDonorFeed(base, order, row => row.searchRank), base);
- const distantRank = [...Array.from({length:32},(_, i) => feedDonor(`batch-${i}`, 'B+')), alternate];
- assert.ok(mixDonorFeed(distantRank, order, row => row.searchRank).indexOf(alternate) >= 8);
+test('mixing keeps community slots, search priority and geography, and spreads rare groups', () => {
+ const batch = Array.from({length:50}, (_, i) => feedDonor('local-'+i, 'B+'));
+ const rare = Array.from({length:5}, (_,i) => feedDonor('rare-'+i, 'O+'));
+ const community = feedDonor('community', null);
+ const other = feedDonor('other', 'AB-', 'Chattogram');
+ const weaker = {...feedDonor('weaker','A+'),searchRank:1};
+ const rows = [batch[0],community,other,...batch.slice(1),...rare,weaker];
+ const mixed = mixDonorFeed(rows, row=>row.searchRank,'seed');
+ assert.deepEqual(mixed.slice(0,3),rows.slice(0,3));
+ assert.equal(mixed.at(-1),weaker);
+ assert.ok(mixed.slice(3,16).some(row=>row.blood_group==='O+'));
+ assert.ok(mixed.slice(32,48).some(row=>row.blood_group==='O+'));
+ assert.deepEqual(mixDonorFeed(batch,row=>row.searchRank,'seed'),batch);
 });
 test('nearby distance precedes recency while newest preserves source and registration order',()=>{const row=(id:string,lat:number,date:string)=>({id,location_city:'Delhi',location_country:'India',internal_lat:lat,internal_lng:77,source_type:'REGISTERED',created_at:new Date(date),sort_at:new Date(date)});const near=row('near',28.6,'2020-01-01'),far=row('far',50,'2026-01-01');assert.deepEqual([far,near].sort((a,b)=>compareDonors(a,b,{sort:'NEARBY',viewerLat:28.6,viewerLng:77})).map(r=>r.id),['near','far']);assert.deepEqual([near,far].sort((a,b)=>compareDonors(a,b,{sort:'NEWEST',viewerLat:28.6,viewerLng:77})).map(r=>r.id),['far','near']);assert.equal(distanceScore(undefined,77,28,77),Infinity);});
 test('service-city selection honors explicit search, viewer city and stable creation order',()=>{const city=(id:string,name:string,created:string)=>({id,city:name,country:'India',lat:1,lng:1,created_at:new Date(created)});const delhi=city('a','Delhi','2020-01-01'),mumbai=city('b','Mumbai','2026-01-01');assert.equal(selectServiceCity([delhi,mumbai],{sort:'NEARBY',search:'Mumbai',viewerCity:'Delhi'})?.id,'b');assert.equal(selectServiceCity([mumbai,delhi],{sort:'NEARBY',viewerCity:'Delhi'})?.id,'a');});
