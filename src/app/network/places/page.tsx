@@ -36,6 +36,8 @@ export default async function Places(){
         </dl>
       </header>
       <p className="my-6 max-w-4xl text-sm leading-7 text-slate-600">{placePolicy} <Link href="/statistics" className="underline">See listing totals</Link></p>
+      <h2 className="text-xl font-semibold">Place types recorded worldwide</h2>
+      <dl className="mb-7 mt-3 flex flex-wrap gap-2">{Object.entries(types).sort().map(([type,n])=><div className="flex gap-2 rounded-lg bg-white px-3 py-2 text-sm capitalize" key={type}><dt>{type}</dt><dd className="font-bold text-rose-800">{n}</dd></div>)}</dl>
       <nav id="countries" aria-label="Jump to country" className="flex flex-wrap gap-2 scroll-mt-24">{countries.map(c=>
         <a key={c.country} className="rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-rose-800 hover:border-rose-500" href={'#'+toLocationSlug(c.country)}>{c.country} · {c.locationPages}</a>)}</nav>
       {countries.map(c=><section key={c.country} id={toLocationSlug(c.country)} className="mt-12 scroll-mt-24">

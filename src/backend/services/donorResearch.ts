@@ -1,3 +1,4 @@
+import {getPlaceCoverage} from './placeCoverage';
 import { cache } from 'react';
 import { getDonorLocations, type DonorLocation } from './donorLocations';
 import { getActiveBloodDonorCounts } from './donorCounts';
@@ -7,13 +8,13 @@ export type ResearchSnapshot = {available:boolean;metrics:ResearchMetric[];locat
 export const getResearchSnapshot = cache(async ():Promise<ResearchSnapshot>=>{
   const retrievedAt=new Date().toISOString();
   try {
-    const [counts,locations]=await Promise.all([getActiveBloodDonorCounts(),getDonorLocations()]);
+    const [counts,locations,coverage]=await Promise.all([getActiveBloodDonorCounts(),getDonorLocations(),getPlaceCoverage()]);
     return {available:true,locations,retrievedAt,recordUpdatedAt:locations.length?new Date(Math.max(...locations.map(row=>row.updatedAt.getTime()))).toISOString():null,
       metrics:[
         {label:'Worldwide active entries',value:counts.total,note:'Active registered, manual and community source entries, counted once per listing.'},
         {label:'Active individual blood donor listings',value:counts.registered+counts.manual,note:'Active blood listings from registered donors and imported individual records.'},
         {label:'Community listings',value:counts.community,note:'Active organisation or community listings; not a headcount of individuals.'},
-        {label:'Cities represented',value:locations.length,note:'Country/city pairs with participating blood or organ entries.'},
+        {label:'Locations represented',value:coverage.locationPages,note:locations.length+' parent locations and '+coverage.nestedAreas+' nested service areas with directory listings.'},
       ]};
   }catch{return {available:false,locations:[],metrics:[],retrievedAt,recordUpdatedAt:null};}
 });

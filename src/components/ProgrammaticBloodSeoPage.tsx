@@ -1,3 +1,5 @@
+import {locationAreas} from '@/src/backend/services/placeCoverage';
+import {AreaSummary} from './PlaceDirectory';
 import {pakistanDirectoryArea,pakistanSearchCopy,pakistanDirectorySearchCopy} from '@/src/lib/pakistanLocal';
 import {ServiceInvitation} from './PublicServiceContent';
 import Link from "next/link";
@@ -77,6 +79,7 @@ export async function BloodGroupCitySeoPage({ bloodGroup, citySlug }: { bloodGro
   const design=(await getRegionalContent(country,city))?.design,context={country,city,group:bloodGroup};
   const localRows = cityRows.filter(row => row.country === country);
   const groupCount = localRows.filter(row => row.blood_group === bloodGroup).reduce((sum, row) => sum + Number(row.total ?? 0), 0);
+  const coverage=country==='Bangladesh'?await locationAreas('bangladesh',citySlug):undefined;
   const cityTotal = localRows.reduce((sum, row) => sum + Number(row.total ?? 0), 0);
   const lastUpdated =
     localRows.reduce<Date | null>((latest, row) => (row.updated_at && (!latest || row.updated_at > latest) ? row.updated_at : latest), null);
@@ -85,7 +88,7 @@ export async function BloodGroupCitySeoPage({ bloodGroup, citySlug }: { bloodGro
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">{country} blood donor network</p>
         <h1 className="mt-4 text-4xl font-semibold tracking-normal md:text-6xl">{regionalCopy(design,'introTitle',context,usaCopy?.title||`Urgent ${bloodGroup} Blood Donors in ${city}`)}</h1>
         <p className="mt-5 max-w-3xl text-lg font-semibold leading-8 text-gray-600">
-          {regionalCopy(design,'introText',context,usaCopy?.description||`Find active and registered ${bloodGroup} blood donors in ${city}, ${country}. This page is built for families searching for urgent ${bloodGroup} blood in ${city}, emergency blood donor support, and privacy-safe donor contact options.`)}
+          {regionalCopy(design,'introText',context,usaCopy?.description||`Find ${bloodGroup} donor listings in ${city}, ${country}. Check contact notices and confirm the collection point and time before travelling.`)}
         </p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-4">
@@ -94,6 +97,7 @@ export async function BloodGroupCitySeoPage({ bloodGroup, citySlug }: { bloodGro
           <StatCard label="Blood groups in city" value={new Set(localRows.map(row=>row.blood_group)).size} />
           <StatCard label="Last updated" value={formatDate(lastUpdated)} />
         </div>
+        {coverage&&<AreaSummary areas={coverage.areas} city={city} group={bloodGroup}/>}
         <div className="mt-6"><RegionalAuthActions appearance="original"/></div>
       </section>
   );
@@ -162,6 +166,7 @@ export async function CityBloodSeoPage({ citySlug, canonicalPath }: { citySlug: 
   const design=(await getRegionalContent(country,city))?.design,context={country,city};
   const localRows = rows.filter(row=>row.country===country);
   const total = localRows.reduce((sum, row) => sum + Number(row.total ?? 0), 0);
+  const coverage=country==='Bangladesh'?await locationAreas('bangladesh',citySlug):undefined;
   const available = new Set(localRows.map((row) => row.blood_group));
   const lastUpdated = localRows.reduce<Date | null>((latest, row) => {
     if (!row.updated_at) return latest;
@@ -173,13 +178,14 @@ export async function CityBloodSeoPage({ citySlug, canonicalPath }: { citySlug: 
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">{country} city donor directory</p>
         <h1 className="mt-4 text-4xl font-semibold md:text-6xl">{regionalCopy(design,'introTitle',context,usaCopy?.title||`Blood Donors in ${city}`)}</h1>
         <p className="mt-5 max-w-3xl text-lg font-semibold leading-8 text-gray-600">
-          {regionalCopy(design,'introText',context,usaCopy?.description||`Search active blood donors in ${city} by blood group. This city page shows real donor availability, available blood groups, emergency guidance, and direct links to urgent blood donor pages.`)}
+          {regionalCopy(design,'introText',context,usaCopy?.description||`Browse ${formatCount(total)} individual listings in ${city}, ${country}. Search by blood group and contact donors to confirm availability.`)}
         </p>
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
           <StatCard label={usaCopy?`Total directory entries in ${city}`:`Total donors in ${city}`} value={formatCount(total)} />
-          <StatCard label="Available blood groups" value={available.size} />
+          <StatCard label="Blood groups listed" value={available.size} />
           <StatCard label="Last updated" value={formatDate(lastUpdated)} />
         </div>
+        {coverage&&<AreaSummary areas={coverage.areas} city={city}/>}
         <div className="mt-6"><RegionalAuthActions appearance="original"/></div>
       </section>
   );

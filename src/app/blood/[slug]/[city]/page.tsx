@@ -42,8 +42,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       return {...copy,alternates:{canonical:path},robots:{index:true,follow:true},openGraph:{...copy,url,type:'website'},twitter:{...copy,card:'summary_large_image'}};
     }
     return {
-      title: `Urgent ${bloodGroup} Blood Donors in ${locationCity} | Find Active Donors`,
-      description: `Find registered ${bloodGroup} blood donors in ${locationCity}, ${country}. Search active blood donors by city and blood group for urgent emergency support.`,
+      title: `${bloodGroup} blood donors in ${locationCity}, ${country}`,
+      description: `Find ${bloodGroup} blood donor listings in ${locationCity}, ${country}. See the latest directory update, check contact notices and expand your search to other areas.`,
       keywords: [
         `urgent ${bloodGroup} blood ${locationCity}`,
         `${bloodGroup} donor ${locationCity}`,

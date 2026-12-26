@@ -6,6 +6,7 @@ import IndiaLanding from '@/src/components/india/IndiaLanding';
 import PakistanLanding from '@/src/components/pakistan/PakistanLanding';
 import RegionalSeoFooter from '@/src/components/RegionalSeoFooter';
 import DonorLocationDirectory from '@/src/components/DonorLocationDirectory';
+import {getPlaceCoverage} from '@/src/backend/services/placeCoverage';
 import {getDonorLocations} from '@/src/backend/services/donorLocations';
 import {HomePageExperience as HomeExperience} from '@/src/components/HomePageExperience';
 import { getRegionBySlug } from "@/src/lib/regions";
@@ -23,7 +24,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
   const country = config.country;
   let cities:number|null=null;try{cities=(await getDonorLocations()).filter(row=>row.country.toLowerCase()===country.toLowerCase()).length;}catch{}
-  const description=cities===null?'Explore BloodNet donor listings and local coordination in '+country+'. Check current directory coverage.':cities?'Browse BloodNet listings serving '+cities+' recorded cities in '+country+'. Find local blood donor entries and confirm availability with the collecting service.':'Explore BloodNet coverage in '+country+'. No participating city listings are currently recorded.';
+  const bd=country==='Bangladesh'?await getPlaceCoverage().then(data=>data.countries.find(c=>c.country===country)).catch(()=>undefined):undefined;
+  const description=bd?.nestedAreas?
+    `Find blood donors across ${bd.parentLocations} Bangladesh locations and ${bd.nestedAreas} nested service areas. Browse upazilas, towns and villages by blood group.` : cities===null?'Explore BloodNet donor listings and local coordination in '+country+'. Check current directory coverage.':cities?'Browse BloodNet listings serving '+cities+' recorded cities in '+country+'. Find local blood donor entries and confirm availability with the collecting service.':'Explore BloodNet coverage in '+country+'. No participating city listings are currently recorded.';
   return {
     title: `${country} blood donor directory`,
     description,

@@ -124,7 +124,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const cityRoutes = buildCityRoutes(baseUrl, cityRows);
     const regionalDates=await getRegionalPublicationDates();
-    for(const region of REGIONS){const route=staticRoutes.find(entry=>entry.url===baseUrl+'/'+region.slug);if(route)route.lastModified=regionalLastModified(region.country,undefined,new Date(0),regionalDates); }
+    const directoryPaths=new Set(['/network','/network/places','/statistics','/cities','/countries','/blood','/global-search-entry']);
+    for(const route of staticRoutes){
+      const path=new URL(route.url).pathname;
+      const region=REGIONS.find(r=>'/'+r.slug===path);
+      if(!region&&!directoryPaths.has(path))continue;
+      const matches=region?cityRows.filter(r=>r.country===region.country):cityRows;
+      if(matches.length)route.lastModified=new Date(Math.max(...matches.map(r=>r.updatedAt.getTime()),new Date(route.lastModified||0).getTime()));
+    }
+    for(const region of REGIONS){const route=staticRoutes.find(entry=>entry.url===baseUrl+'/'+region.slug);if(route)route.lastModified=regionalLastModified(region.country,undefined,new Date(route.lastModified||0),regionalDates); }
     for(const row of cityRows){
       const modified=regionalLastModified(row.country,row.city,row.updatedAt,regionalDates);
       for(const route of [...staticRoutes,...cityRoutes]){

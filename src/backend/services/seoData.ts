@@ -80,7 +80,10 @@ const normalizedManualOrgan = Prisma.sql`CASE
   ELSE NULL
 END`;
 
-export const getBloodDonorsByGroupAndCity = async (bloodGroup: BloodGroup, citySlug: string) => {
+export const getBloodDonorsByGroupAndCity = cache(async (bloodGroup: BloodGroup, citySlug: string) => {
+  // Use the exact same slug mapping that produced the sitemap (e.g. Cox's Bazar).
+  const cityNames = [...new Set((await getCityBloodSummary(citySlug)).map(row => row.city))];
+  if (!cityNames.length) return [];
   const prisma = getPrisma();
   return prisma.$queryRaw<PublicDonorSeoRow[]>(Prisma.sql`
     SELECT *
@@ -100,13 +103,13 @@ export const getBloodDonorsByGroupAndCity = async (bloodGroup: BloodGroup, cityS
       LEFT JOIN LATERAL (
         SELECT usc.city, usc.country
         FROM "UserServiceCity" usc
-        WHERE usc.user_id = u.id AND LOWER(REPLACE(usc.city, ' ', '-')) = ${citySlug}
+        WHERE usc.user_id = u.id AND usc.city IN (${Prisma.join(cityNames)})
         ORDER BY usc.created_at ASC
         LIMIT 1
       ) sc ON TRUE
       WHERE u.is_active_donor = true
         AND u.blood_group = ${bloodGroup}
-        AND LOWER(REPLACE(COALESCE(sc.city, u.location_city), ' ', '-')) = ${citySlug}
+        AND COALESCE(sc.city, u.location_city) IN (${Prisma.join(cityNames)})
 
       UNION ALL
 
@@ -124,14 +127,14 @@ export const getBloodDonorsByGroupAndCity = async (bloodGroup: BloodGroup, cityS
       FROM "ManualBloodDonor" mbd
       WHERE mbd.is_active_donor = true
         AND mbd.blood_group = ${bloodGroup}
-        AND LOWER(REPLACE(mbd.location_city, ' ', '-')) = ${citySlug}
+        AND mbd.location_city IN (${Prisma.join(cityNames)})
     ) donors
     ORDER BY donors.updated_at DESC
     LIMIT 48;
   `);
-};
+});
 
-export const getBloodGroupCityCounts = async (): Promise<CityBloodCount[]> => {
+export const getBloodGroupCityCounts = cache(async (): Promise<CityBloodCount[]> => {
   const prisma = getPrisma();
   return prisma.$queryRaw<CityBloodCount[]>`
     SELECT city, country, blood_group, SUM(total)::bigint AS total, MAX(updated_at) AS updated_at
@@ -152,7 +155,7 @@ export const getBloodGroupCityCounts = async (): Promise<CityBloodCount[]> => {
     GROUP BY city, country, blood_group
     ORDER BY total DESC, country ASC, city ASC;
   `;
-};
+});
 
 export const getCityBloodSummary = async (citySlug: string) => {
   const rows = await getBloodGroupCityCounts();

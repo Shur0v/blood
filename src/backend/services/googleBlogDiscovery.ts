@@ -1,6 +1,6 @@
 import {createSign} from 'node:crypto';
 
-export async function notifyGoogleBlogs(baseUrl:string,propertyName:string|undefined,credentials:{type:string;client_email:string;private_key:string},request:typeof fetch=fetch) {
+export async function notifyGoogleBlogs(baseUrl:string,propertyName:string|undefined,credentials:{type:string;client_email:string;private_key:string},request:typeof fetch=fetch,includeIndex=false) {
   const base=new URL(baseUrl);
   if(base.protocol!=='https:')throw new Error('Google submission requires the public HTTPS origin.');
   const property=propertyName||`sc-domain:${base.hostname}`;
@@ -15,7 +15,8 @@ export async function notifyGoogleBlogs(baseUrl:string,propertyName:string|undef
   const token=await tokenResponse.json();
   if(typeof token.access_token!=='string')throw new Error('Google did not provide an access token.');
   const submitted:string[]=[];
-  for(const path of ['/sitemap-blog.xml','/blog/feed.xml']) {
+  const paths=includeIndex?['/sitemap-index.xml','/sitemap-blog.xml','/blog/feed.xml']:['/sitemap-blog.xml','/blog/feed.xml'];
+  for(const path of paths) {
     const sitemap=base.origin+path;
     const result=await request(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(property)}/sitemaps/${encodeURIComponent(sitemap)}`,{method:'PUT',headers:{Authorization:`Bearer ${token.access_token}`},signal:AbortSignal.timeout(15000)});
     if(!result.ok)throw new Error(`Google sitemap submission failed (HTTP ${result.status}). Ensure Search Console API is enabled and the service account has property access.`);

@@ -45,7 +45,7 @@ export default async function Area({params}:Props){
       <nav className="flex flex-wrap gap-2 text-sm text-rose-800" aria-label="Breadcrumb">{crumbs.map(([label,path],i)=>i===crumbs.length-1?<span className="text-slate-600" key={path}>{label}</span>:<span key={path}><Link className="hover:underline" href={path}>{label}</Link> /</span>)}</nav>
       <header className="mt-8 grid gap-8 rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 lg:grid-cols-[3fr_2fr]">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-rose-800">{[place.type,place.upazila,place.district].filter(Boolean).join(' · ')}</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-rose-800">{[place.type,place.upazila!==place.name?place.upazila:null,place.district].filter(Boolean).join(' · ')}</p>
           <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
           {localName&&<p className="mt-2 text-xl" lang="bn">{localName} এলাকার রক্তদাতা</p>}
           <p className="mt-6 leading-7">{summary} Check each listing for waiting periods or contact restrictions before arranging a visit.</p>

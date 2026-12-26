@@ -7,6 +7,7 @@ import { donorLocationPath, getDonorLocations, type DonorLocation } from './dono
 import { bloodGroupToSlug, BLOOD_GROUPS } from '@/src/lib/seoRouting';
 import admin from '../data/bdLocalities.json';
 import places from '../data/bdCoverage.json';
+import { FALLBACK_CITY_DATA } from '../data/locationFallbacks';
 
 // Public map labels only. Bangladesh administrative names from BBS/OCHA 2023,
 // populated place classes from OpenStreetMap contributors via Geofabrik.
@@ -16,8 +17,13 @@ const labels = new Map<string, Geography>(Object.entries(places.labels));
 for (const {district,area} of admin) {
   labels.set(district+' / '+area, { district, type: area.endsWith('City Corporation') ? 'city corporation' : 'upazila' });
 }
-const geography = (country:string,city:string,area?:string):Geography =>
-  (country.toLowerCase()==='bangladesh' && labels.get(area ? city+' / '+area : city)) || { type: 'locality' };
+const mappedCities = new Set(FALLBACK_CITY_DATA.map(c=>c.country+'/'+c.city));
+function geography(country:string,city:string,area?:string):Geography {
+  const adminLabel=country.toLowerCase()==='bangladesh' && labels.get(area ? city+' / '+area : city);
+  if(adminLabel)return adminLabel;
+  if(!area && (mappedCities.has(country+'/'+city) || city.endsWith(' City')))return {type:'city'};
+  return {type:'locality'};
+}
 
 // Homonymous provider towns have no neighborhood field. Identify their parent
 // by picker ID, never by a person's address or live coordinates.
@@ -81,7 +87,7 @@ export type PublicArea = Geography & {
 };
 const fold=(text:string)=>text.trim().toLowerCase();
 const key=(country:string,city:string)=>JSON.stringify([fold(country),fold(city)]);
-export const placePolicy='A parent location is a country and a city, town, village or district label in the directory. Nested areas are counted within their parent. Counts describe directory pages. The same volunteer can serve more than one place. Map types are shown where known. Active listings do not guarantee immediate availability.';
+export const placePolicy='A parent location is a country and a city, town, village or district label in the directory. Nested areas are counted within their parent. Counts describe directory pages. The same volunteer can serve more than one place. Map classifications are partial. Unclassified labels appear as localities. Different spellings may have separate pages. Active listings do not guarantee immediate availability.';
 
 function areaSlug(name:string) {
   const slug=toLocationSlug(name.normalize('NFKD').replace(/\p{M}/gu,''));
@@ -103,7 +109,6 @@ export function buildCoverage(locations:DonorLocation[], rows:AreaRow[]) {
     if(r.modified.toISOString()>item.updatedAt)item.updatedAt=r.modified.toISOString();
     areas.set(normalized,item);
   }
-  const countries=new Map<string,typeof parents>();
   const parents=locations.map(row=>{
     const areas=Array.from(byCity.get(key(row.country,row.city))?.values() ?? []).sort((a,b)=>a.name.localeCompare(b.name,'en'));
     const bloodPath=row.bloodCount?donorLocationPath(row,'blood'):undefined;
@@ -121,6 +126,7 @@ export function buildCoverage(locations:DonorLocation[], rows:AreaRow[]) {
       updatedAt:row.updatedAt.toISOString(),areaCount:areas.length,areas
     };
   });
+  const countries=new Map<string,typeof parents>();
   for(const p of parents){
     const list=countries.get(p.country) ?? [];
     list.push(p); countries.set(p.country,list);
@@ -148,4 +154,3 @@ export function coverageSummary(coverage:ReturnType<typeof buildCoverage>) {
   return {...counts,definition:placePolicy,directory:getPublicBaseUrl()+'/network/places',
     data:getPublicBaseUrl()+'/coverage.json',countries:countries.map(({locations,...country})=>country)};
 }
-

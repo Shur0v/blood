@@ -41,5 +41,6 @@ test('administrative types and map classes are used only on matching Bangladesh 
     [{...sample,city:'Dinajpur',area:'Birganj'}]);
   assert.equal(coverage.types.upazila,1);
   assert.equal(coverage.types.town,1);
+  assert.equal(buildCoverage([{...parent,country:'Japan',city:'Chiba City'}],[]).types.city,1);
   assert.equal(coverage.countries[1].types.locality,1);
 });

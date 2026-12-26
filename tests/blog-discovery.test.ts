@@ -56,4 +56,7 @@ test('Google notifications authenticate with a short-lived signed JWT and submit
  assert.equal(calls.length,3);assert.ok(calls.slice(1).every(url=>url.startsWith('https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Abloodnet.live/sitemaps/')));
  await assert.rejects(notifyGoogleBlogs('https://bloodnet.live','sc-domain:wrong.test',credentials,request),/must match/);assert.equal(calls.length,3);
  await assert.rejects(notifyGoogleBlogs('https://bloodnet.live',undefined,credentials,async()=>new Response('secret error body',{status:403})),error=>error instanceof Error&&error.message.includes('HTTP 403')&&!error.message.includes('secret error body'));
+ assert.deepEqual(await notifyGoogleBlogs('https://bloodnet.live',undefined,credentials,request,true),[
+  'https://bloodnet.live/sitemap-index.xml','https://bloodnet.live/sitemap-blog.xml','https://bloodnet.live/blog/feed.xml'
+ ]);
 });
