@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
-import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { z } from 'zod';
 import { getPrisma } from '../config/db';
 import { MedicalError } from '../utils/medicalPrivacy';
@@ -11,30 +10,21 @@ import { reserveGeneratedProfileCode, ProfileCodeError } from './profileIdentifi
 import { buildLockedUntil } from './ServiceCityService';
 import { resolveCsvLocation, searchCampaignLocations } from './neighborhoods';
 import { locationCountry } from '@/src/lib/locationCountry';
-import { CAMPAIGN_BLOOD_GROUPS, CAMPAIGN_EMAIL_DOMAIN, normalizeBanglaDigits, isCampaignEmail } from '@/src/lib/campaignRegistration';
+import { CAMPAIGN_BLOOD_GROUPS, CAMPAIGN_EMAIL_DOMAIN, validateCampaignMobile, isCampaignContactEmail, campaignToday, campaignBirthDateLimits, parseCampaignDate } from '@/src/lib/campaignRegistration';
 
 export const campaignRowSchema = z.object({
   name: z.string().trim().min(1).max(120),
   mobile: z.string().trim().min(1).max(32),
   bloodGroup: z.string().trim().toUpperCase().pipe(z.enum(CAMPAIGN_BLOOD_GROUPS)),
   lastDonation: z.string().trim().max(10).default(''),
-  email: z.string().trim().max(254).default('').refine(value => !value || (z.email().safeParse(value).success && !isCampaignEmail(value)), 'Enter a valid contact email or leave it blank.'),
+  email: z.string().trim().max(254).default('').refine(isCampaignContactEmail, 'Enter a valid contact email or leave it blank.'),
+  dateOfBirth: z.string().trim().max(10).default(''),
   token: z.string().min(1).max(4000),
 }).strict();
 
 export function parseCampaignPhone(raw: string) {
-  const input = normalizeBanglaDigits(raw).trim().replace(/^00/, '+');
-  if (!/^\+?[0-9 ().-]+$/.test(input)) return null;
-  const phone = parsePhoneNumberFromString(input, { defaultCountry: 'BD', extract: false });
-  return phone?.isValid() && phone.country === 'BD' && /^1[3-9]\d{8}$/.test(phone.nationalNumber) ? phone : null;
-}
-
-export function parseCampaignDonation(raw: string, today: string) {
-  if (!raw) return null;
-  const value = normalizeBanglaDigits(raw);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < '1900-01-01' || value > today) return undefined;
-  const date = new Date(value + 'T00:00:00.000Z');
-  return Number.isFinite(date.valueOf()) && date.toISOString().startsWith(value) ? date : undefined;
+  const phone = validateCampaignMobile(raw);
+  return phone.ok ? { number: phone.normalized.full_phone_number } : null;
 }
 
 export async function verifiedCampaignLocation(text: string, staffId: string) {
@@ -63,30 +53,30 @@ function campaignLocationDisplay(place: LocationSelectionPayload, parents: strin
   return { label, token: signLocationProof(place) };
 }
 
-const todayInBangladesh = () => new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString().slice(0, 10);
-
 export async function createCampaignRegistration(raw: unknown, staffId: string, batch: string) {
   const parsed = campaignRowSchema.safeParse(raw);
   if (!parsed.success) return { status: 'invalid', message: parsed.error.issues[0].path.join('.') + ': ' + parsed.error.issues[0].message } as const;
-  const { name, mobile, bloodGroup, token, lastDonation } = parsed.data;
-  const phone = parseCampaignPhone(mobile);
-  if (!phone) return { status: 'invalid', message: 'Enter a valid Bangladesh mobile number.' } as const;
-  const date = parseCampaignDonation(lastDonation, todayInBangladesh());
+  const { name, mobile, bloodGroup, token, lastDonation, dateOfBirth } = parsed.data;
+  const phone = validateCampaignMobile(mobile);
+  if (!phone.ok) return { status: 'invalid', message: phone.error } as const;
+  const phoneData = phone.normalized;
+  const today = campaignToday();
+  const date = parseCampaignDate(lastDonation, today);
+  const birthLimits = campaignBirthDateLimits(today);
+  const birthDate = parseCampaignDate(dateOfBirth, birthLimits.latest, birthLimits.earliest);
+  if (birthDate === undefined) return { status: 'invalid', message: 'Enter a valid date of birth for an adult donor, or leave it blank.' } as const;
   if (date === undefined) return { status: 'invalid', message: 'Enter a valid past or current donation date as YYYY-MM-DD, or leave it blank.' } as const;
   const place = verifyLocationProof(token, staffId);
   if (!place || place.country !== 'Bangladesh') return { status: 'invalid', message: 'Reconfirm this location in the picker.' } as const;
   const marker = randomUUID() + '@' + CAMPAIGN_EMAIL_DOMAIN;
   try {
     await getPrisma().$transaction(async tx => {
-      await lockRegistrationIdentity(tx, marker, phone.number);
-      if (await findCampaignDonor(phone.number, tx)) throw new RegistrationConflict('phone');
+      await lockRegistrationIdentity(tx, marker, phoneData.full_phone_number);
+      if (await findCampaignDonor(phoneData.full_phone_number, tx)) throw new RegistrationConflict('phone');
       const code = await reserveGeneratedProfileCode(tx);
-      const phoneData = {
-        country_name: 'Bangladesh', country_code: 'BD', dial_code: '+880',
-        local_phone_number: phone.nationalNumber, full_phone_number: phone.number,
-      };
       const user = await tx.user.create({ data: {
-        profile_code: code, name, email: marker, mobile: phone.number, blood_group: bloodGroup,
+        profile_code: code, name, email: marker, mobile: phoneData.full_phone_number, blood_group: bloodGroup,
+        date_of_birth: birthDate,
         location_city: place.city, location_country: place.country, location_formatted: place.formatted_location,
         location_lat: place.latitude, location_lng: place.longitude, place_id: place.provider_place_id,
         registration_area: place.registrationArea?.name, registration_area_place_id: place.registrationArea?.placeId,

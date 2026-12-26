@@ -2856,7 +2856,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/SiteNavShell.tsx",
     "methods": [],
-    "sha256": "85a2cbec344a4d4e226986cf7ff59c616267df5a81c2287c1c5d0e5c5b0a9083"
+    "sha256": "641af1ed3333a3f6c2d451e5c375261f04b6aa7763b7119c15b42e94684a9de0"
   },
   {
     "kind": "module",
@@ -2883,7 +2883,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/campaign/CampaignWorkspace.tsx",
     "methods": [],
-    "sha256": "dfd32afc6fce778d58d77908f2311ed92095c6e273b8393a65c1819658e1d0b4"
+    "sha256": "c96c2e14f9b219c15d64ff0e92558c5a80b554c351acba80442b45ce0f84265f"
   },
   {
     "kind": "module",
@@ -3081,7 +3081,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/lib/campaignRegistration.ts",
     "methods": [],
-    "sha256": "5a493de673db619d99962ed7285655b9e6ca4e1e5d6ff3e35dcbca0144a64079"
+    "sha256": "87ad9d39f1c45cc92e46decfc4c78e2ce2b665bef3e836e9cd76a2170e28cdec"
   },
   {
     "kind": "module",
@@ -4683,7 +4683,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/campaignRegistration.ts",
     "methods": [],
-    "sha256": "c55f9cbd254c1165fd52550247c833dd2c509b5766570747bfe5493f7f2f7440"
+    "sha256": "5bdc0453d29191a67476b26b24b6d527d5f3b6653c003efd14f3b7ac5ab12fd8"
   },
   {
     "kind": "service",
@@ -4890,7 +4890,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/neighborhoods.ts",
     "methods": [],
-    "sha256": "ac49bbbfd872451e3f63896d9dbf34fbc1c224927c3eb12846810a9a594326cf"
+    "sha256": "445182bcfe07b6edbdb3ff7acbc771320b466d2835520e40b5eb4b414816fcb4"
   },
   {
     "kind": "service",

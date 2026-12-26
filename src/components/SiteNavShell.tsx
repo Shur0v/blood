@@ -18,7 +18,7 @@ export default function SiteNavShell() {
   const navigation = useSiteNavigation();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   useEffect(() => {
-    if (navigation) return;
+    if (navigation || pathname.startsWith("/private/field-enrollment-")) return;
     const controller = new AbortController();
     const refresh=()=>{void fetch('/api/auth/session', { credentials: 'include', cache: 'no-store', signal: controller.signal })
       .then(async response => { if (!response.ok) return false; return Boolean((await response.json()).user); })
@@ -28,6 +28,7 @@ export default function SiteNavShell() {
     return () => {controller.abort();window.removeEventListener('bloodnet:session-changed',refresh);};
   }, [pathname, Boolean(navigation)]);
 
+  if (pathname.startsWith("/private/field-enrollment-")) return null;
   if (navigation) return <Navbar {...navigation} />;
 
   return (

@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { CAMPAIGN_BLOOD_GROUPS, CAMPAIGN_LOCATION_HINT, MAX_CAMPAIGN_ROWS, readCampaignTable, type CampaignInput } from '@/src/lib/campaignRegistration';
+import { memo, useCallback, useMemo, useEffect, useRef, useState, type FormEvent } from 'react';
+import { CAMPAIGN_BLOOD_GROUPS, CAMPAIGN_LOCATION_HINT, CAMPAIGN_PHONE, CAMPAIGN_ROW_STEP, MAX_CAMPAIGN_ROWS, campaignBirthDateLimits, campaignLocalNumber, campaignToday, isCampaignContactEmail, parseCampaignDate, readCampaignTable, validateCampaignMobile, type CampaignInput } from '@/src/lib/campaignRegistration';
 
 type Selection = { label: string; token: string };
 type TableRow = CampaignInput & { id: string; selection?: Selection; status?: string; message?: string };
@@ -10,22 +10,46 @@ type Review = { status: string; selection?: Selection };
 const inputClass = 'w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 focus:border-teal-700 focus:outline-2 focus:outline-teal-700';
 const primaryClass = 'rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-950 disabled:opacity-50';
 const secondaryClass = 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 hover:bg-teal-50 disabled:opacity-50';
-const empty = (): TableRow => ({ id: crypto.randomUUID(), name: '', mobile: '', bloodGroup: '', location: '', lastDonation: '', email: '' });
-const isComplete = (row: TableRow) => Boolean(row.name.trim() && row.mobile.trim() && row.bloodGroup && row.selection && !['created','duplicate'].includes(row.status || ''));
+const emptyFields: CampaignInput = { name: '', mobile: '', bloodGroup: '', location: '', lastDonation: '', email: '', dateOfBirth: '' };
+const empty = (): TableRow => ({ id: crypto.randomUUID(), ...emptyFields });
+const hasDetails = (row: TableRow) => Boolean(row.selection) || (Object.keys(emptyFields) as (keyof CampaignInput)[]).some(key => row[key].trim());
 
-async function requestJson<T>(url: string, method = 'GET', payload?: object): Promise<T> {
+function rowStatus(row: TableRow, today: string, birthLimits: ReturnType<typeof campaignBirthDateLimits>) {
+  if (row.status === 'created') return { label: 'Registered', message: row.message, ready: false };
+  if (row.status === 'duplicate') return { label: 'Duplicate', message: row.message, ready: false };
+  if (row.status === 'invalid') return { label: 'Needs correction', message: row.message, ready: false };
+  if (!hasDetails(row)) return { label: 'Empty', ready: false };
+  if (row.name.trim().length > 120) return { label: 'Check name', message: 'Use at most 120 characters.', ready: false };
+  if (row.bloodGroup && !CAMPAIGN_BLOOD_GROUPS.some(group => group === row.bloodGroup)) return { label: 'Check blood group', message: 'Select a valid blood group.', ready: false };
+  if (!row.name.trim() || !row.mobile.trim() || !row.bloodGroup) {
+    return { label: 'Needs details', message: 'Add the name, mobile number and blood group.', ready: false };
+  }
+  const phone = validateCampaignMobile(row.mobile);
+  if (!phone.ok) return { label: 'Check mobile', message: phone.error, ready: false };
+  if (!isCampaignContactEmail(row.email) || row.email.trim().length > 254) return { label: 'Check email', message: 'Enter a valid email or leave it blank.', ready: false };
+  if (parseCampaignDate(row.lastDonation, today) === undefined) return { label: 'Check last donation', message: 'Choose a past or current date.', ready: false };
+  if (parseCampaignDate(row.dateOfBirth, birthLimits.latest, birthLimits.earliest) === undefined) {
+    return { label: 'Check date of birth', message: 'Choose a date within the registration age range.', ready: false };
+  }
+  if (!row.selection && row.location.trim() && !validLocationText(row.location)) return { label: 'Check locality', message: 'Enter 2–160 characters.', ready: false };
+  if (!row.selection) return { label: 'Confirm location', message: row.message || 'Select a verified locality.', ready: false };
+  return row.status === 'retry' ? { label: 'Retry available', message: row.message, ready: true } : { label: 'Ready', ready: true };
+}
+
+async function requestJson<T>(url: string, method = 'GET', payload?: object, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, {
-    method, cache: 'no-store',
+    method, cache: 'no-store', signal,
     ...(payload && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }),
   });
   const result = await response.json();
   if (!response.ok) throw new Error(result.message || result.error || 'The request could not be completed.');
   return result;
 }
+const validLocationText = (text: string) => text.trim().length >= 2 && text.trim().length <= 160;
 const reviewMessage = (status: string) => status === 'ambiguous'
   ? 'Several places matched. Confirm the full locality.'
   : status === 'limited'
-    ? 'Location results were incomplete. Retry or use the picker.'
+    ? 'Location results were incomplete. Type in the locality field to pick a match.'
     : 'No exact match. Check area, upazila and zilla.';
 
 export function CampaignWorkspace() {
@@ -36,17 +60,29 @@ export function CampaignWorkspace() {
   const [working, setWorking] = useState(false);
   const [paste, setPaste] = useState('');
   const [confirmed, setConfirmed] = useState(false);
-  const [picker, setPicker] = useState<{ id: string; text: string; options: Selection[] } | null>(null);
   const [progress, setProgress] = useState<{ current: number; total: number; label: string } | null>(null);
   const batchId = useRef<string | null>(null);
-  const readyCount = rows.filter(isComplete).length;
+  const today = campaignToday();
+  const birthLimits = useMemo(() => campaignBirthDateLimits(today), [today]);
+  // Editing one field replaces only its row. Avoid revalidating 999 unchanged phone numbers.
+  const statusFor = useMemo(() => {
+    const cache = new WeakMap<TableRow, ReturnType<typeof rowStatus>>();
+    return (row: TableRow) => {
+      const status = cache.get(row) ?? rowStatus(row, today, birthLimits);
+      cache.set(row, status);
+      return status;
+    };
+  }, [today, birthLimits]);
+  const statuses = rows.map(statusFor);
+  const readyCount = statuses.filter(status => status.ready).length;
+  const rowsToAdd = Math.min(CAMPAIGN_ROW_STEP, MAX_CAMPAIGN_ROWS - rows.length);
 
   useEffect(() => {
     let active = true;
     requestJson<{ role: string }>('/api/campaign/session').then(result => {
       if (!active) return;
       setRole(result.role);
-      setRows([empty()]);
+      setRows([]);
     }).catch(() => {}).finally(() => { if (active) setLoaded(true); });
     return () => { active = false; };
   }, []);
@@ -59,24 +95,24 @@ export function CampaignWorkspace() {
       const result = await requestJson<{ user: { role: string } }>('/api/campaign/session', 'POST', {
         adminId: String(data.get('staffId') ?? '').trim(), password: data.get('password'),
       });
-      setRows([empty()]);
+      setRows([]);
       setRole(result.user.role);
     } catch (error) { setNotice(errorText(error)); }
     finally { setWorking(false); }
   }
 
-  function update(id: string, field: keyof CampaignInput, value: string) {
+  const update = useCallback((id: string, field: keyof CampaignInput, value: string) => {
     setRows(previous => previous.map(row => row.id !== id ? row : {
-      ...row, [field]: value, status: undefined, message: undefined,
+      ...row, [field]: field === 'mobile' ? campaignLocalNumber(value) : value, status: undefined, message: undefined,
       ...(field === 'location' && { selection: undefined }),
     }));
     setConfirmed(false);
-  }
+  }, []);
 
   function addRows(text: string) {
     try {
       const incoming = readCampaignTable(text);
-      const existing = rows.filter(row => row.selection || Object.keys(emptyFields).some(field => row[field as keyof CampaignInput].trim()));
+      const existing = rows.filter(hasDetails);
       if (existing.length + incoming.length > MAX_CAMPAIGN_ROWS) throw new Error('The table can hold up to 1,000 rows. Start a new batch for additional donors.');
       setRows([...existing, ...incoming.map(row => ({ ...row, id: crypto.randomUUID() }))]);
       setPaste(''); setNotice('Added ' + incoming.length + ' rows for review.'); setConfirmed(false);
@@ -84,8 +120,8 @@ export function CampaignWorkspace() {
   }
 
   async function verifyLocations() {
-    const locations = [...new Set(rows.filter(row => row.location.trim() && !row.selection && row.status !== 'created').map(row => row.location.trim()))];
-    if (!locations.length) { setNotice('Enter a location to check.'); return; }
+    const locations = [...new Set(rows.filter(row => validLocationText(row.location) && !row.selection && row.status !== 'created').map(row => row.location.trim()))];
+    if (!locations.length) { setNotice('Enter an unconfirmed locality of 2-160 characters to check.'); return; }
     setWorking(true); setNotice(''); setConfirmed(false);
     setProgress({ current: 0, total: locations.length, label: 'Checking locations' });
     try {
@@ -107,29 +143,20 @@ export function CampaignWorkspace() {
     finally { setWorking(false); setProgress(null); }
   }
 
-  async function searchLocation(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!picker) return;
-    const current = picker;
-    setWorking(true); setNotice('');
-    try {
-      const { selections } = await requestJson<{ selections: Selection[] }>('/api/campaign/locations?text=' + encodeURIComponent(current.text.trim()));
-      setPicker({ ...current, options: selections });
-      if (!selections.length) setNotice('No verified locations found. Add an upazila or zilla.');
-    } catch (error) { setNotice(errorText(error)); }
-    finally { setWorking(false); }
-  }
+  const chooseLocation = useCallback((id: string, selection: Selection) => {
+    setRows(previous => previous.map(row => row.id === id
+      ? { ...row, location: selection.label, selection, status: undefined, message: undefined } : row));
+    setConfirmed(false); setNotice('');
+  }, []);
 
-  function chooseLocation(selection: Selection) {
-    if (!picker) return;
-    setRows(previous => previous.map(row => row.id === picker.id
-      ? { ...row, selection, status: undefined, message: undefined } : row));
-    setConfirmed(false); setPicker(null); setNotice('');
-  }
+  const remove = useCallback((id: string) => {
+    setRows(previous => previous.filter(row => row.id !== id));
+    setConfirmed(false);
+  }, []);
 
   async function publish() {
     if (!confirmed || !readyCount) return;
-    const pending = rows.filter(isComplete);
+    const pending = rows.filter((_, index) => statuses[index].ready);
     batchId.current ??= crypto.randomUUID();
     setWorking(true); setNotice('');
     setProgress({ current: 0, total: pending.length, label: 'Registering donors' });
@@ -140,7 +167,7 @@ export function CampaignWorkspace() {
         const { results } = await requestJson<{ results: { status: string; message: string }[] }>('/api/campaign/donors', 'POST', {
           batch: batchId.current, staffConfirmed: true, rows: group.map(row => ({
             name: row.name, mobile: row.mobile, bloodGroup: row.bloodGroup, lastDonation: row.lastDonation,
-            email: row.email, token: row.selection?.token,
+            email: row.email, dateOfBirth: row.dateOfBirth, token: row.selection?.token,
           })),
         });
         const statuses = new Map(group.map((row, i) => [row.id, results[i]]));
@@ -157,8 +184,8 @@ export function CampaignWorkspace() {
   }
 
   function newBatch() {
-    if (rows.some(row => row.name || row.mobile) && !window.confirm('Clear this table and start a new batch? Saved donors will remain registered.')) return;
-    setRows([empty()]); setConfirmed(false); setPaste(''); setNotice(''); setPicker(null);
+    if ((paste.trim() || rows.some(hasDetails)) && !window.confirm('Clear this table and start a new batch? Saved donors will remain registered.')) return;
+    setRows([]); setConfirmed(false); setPaste(''); setNotice('');
     batchId.current = null;
   }
 
@@ -166,7 +193,7 @@ export function CampaignWorkspace() {
     setWorking(true);
     try {
       await requestJson('/api/campaign/session', 'DELETE');
-      setRows([]); setRole(null); setPaste(''); setConfirmed(false); setNotice(''); setPicker(null);
+      setRows([]); setRole(null); setPaste(''); setConfirmed(false); setNotice('');
       batchId.current = null;
     } catch (error) { setNotice(errorText(error)); }
     finally { setWorking(false); }
@@ -195,7 +222,9 @@ export function CampaignWorkspace() {
         </header>
         <section aria-label="Import options" className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex flex-wrap items-center gap-2">
-            <button className={secondaryClass} type="button" disabled={working || rows.length >= MAX_CAMPAIGN_ROWS} onClick={() => setRows(previous => [...previous, empty()])}>Add row</button>
+            <button className={secondaryClass} type="button" disabled={working || rowsToAdd === 0} onClick={() => setRows(previous => [
+              ...previous, ...Array.from({ length: Math.min(CAMPAIGN_ROW_STEP, MAX_CAMPAIGN_ROWS - previous.length) }, empty),
+            ])}>Add {rowsToAdd || CAMPAIGN_ROW_STEP} rows</button>
             <label className={secondaryClass + ' cursor-pointer'}>Open CSV<input type="file" className="sr-only" accept=".csv,.tsv,text/csv,text/tab-separated-values" disabled={working} onChange={async event => {
               const file = event.currentTarget.files?.[0];
               event.currentTarget.value = '';
@@ -208,51 +237,132 @@ export function CampaignWorkspace() {
           </div>
           <details className="mt-3 text-sm">
             <summary className="cursor-pointer font-semibold text-teal-800">Paste spreadsheet or CSV rows</summary>
-            <p className="mt-2">Column order: name, mobile, blood group, location, last donation, email. Quote locations that contain commas in CSV. Use YYYY-MM-DD for the optional date.</p>
+            <p className="mt-2">Column order: name, mobile, blood group, location, last donation, email, date of birth. The last three columns are optional. Quote locations containing commas in CSV. Use YYYY-MM-DD for dates.</p>
             <textarea className={inputClass + ' mt-2'} aria-label="Paste donor rows" rows={4} value={paste} disabled={working} onChange={event => setPaste(event.target.value)} />
             <button className={secondaryClass + ' mt-2'} type="button" disabled={working || !paste.trim()} onClick={() => addRows(paste)}>Add pasted rows</button>
           </details>
         </section>
         <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">{CAMPAIGN_LOCATION_HINT}</p>
+        <p className="text-sm text-slate-700">Ready rows can be published after staff confirmation. Registered rows have been saved. Duplicate rows already belong to an existing BloodNet record.</p>
         <div className="max-h-[65vh] overflow-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full min-w-[1050px] border-collapse text-sm">
+          <table className="w-full min-w-[1160px] border-collapse text-sm">
             <thead className="sticky top-0 z-10 bg-slate-100 text-left">
-              <tr>{['Row','Name','Mobile','Blood group','Locality','Last donation','Email (optional)','Status',''].map((column, i) => <th scope="col" key={i} className="px-2 py-3 font-semibold">{column}</th>)}</tr>
+              <tr>{['Row','Name','Mobile','Blood group','Locality','Last donation (optional)','Email (optional)','Date of birth (optional)','Status',''].map((column, i) => <th scope="col" key={i} className="px-2 py-3 font-semibold">{column}</th>)}</tr>
             </thead>
-            <tbody>{rows.map((row, i) => {
-              const locked = working || row.status === 'created';
-              const field = (key: keyof CampaignInput, label: string, type = 'text') => <input aria-label={label + ' row ' + (i + 1)} type={type} value={row[key]} className={inputClass} disabled={locked} onChange={event => update(row.id, key, event.target.value)} />;
-              return <tr key={row.id} className="border-t border-slate-100 align-top">
-                <td className="px-2 py-2 text-slate-600">{i + 1}</td>
-                <td className="min-w-32 p-1.5">{field('name','Donor name')}</td>
-                <td className="w-36 p-1.5">{field('mobile','Mobile','tel')}</td>
-                <td className="w-24 p-1.5"><select aria-label={'Blood group row ' + (i + 1)} className={inputClass} value={row.bloodGroup} disabled={locked} onChange={event => update(row.id,'bloodGroup',event.target.value)}><option value="">Select</option>{CAMPAIGN_BLOOD_GROUPS.map(group => <option key={group}>{group}</option>)}</select></td>
-                <td className="min-w-60 p-1.5">{field('location','Location')}<div className="mt-1 flex items-baseline gap-2"><button type="button" disabled={locked} className="shrink-0 text-xs font-semibold text-teal-800 underline" onClick={() => setPicker({ id: row.id, text: row.location, options: [] })}>Pick location</button>{row.selection && <span className="text-xs text-slate-700">{row.selection.label}</span>}</div></td>
-                <td className="w-36 p-1.5">{field('lastDonation','Last donation')}</td>
-                <td className="w-36 p-1.5">{field('email','Optional email','email')}</td>
-                <td className={'min-w-36 p-2 text-xs ' + (row.status === 'created' ? 'text-teal-800' : 'text-slate-700')}>{row.message || (isComplete(row) ? 'Ready for review' : 'Pending')}</td>
-                <td className="p-2"><button type="button" aria-label={'Remove row ' + (i + 1)} disabled={working} className="text-slate-600 underline" onClick={() => { setRows(previous => previous.filter(item => item.id !== row.id)); setConfirmed(false); }}>Remove</button></td>
-              </tr>;
-            })}</tbody>
+            <tbody>{!rows.length && <tr><td colSpan={10} className="p-6 text-center text-slate-600">Add 100 rows, paste data or open a CSV to start a batch.</td></tr>}
+            {rows.map((row, i) => <DonorRow key={row.id} row={row} i={i} working={working} today={today}
+              birthLimits={birthLimits} status={statuses[i]} update={update} chooseLocation={chooseLocation} remove={remove} />)}
+            </tbody>
           </table>
         </div>
         <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
           <p className="text-sm text-slate-700">The donor supplies and verifies their account email when claiming their profile. Staff can leave this column blank. Only an email verified by the donor is saved to the account.</p>
           <label className="flex items-start gap-2 text-sm font-medium"><input type="checkbox" className="mt-1" checked={confirmed} disabled={working} onChange={event => setConfirmed(event.target.checked)} />I called the listed numbers, confirmed the selected locations, and have permission to publish these donors with availability on.</label>
-          <button type="button" className={primaryClass} disabled={working || !confirmed || !readyCount} onClick={publish}>Register {readyCount} ready donors</button>
+          <button type="button" className={primaryClass} disabled={working || !confirmed || !readyCount} onClick={publish}>Register {readyCount} ready {readyCount === 1 ? 'donor' : 'donors'}</button>
           {progress && <div className="space-y-1 text-sm" role="status"><p>{progress.label} · {progress.current} / {progress.total}</p><progress value={progress.current} max={progress.total} className="w-full" /></div>}
-          {notice && !picker && <p role="status" className="text-sm">{notice}</p>}
+          {notice && <p role="status" className="text-sm">{notice}</p>}
         </div>
       </div>
-      {picker && <div className="fixed inset-0 z-30 grid place-items-center bg-slate-950/60 p-4"><section role="dialog" aria-modal="true" aria-labelledby="campaign-picker-title" className="max-h-[85vh] w-full max-w-2xl overflow-auto rounded-xl bg-white p-5">
-        <div className="flex items-center justify-between gap-3"><h2 id="campaign-picker-title" className="text-lg font-bold">Select the confirmed locality</h2><button type="button" disabled={working} className={secondaryClass} onClick={() => { setPicker(null); setNotice(''); }}>Close</button></div>
-        <form className="mt-3 flex gap-2" onSubmit={searchLocation}><input aria-label="Search locality" required minLength={2} maxLength={160} value={picker.text} disabled={working} onChange={event => setPicker({ ...picker, text: event.target.value, options: [] })} className={inputClass} /><button type="submit" disabled={working} className={primaryClass}>Search</button></form>
-        {notice && <p role="status" className="mt-2 text-sm">{notice}</p>}
-        <ul className="mt-3 space-y-1">{picker.options.map(option => <li key={option.token}><button type="button" className="w-full rounded border border-slate-200 p-2 text-left text-sm hover:bg-teal-50" onClick={() => chooseLocation(option)}>{option.label}</button></li>)}</ul>
-      </section></div>}
     </main>
   );
 }
 
-const emptyFields: CampaignInput = { name: '', mobile: '', bloodGroup: '', location: '', lastDonation: '', email: '' };
 const errorText = (error: unknown) => error instanceof Error ? error.message : 'The request could not be completed.';
+
+type RowProps = {
+  row: TableRow;
+  i: number;
+  working: boolean;
+  today: string;
+  birthLimits: ReturnType<typeof campaignBirthDateLimits>;
+  status: ReturnType<typeof rowStatus>;
+  update: (id: string, field: keyof CampaignInput, value: string) => void;
+  chooseLocation: (id: string, selection: Selection) => void;
+  remove: (id: string) => void;
+};
+
+const DonorRow = memo(function DonorRow({ row, i, working, today, birthLimits, status, update, chooseLocation, remove }: RowProps) {
+  const locked = working || row.status === 'created';
+  const field = (key: keyof CampaignInput, label: string, type = 'text', bounds?: { min: string; max: string }) => <input aria-label={label + ' row ' + (i + 1)} type={type} value={row[key]} className={inputClass} disabled={locked} {...bounds} onChange={event => update(row.id, key, event.target.value)} />;
+  return <tr className="border-t border-slate-100 align-top">
+    <td className="px-2 py-2 text-slate-600">{i + 1}</td>
+    <td className="min-w-32 p-1.5">{field('name','Donor name')}</td>
+    <td className="min-w-44 p-1.5">
+      <div className="flex rounded border border-slate-300 bg-white focus-within:border-teal-700 focus-within:outline-2 focus-within:outline-teal-700">
+        <span className="border-r border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-semibold" title={CAMPAIGN_PHONE.country_name}>{CAMPAIGN_PHONE.dial_code}</span>
+        <input aria-label={'Mobile row ' + (i + 1) + ' (Bangladesh +880)'} type="tel" inputMode="numeric" autoComplete="off" value={row.mobile} placeholder="1XXXXXXXXX" maxLength={32} disabled={locked} className="w-full min-w-0 px-2 py-1.5 text-sm outline-none" onChange={event => update(row.id, 'mobile', event.target.value)} />
+      </div>
+    </td>
+    <td className="w-24 p-1.5"><select aria-label={'Blood group row ' + (i + 1)} className={inputClass} value={row.bloodGroup} disabled={locked} onChange={event => update(row.id,'bloodGroup',event.target.value)}><option value="">Select</option>{CAMPAIGN_BLOOD_GROUPS.map(group => <option key={group}>{group}</option>)}</select></td>
+    <td className="min-w-60 p-1.5"><LocalityField row={row} i={i} locked={locked} update={update} chooseLocation={chooseLocation} /></td>
+    <td className="w-36 p-1.5">{field('lastDonation','Last donation','date',{ min: '1900-01-01', max: today })}</td>
+    <td className="w-36 p-1.5">{field('email','Optional email','email')}</td>
+    <td className="w-36 p-1.5">{field('dateOfBirth','Optional date of birth','date',{ min: birthLimits.earliest, max: birthLimits.latest })}</td>
+    <td className={'min-w-36 p-2 text-xs ' + (status.ready || row.status === 'created' ? 'text-teal-800' : 'text-slate-700')}>
+      <span className="font-semibold">{status.label}</span>
+      {status.message && <span className="mt-0.5 block">{status.message}</span>}
+    </td>
+    <td className="p-2"><button type="button" aria-label={'Remove row ' + (i + 1)} disabled={working} className="text-slate-600 underline" onClick={() => remove(row.id)}>Remove</button></td>
+  </tr>;
+});
+
+function LocalityField({ row, i, locked, update, chooseLocation }: Pick<RowProps, 'row' | 'i' | 'update' | 'chooseLocation'> & { locked: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [options, setOptions] = useState<Selection[]>([]);
+  const [active, setActive] = useState(-1);
+  const [feedback, setFeedback] = useState('');
+  const list = 'locality-' + row.id;
+  const query = open && !locked && !row.selection && validLocationText(row.location) ? row.location : '';
+
+  useEffect(() => {
+    setOptions([]); setActive(-1); setFeedback('');
+    if (!query) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setFeedback('Searching…');
+      try {
+        const result = await requestJson<{ selections: Selection[] }>('/api/campaign/locations?text=' + encodeURIComponent(query.trim()), 'GET', undefined, controller.signal);
+        if (controller.signal.aborted) return;
+        setOptions(result.selections);
+        setFeedback(result.selections.length ? '' : 'No match. Add the upazila or zilla.');
+      } catch (error) {
+        if (!controller.signal.aborted) setFeedback(errorText(error));
+      }
+    }, 400);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [query]);
+  useEffect(() => {
+    if (active >= 0) document.getElementById(list + '-' + active)?.scrollIntoView({ block: 'nearest' });
+  }, [active, list]);
+
+  function select(option: Selection) {
+    chooseLocation(row.id, option);
+    setOpen(false);
+  }
+  const visible = Boolean(query && options.length);
+  return <div onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
+    <input aria-label={'Location row ' + (i + 1)} value={row.location} className={inputClass} disabled={locked}
+      placeholder="Area, upazila, zilla" autoComplete="off" role="combobox" aria-autocomplete="list"
+      aria-expanded={visible} aria-controls={visible ? list : undefined}
+      aria-activedescendant={visible && active >= 0 ? list + '-' + active : undefined}
+      onFocus={() => setOpen(true)}
+      onChange={event => { setOptions([]); setActive(-1); setOpen(true); update(row.id, 'location', event.target.value); }}
+      onKeyDown={event => {
+        if (event.key === 'Escape') setOpen(false);
+        if (!visible) return;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          setActive(index => event.key === 'ArrowDown' ? (index + 1) % options.length : (index <= 0 ? options.length : index) - 1);
+        }
+        if (event.key === 'Enter' && options[active]) { event.preventDefault(); select(options[active]); }
+      }} />
+    {row.selection && <p className="mt-1 text-xs text-teal-800">{row.selection.label}</p>}
+    {query && feedback && <p role="status" className="mt-1 text-xs">{feedback}</p>}
+    {visible && <div id={list} role="listbox" aria-label="Matching localities" className="mt-1 max-h-44 overflow-auto rounded border border-slate-200">
+      {options.map((option, index) => <button key={option.token} id={list + '-' + index}
+        type="button" tabIndex={-1} role="option" aria-selected={active === index}
+        className="block w-full p-2 text-left text-xs hover:bg-teal-50 aria-selected:bg-teal-100"
+        onMouseDown={event => event.preventDefault()} onClick={() => select(option)}>{option.label}</button>)}
+    </div>}
+  </div>;
+}

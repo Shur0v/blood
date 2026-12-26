@@ -20,7 +20,7 @@ const dhaka: RankedSelection = {
 };
 // Reviewed names retain city-level coordinates. Directional names are never generated.
 const reviewedAreas: RankedSelection[] = ['Badda', 'Merul Badda', 'South Badda', 'West Rampura', 'Banasree', 'Gulshan', 'Mohakhali'].map(name => ({
-  ...dhaka, registrationArea: { name, placeId: 'bloodnet:bd:dhaka:' + normalizeLocation(name).replaceAll(' ', '-') },
+  ...dhaka, csvParents: [dhaka.city], registrationArea: { name, placeId: 'bloodnet:bd:dhaka:' + normalizeLocation(name).replaceAll(' ', '-') },
 }));
 const PlaceSchema = z.object({
   city: z.string().trim().max(120).optional(), town: z.string().max(120).optional(), village: z.string().max(120).optional(), municipality: z.string().max(120).optional(), country: z.string().trim().min(1).max(120),

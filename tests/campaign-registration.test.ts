@@ -4,13 +4,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import bcrypt from 'bcryptjs';
 import { Client } from 'pg';
-import { CAMPAIGN_COOKIE, CAMPAIGN_ROLE, isCampaignEmail, readCampaignTable } from '../src/lib/campaignRegistration';
+import { CAMPAIGN_COOKIE, CAMPAIGN_ROLE, isCampaignEmail, readCampaignTable, parseCampaignDate, campaignBirthDateLimits, campaignLocalNumber, validateCampaignMobile } from '../src/lib/campaignRegistration';
 import { getPrisma } from '../src/backend/config/db';
 import { AuthService } from '../src/backend/services/AuthService';
-import { signLocationProof } from '../src/backend/utils/locationProof';
+import { signLocationProof, verifyLocationProof } from '../src/backend/utils/locationProof';
 import { findLoginUser } from '../src/backend/services/loginEmails';
 import { getPublicBotStats } from '../src/backend/services/seoData';
-import { parseCampaignPhone, parseCampaignDonation } from '../src/backend/services/campaignRegistration';
+import { parseCampaignPhone, verifiedCampaignLocation, campaignLocationOptions } from '../src/backend/services/campaignRegistration';
 import { POST as publish } from '../src/app/api/campaign/donors/route';
 import { POST as campaignLogin } from '../src/app/api/campaign/session/route';
 import { GET as listUsers } from '../src/app/api/admin/users/route';
@@ -36,7 +36,7 @@ before(async () => {
   const target = new URL(fixture);
   assert.equal(target.hostname, '127.0.0.1');
   assert.equal(target.port, '55627');
-  assert.ok(['/bloodnet_campaign_test', '/bloodnet_campaign_test_2'].includes(target.pathname));
+  assert.match(target.pathname, /^\/bloodnet_campaign_test(?:_\d+)?$/);
   Object.assign(process.env, {
     DATABASE_URL: fixture,
     JWT_SECRET: 'synthetic-test-secret-for-campaign-only-606',
@@ -67,11 +67,45 @@ test('campaign CSV preserves Bangla names, quoted locality and local phone digit
   const rows = readCampaignTable('Name,Mobile,Blood Group,Location,Last Donation,Email\r\nশাপলা,০১৭৭০০০০০০০,O+,"Village, Cumilla, Bangladesh",2025-02-03,');
   assert.equal(rows[0].name, 'শাপলা');
   assert.equal(rows[0].location, 'Village, Cumilla, Bangladesh');
+  assert.equal(rows[0].mobile, '1770000000');
   assert.equal(parseCampaignPhone(rows[0].mobile)?.number, '+8801770000000');
-  assert.equal(parseCampaignDonation('২০২৫-০২-০৩', '2025-02-04')?.toISOString(), '2025-02-03T00:00:00.000Z');
-  assert.equal(parseCampaignDonation('2025-02-30', '2025-03-01'), undefined);
+  for (const raw of ['+880 1770 000000', '008801770000000', '০১৭৭০০০০০০০', '1770000000']) {
+    assert.equal(campaignLocalNumber(raw), '1770000000');
+    const phone = validateCampaignMobile(raw);
+    assert.ok(phone.ok);
+    assert.equal(phone.normalized.full_phone_number, '+8801770000000');
+    assert.equal(phone.normalized.local_phone_number, '1770000000');
+  }
+  assert.equal(validateCampaignMobile('+919876543210').ok, false);
+  assert.deepEqual(campaignBirthDateLimits('2028-02-29'), { earliest: '1928-01-01', latest: '2010-02-28' });
+  assert.equal(parseCampaignDate('২০২৫-০২-০৩', '2025-02-04')?.toISOString(), '2025-02-03T00:00:00.000Z');
+  assert.equal(parseCampaignDate('2025-02-30', '2025-03-01'), undefined);
   assert.throws(() => readCampaignTable('Name,Phone,O+,"Unclosed'));
   assert.throws(() => readCampaignTable(Array(1001).fill('N,01770000000,O+,Cumilla').join('\n')));
+});
+
+test('campaign CSV and the picker agree on reviewed areas even without provider access', async () => {
+  const previous = { key: process.env.GEOAPIFY_API_KEY, secret: process.env.JWT_SECRET };
+  delete process.env.GEOAPIFY_API_KEY;
+  process.env.JWT_SECRET = randomUUID();
+  try {
+    const [choice] = await campaignLocationOptions('Banasree', staffId);
+    assert.equal(choice.label, 'Banasree, Dhaka, Bangladesh');
+    const result = await verifiedCampaignLocation(choice.label, staffId);
+    assert.equal(result.status, 'verified');
+    const picked = verifyLocationProof(choice.token, staffId);
+    assert.equal(picked?.registrationArea?.name, 'Banasree');
+    const imported = verifyLocationProof(result.selection.token, staffId);
+    assert.deepEqual(imported?.registrationArea, picked?.registrationArea);
+    assert.equal(imported?.city, 'Dhaka');
+    assert.equal(verifyLocationProof(result.selection.token, randomUUID()), null);
+    assert.notEqual((await verifiedCampaignLocation('Banasree, Cumilla, Bangladesh', staffId)).status, 'verified');
+  } finally {
+    if (previous.key === undefined) delete process.env.GEOAPIFY_API_KEY;
+    else process.env.GEOAPIFY_API_KEY = previous.key;
+    if (previous.secret === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = previous.secret;
+  }
 });
 
 test('campaign access, 1,000 User rows, masked email, precise search and same-record OTP claim', { skip: !fixture, timeout: 180_000 }, async () => {
@@ -92,7 +126,7 @@ test('campaign access, 1,000 User rows, masked email, precise search and same-re
   });
   const rows = Array.from({ length: 1000 }, (_, i) => ({
     name: i ? 'Campaign ' + i : 'শাপলা', mobile: '01770000' + String(i).padStart(3, '0'),
-    bloodGroup: 'O+', lastDonation: '2025-02-03', email: '', token,
+    bloodGroup: 'O+', lastDonation: '2025-02-03', email: '', dateOfBirth: i ? '' : '2000-05-06', token,
   }));
   assert.equal((await publish(call('/api/campaign/donors', { batch, rows: [rows[0]], staffConfirmed: true }))).status, 401);
   assert.equal((await publish(call('/api/campaign/donors', { batch, rows: [...rows,rows[0]], staffConfirmed: true }, staffCookie))).status, 400);
@@ -111,6 +145,7 @@ test('campaign access, 1,000 User rows, masked email, precise search and same-re
   assert.equal(pending.ServiceCities[0].neighborhood_place_id, 'fixture-cumilla-village');
   assert.equal(pending.ServiceCities[0].lat, 23.44);
   assert.equal(pending.last_donation_date?.toISOString(), '2025-02-03T00:00:00.000Z');
+  assert.equal(pending.date_of_birth?.toISOString(), '2000-05-06T00:00:00.000Z');
   const list = await (await listUsers(call('/api/admin/users?search=শাপলা', undefined, adminCookie))).json();
   assert.equal(list.data[0].id, pending.id);
   assert.equal(list.data[0].email, '');
@@ -150,6 +185,7 @@ test('campaign access, 1,000 User rows, masked email, precise search and same-re
   assert.equal(claimed.verification_status, 'UNVERIFIED');
   assert.equal(claimed.registration_area_place_id, pending.registration_area_place_id);
   assert.equal(claimed.last_donation_date?.toISOString(), pending.last_donation_date?.toISOString());
+  assert.equal(claimed.date_of_birth?.toISOString(), pending.date_of_birth?.toISOString());
   await db.user.update({ where: { id: pending.id }, data: { is_active_donor: false } });
   const repeated = await (await publish(call('/api/campaign/donors', { batch, rows: [rows[0]], staffConfirmed: true }, staffCookie))).json();
   assert.equal(repeated.results[0].status, 'duplicate');
