@@ -105,6 +105,9 @@ test('campaign CSV and the picker agree on reviewed areas even without provider 
       ['Boalkhali, Chattogram', 'Boalkhali'], ['কাটগড়, পতেঙ্গা, চট্টগ্রাম', 'Katgor'],
       ['Oxygen, Chattogram', 'Oxygen'], ['Kotwali, Chattogram', 'Kotwali'],
       ['Chandgaon A/E, Chattogram', 'Chandgaon Residential Area'],
+      ['আমান বাজার, হাটহাজারী, চট্টগ্রাম', 'Aman Bazar'],
+      ['মুরাদপুর, চট্টগ্রাম', 'Muradpur'], ['বাকলিয়া, চট্টগ্রাম', 'Bakalia'],
+      ['Parua, Rangunia, Chattogram', 'Parua'], ['Malghar, Anwara, Chattogram', 'Malghar'],
     ]) {
       const [choice] = await campaignLocationOptions(input, staffId);
       assert.ok(choice, input);
@@ -147,6 +150,7 @@ test('campaign access, 1,000 User rows, masked email, precise search and same-re
   });
   const rows = Array.from({ length: 1000 }, (_, i) => ({
     name: i ? 'Campaign ' + i : 'শাপলা', mobile: '01770000' + String(i).padStart(3, '0'),
+    contactNotice: i ? undefined : 'waiting',
     bloodGroup: 'O+', lastDonation: '2025-02-03', email: '', dateOfBirth: i ? '' : '2000-05-06', token,
   }));
   assert.equal((await publish(call('/api/campaign/donors', { batch, rows: [rows[0]], staffConfirmed: true }))).status, 401);
@@ -174,6 +178,9 @@ test('campaign access, 1,000 User rows, masked email, precise search and same-re
   const directory = await (await donors(call('/api/public/donors?bloodGroup=O%2B&country=Bangladesh&search=Fixture%20Village'))).json();
   assert.equal(directory.data[0].source_type, 'REGISTERED');
   assert.equal(directory.data[0].internal_lat, undefined);
+  assert.equal(directory.data[0].internal_formatted, undefined);
+  const waiting = await (await donors(call('/api/public/donors?search=শাপলা'))).json();
+  assert.equal(waiting.data[0].contact_notice, 'waiting');
   assert.equal((await getPublicBotStats()).registeredDonors, 1000);
 
   const { AuthController } = await import('../src/backend/controllers/AuthController');

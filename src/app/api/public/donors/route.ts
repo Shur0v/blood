@@ -32,6 +32,7 @@ const QuerySchema = z.object({
 interface PublicDonorRow {
   internal_lat: number; internal_lng: number;
   internal_area: string | null;
+  internal_formatted?: string | null;
   id: string;
   name: string;
   blood_group: string | null;
@@ -40,6 +41,7 @@ interface PublicDonorRow {
   mobile: string;
   verification_status: string | null;
   hemoglobin: string | null;
+  contact_notice?: string | null;
   last_donation_date: Date | null;
   source_type: 'REGISTERED' | 'MANUAL' | 'COMMUNITY';
   created_at: Date;
@@ -202,9 +204,10 @@ export async function GET(req: Request) {
     const searchRank = preferSearch && searchLike ? Prisma.sql`
       CASE WHEN LOWER(TRIM(donors.location_city))=LOWER(TRIM(${search||''}))
         OR LOWER(TRIM(donors.location_country))=LOWER(TRIM(${search||''}))
-        OR LOWER(TRIM(donors.internal_area))=LOWER(TRIM(${search||''})) THEN -1
+        OR LOWER(TRIM(donors.internal_area))=LOWER(TRIM(${normalizedSearch?.split(',')[0]||''})) THEN -1
         WHEN donors.name ILIKE ${searchLike} OR donors.location_city ILIKE ${searchLike}
           OR donors.location_country ILIKE ${searchLike} OR donors.internal_area ILIKE ${searchLike}
+          OR donors.internal_formatted ILIKE ${searchLike}
           OR donors.mobile ILIKE ${searchLike} THEN 0 ELSE 1 END
     ` : Prisma.sql`0::integer`;
 
@@ -223,12 +226,16 @@ export async function GET(req: Request) {
           COALESCE(sc.country, u.location_country) AS location_country,
           COALESCE(sc.lat,u.location_lat) AS internal_lat, COALESCE(sc.lng,u.location_lng) AS internal_lng,
           CASE WHEN sc.id IS NULL THEN u.registration_area ELSE sc.neighborhood_name END AS internal_area,
+          COALESCE(sc.formatted_location,u.location_formatted) AS internal_formatted,
           u.mobile,
           u.verification_status,
           CASE
             WHEN u.health_data IS NULL THEN NULL
             ELSE u.health_data ->> 'hemoglobin'
           END AS hemoglobin,
+          CASE WHEN u.health_data ->> 'campaign_registered' = 'true'
+            AND u.health_data ->> 'campaign_contact_notice' IN ('waiting', 'limited')
+            THEN u.health_data ->> 'campaign_contact_notice' END AS contact_notice,
           u.last_donation_date,
           'REGISTERED'::text AS source_type,
           u.created_at,
@@ -237,9 +244,9 @@ export async function GET(req: Request) {
           1 AS community_rank
         FROM "User" u
         LEFT JOIN LATERAL (
-          SELECT usc.city, usc.country, usc.lat, usc.lng, usc.id, usc.neighborhood_name
-          FROM (SELECT city,country,lat,lng,created_at,id,neighborhood_name FROM "UserServiceCity" WHERE user_id=u.id
-            UNION ALL SELECT u.location_city,u.location_country,u.location_lat,u.location_lng,u.created_at,u.id,u.registration_area WHERE ${Boolean(expand)} AND NOT EXISTS (SELECT 1 FROM "UserServiceCity" current_city
+          SELECT usc.city, usc.country, usc.formatted_location, usc.lat, usc.lng, usc.id, usc.neighborhood_name
+          FROM (SELECT city,country,lat,lng,created_at,id,neighborhood_name,formatted_location FROM "UserServiceCity" WHERE user_id=u.id
+            UNION ALL SELECT u.location_city,u.location_country,u.location_lat,u.location_lng,u.created_at,u.id,u.registration_area,u.location_formatted WHERE ${Boolean(expand)} AND NOT EXISTS (SELECT 1 FROM "UserServiceCity" current_city
               WHERE current_city.user_id=u.id AND current_city.provider_place_id=u.place_id
                 AND current_city.neighborhood_place_id=u.registration_area_place_id)) usc
           WHERE TRUE
@@ -267,12 +274,14 @@ export async function GET(req: Request) {
           mbd.location_country,
           mbd.location_lat AS internal_lat, mbd.location_lng AS internal_lng,
           mbd.health_data #>> '{importArea,name}' AS internal_area,
+          NULL::text AS internal_formatted,
           mbd.mobile,
           mbd.verification_status,
           CASE
             WHEN mbd.health_data IS NULL THEN NULL
             ELSE mbd.health_data ->> 'hemoglobin'
           END AS hemoglobin,
+          NULL::text AS contact_notice,
           mbd.last_donation_date,
           'MANUAL'::text AS source_type,
           mbd.created_at,
@@ -296,9 +305,11 @@ export async function GET(req: Request) {
           cd.location_country,
           cd.location_lat AS internal_lat, cd.location_lng AS internal_lng,
           NULL::text AS internal_area,
+          NULL::text AS internal_formatted,
           cd.mobile,
           cd.verification_status,
           NULL::text AS hemoglobin,
+          NULL::text AS contact_notice,
           NULL::timestamp AS last_donation_date,
           'COMMUNITY'::text AS source_type,
           cd.created_at,
@@ -375,7 +386,7 @@ export async function GET(req: Request) {
         ${rankedDonors()}
         LIMIT ${limit + 1} OFFSET ${safeOffset}
       `).then((rows) => ({ data: rows.slice(0, limit), hasMore: rows.length > limit }));
-    const publicData = data.map(({internal_lat,internal_lng,internal_area,feed_search_rank,...row})=>row);
+    const publicData = data.map(({internal_lat,internal_lng,internal_area,internal_formatted,feed_search_rank,...row})=>row);
 
     const totalRows = await prisma.$queryRaw<CountRow[]>(Prisma.sql`
       SELECT (
@@ -456,7 +467,7 @@ export async function GET(req: Request) {
       const viewerLat=requestedLat??origin?.lat,viewerLng=requestedLng??origin?.lng;
       const offset = cursor ? Number.parseInt(cursor, 10) : 0;
       const safeOffset = Number.isNaN(offset) || offset < 0 ? 0 : offset;
-      const q = search?.trim();
+      const q = search && (!selectedCountry || selectedCountry.toLowerCase() === 'bangladesh') ? canonicalDonorArea(search.trim()) : search?.trim();
       const qLower = q?.toLowerCase() || '';
       const isCommunitySearchOnly = qLower === 'community';
       const hasCommunityKeyword = qLower.includes('community');
@@ -568,6 +579,10 @@ export async function GET(req: Request) {
             u.health_data && typeof u.health_data === 'object' && 'hemoglobin' in (u.health_data as Record<string, unknown>)
               ? String((u.health_data as Record<string, unknown>).hemoglobin ?? '')
               : null,
+          contact_notice: u.health_data && typeof u.health_data === 'object' && !Array.isArray(u.health_data)
+            && u.health_data.campaign_registered === true
+            && (u.health_data.campaign_contact_notice === 'waiting' || u.health_data.campaign_contact_notice === 'limited')
+            ? u.health_data.campaign_contact_notice : null,
           last_donation_date: u.last_donation_date,
           source_type: 'REGISTERED' as const,
           created_at: u.created_at,

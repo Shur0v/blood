@@ -1,3 +1,4 @@
+import DonationNotice, { type ContactNotice } from "./DonationNotice";
 import React,{useEffect,useId,useRef} from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { X, Phone, MapPin, Droplet, CalendarDays, Star } from "lucide-react";
@@ -10,6 +11,7 @@ interface Donor {
   location: string;
   verificationStatus?: string | null;
   hemoglobin?: string | null;
+  contactNotice?: ContactNotice;
   lastDonationDate?: string | null;
   sourceType?: "REGISTERED" | "MANUAL" | "COMMUNITY";
 }
@@ -119,6 +121,7 @@ export default function DonorModal({ donor, onClose, entryLabelsOnly=false }: Do
               </div>
 
               {entryLabelsOnly&&donor.sourceType==='COMMUNITY'&&<p className="mb-5 text-sm leading-6 text-slate-600">Organization listing. This record is not an individual donor, blood inventory, accreditation or implied BloodNet partnership.</p>}
+              <DonationNotice notice={donor.contactNotice} />
               {(hasHemoglobin || formattedLastDonationDate) && (
                 <div className="mb-6 flex flex-col gap-2 rounded-2xl bg-white/60 px-4 py-3 text-left">
                   {hasHemoglobin && (

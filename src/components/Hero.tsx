@@ -1,4 +1,5 @@
 "use client";
+import DonationNotice, { type ContactNotice } from "./DonationNotice";
 import { discoverDonors } from '../lib/donorDiscovery';
 import { BLOOD_DONOR_SOURCES } from '../lib/bloodDonorSources';
 
@@ -22,6 +23,7 @@ interface Donor {
   location: string;
   verificationStatus?: string | null;
   hemoglobin?: string | null;
+  contactNotice?: ContactNotice;
   lastDonationDate?: string | null;
   sourceType?: "REGISTERED" | "MANUAL" | "COMMUNITY";
 }
@@ -37,6 +39,7 @@ interface DonorApiResponse {
     location_country: string;
     verification_status?: string | null;
     hemoglobin?: string | null;
+    contact_notice?: ContactNotice;
     last_donation_date?: string | null;
     source_type?: "REGISTERED" | "MANUAL" | "COMMUNITY";
   }>;
@@ -198,6 +201,7 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
       location: `${row.location_city}, ${row.location_country}`,
       verificationStatus: row.verification_status ?? null,
       hemoglobin: row.hemoglobin ?? null,
+      contactNotice: row.contact_notice,
       lastDonationDate: row.last_donation_date ?? null,
       sourceType: row.source_type,
     }));
@@ -480,6 +484,7 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
                       <div className="mt-0.5 flex flex-col text-[10px] font-medium text-gray-600">
                         <span className="truncate">{donor.maskedPhone}</span>
                         <span className="truncate opacity-70">{donor.location}</span>
+                      <DonationNotice notice={donor.contactNotice} />
                       </div>
                     </div>
                   </div>

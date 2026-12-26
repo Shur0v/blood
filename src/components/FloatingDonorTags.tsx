@@ -15,6 +15,7 @@ interface PublicDonorRow {
   mobile: string;
   verification_status?: string | null;
   hemoglobin?: string | null;
+  contact_notice?: string | null;
   last_donation_date?: string | null;
 }
 
@@ -158,7 +159,7 @@ export default function FloatingDonorTags({forcedCountry}:{forcedCountry?:string
 
         if (cancelled) return;
 
-        const mapped = collected.map(toFloating);
+        const mapped = collected.filter(row => !row.contact_notice).map(toFloating);
         if (mapped.length === 0) {
           setPool([]);
           return;

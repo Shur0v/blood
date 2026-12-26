@@ -1,5 +1,6 @@
 "use client";
 
+import DonationNotice, { type ContactNotice } from "./DonationNotice";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import DonorModal from "./DonorModal";
@@ -26,6 +27,7 @@ interface DonorCard {
   bloodGroup?: string;
   verificationStatus?: string | null;
   hemoglobin?: string | null;
+  contactNotice?: ContactNotice;
   lastDonationDate?: string | null;
 }
 
@@ -73,6 +75,7 @@ export default function CityLandingDonorGrid({ mode, city, country, bloodGroup }
           bloodGroup: isBlood ? undefined : row.blood_group || "N/A",
           verificationStatus: row.verification_status ?? null,
           hemoglobin: row.hemoglobin ?? null,
+          contactNotice: row.contact_notice,
           lastDonationDate: row.last_donation_date ?? null,
         };
       });
@@ -139,6 +142,7 @@ export default function CityLandingDonorGrid({ mode, city, country, bloodGroup }
                   <div className="mt-0.5 flex flex-col text-[10px] font-medium text-gray-600">
                     <span className="truncate">{card.maskedPhone}</span>
                     <span className="truncate opacity-70">{card.location}</span>
+                    <DonationNotice notice={card.contactNotice} />
                   </div>
                 </div>
               </div>

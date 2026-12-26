@@ -20,6 +20,7 @@ export const campaignRowSchema = z.object({
   lastDonation: z.string().trim().max(10).default(''),
   email: z.string().trim().max(254).default('').refine(isCampaignContactEmail, 'Enter a valid contact email or leave it blank.'),
   dateOfBirth: z.string().trim().max(10).default(''),
+  contactNotice: z.enum(['waiting', 'limited']).optional(),
   token: z.string().min(1).max(4000),
 }).strict();
 
@@ -94,7 +95,8 @@ export async function createCampaignRegistration(raw: unknown, staffId: string, 
         phone_dial_code: phoneData.dial_code, phone_local_number: phoneData.local_phone_number,
         is_active_donor: true, last_donation_date: date,
         health_data: { location_formatted: place.formatted_location, location_provider: place.provider_place_id.startsWith('fallback-') ? 'bloodnet' : 'geoapify',
-          service_city_count: 1, phone: phoneData, campaign_registered: true },
+          service_city_count: 1, phone: phoneData, campaign_registered: true,
+          ...(parsed.data.contactNotice ? { campaign_contact_notice: parsed.data.contactNotice } : {}) },
       }, select: { id: true } });
       await tx.profileIdentifier.update({ where: { code }, data: { user_id: user.id } });
       await tx.userServiceCity.create({ data: {
@@ -108,7 +110,7 @@ export async function createCampaignRegistration(raw: unknown, staffId: string, 
         reason: JSON.stringify({ staffId, batch, contactConfirmed: true, listingConsent: true }),
       } });
     }, { timeout: 15000 });
-    return { status: 'created', message: 'Registered and available.' } as const;
+    return { status: 'created', message: parsed.data.contactNotice ? 'Registered with a contact notice.' : 'Registered and available.' } as const;
   } catch (err) {
     if (err instanceof RegistrationConflict || (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002')) {
       return { status: 'duplicate', message: 'This number is already in BloodNet. The existing record was kept.' } as const;

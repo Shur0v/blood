@@ -126,6 +126,11 @@ export async function PATCH(req: Request) {
     const location = await lockPrimaryLocation(tx, auth.session.user_id);
     if ((payload.city !== undefined && normalizeLocationText(payload.city) !== normalizeLocationText(location.location_city)) ||
         (payload.country !== undefined && normalizeLocationText(payload.country) !== normalizeLocationText(location.location_country))) return null;
+    // Re-enabling a claimed profile supersedes the imported contact notice.
+    if (payload.isActiveDonor === true && !existing.is_active_donor) {
+      await tx.$executeRaw`UPDATE "User" SET health_data = health_data - 'campaign_contact_notice'
+        WHERE id = ${auth.session.user_id} AND health_data ->> 'campaign_registered' = 'true'`;
+    }
     return tx.user.update({
       where: { id: auth.session.user_id },
       data: updateData,

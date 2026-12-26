@@ -1271,7 +1271,7 @@
     "methods": [
       "GET"
     ],
-    "sha256": "a46bf5d9291604452bb6c44bc47656785523f1bb909ca9afdddca1cf6c91f480"
+    "sha256": "f1dcf9c2e83ec7699e1a4bdf0148c1d5f1f01063940a4b6abcd8a9f95a075f77"
   },
   {
     "kind": "api",
@@ -1575,7 +1575,7 @@
       "GET",
       "PATCH"
     ],
-    "sha256": "636521a6e7b3c214307db77d4018062d1e75e0ea95a1b7ceec2e19f72bf9d2a3"
+    "sha256": "1cb24b86e21b36ba52a294cd1188080e2fee8db23ac8c4465e4985f23ab538b9"
   },
   {
     "kind": "api",
@@ -2732,7 +2732,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/Hero.tsx",
     "methods": [],
-    "sha256": "d050cb89af457d945281e875f913158c154e11e522820341c69b3b7611ffa003"
+    "sha256": "88e464bd2ce0122705e09e926b95d55a2d149953e4a24a7622a79e3a39503201"
   },
   {
     "kind": "module",
@@ -4685,7 +4685,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/campaignRegistration.ts",
     "methods": [],
-    "sha256": "efdeba4fda7053e60d7f5cc05e65eacc034dc139cfdafb475f7729618c3c52a7"
+    "sha256": "02ddbd8065074868e1a70f41191e128e3fa3dc899a6acc6d836e652cf9107adb"
   },
   {
     "kind": "service",

@@ -1,3 +1,4 @@
+import chattogramPlaces from './chattogramPlaces.json';
 import localities from './bdLocalities.json';
 import { FALLBACK_CITY_DATA } from './locationFallbacks';
 import { normalizeLocationText } from '@/src/lib/locationCountry';
@@ -5,6 +6,16 @@ import { normalizeLocationText } from '@/src/lib/locationCountry';
 // BBS/OCHA Bangladesh administrative boundaries, 2023-05-21 (CC BY-IGO).
 // Derived area points from public/bd-2023.geojson. See scripts/build-bd-localities.mjs.
 const aliases: Record<string, string> = {
+  'হাটহাজারী':'hathazari', 'সাতকানিয়া':'satkania', 'সীতাকুণ্ড':'sitakunda', 'সীতাকুন্ড':'sitakunda',
+  'বাঁশখালী':'banshkhali', 'আনোয়ারা':'anwara', 'ফটিকছড়ি':'fatikchhari', 'রাউজান':'raozan',
+  'লোহাগাড়া':'lohagara', 'সন্দ্বীপ':'sandwip', 'চন্দনাইশ':'chandanaish', 'মীরসরাই':'mirsarai',
+  'মিরসরাই':'mirsarai', 'পটিয়া':'patiya', 'কর্ণফুলী':'karnaphuli', 'রাংগুনীয়া':'rangunia',
+  'চকবাজার':'chawkbazar', 'বাকলিয়া':'bakalia', 'অগ্রাবাদ':'agrabad', 'আগ্রাবাদ':'agrabad',
+  'বহদ্দারহাট':'bahaddarhat', 'ফতেয়াবাদ':'fatehabad', 'হালিশহর':'halishahar',
+  'মুরাদপুর':'muradpur', 'পাহাড়তলী':'pahartali', 'নন্দীরহাট':'nandirhat', 'খুলশী':'khulshi',
+  'খুলশি':'khulshi', 'দোহাজারী':'dohazari', 'নাজিরহাট':'nazirhat', 'টেরিবাজার':'teri bazar',
+  'রাহাত্তারপুল':'rahattarpul', 'অলংকার':'alankar', 'ভাটিয়ারী':'bhatiari', 'পতেংগা':'patenga',
+  'আমান':'aman', 'বাজার':'bazar', anowara:'anwara', mirsharai:'mirsarai', sitakund:'sitakunda',
   chittagong: 'chattogram', ctg: 'chattogram', comilla: 'cumilla',
   'চট্টগ্রাম': 'chattogram', 'চট্রগ্রাম': 'chattogram', 'বাংলাদেশ': 'bangladesh',
   'রাঙ্গুনিয়া': 'rangunia', 'রাংগুনিয়া': 'rangunia', 'বোয়ালখালী': 'boalkhali',
@@ -29,15 +40,23 @@ const urban = [
   { area:'Katgor', code:'katgor-patenga', lat:22.25954, lng:91.7917 },
 ].map(row => ({ ...row, district:'Chattogram', division:'Chattogram' }));
 
+// Approximate locality centroids and landmarks, never private addresses.
+// GeoNames BD (CC BY 4.0, geonames.org), OpenStreetMap contributors via Geofabrik
+// and Mapcarta (ODbL, openstreetmap.org/copyright). IDs refer to names or OSM nodes.
+// Thana coordinates from Wikipedia (Bakalia Thana, Patenga Thana) and Teri Bazar
+// from bangladesh.worldplaces.me/places-in-chittagong/55849088-teri-bazaar.html.
+const chattogram = chattogramPlaces.map(place => ({ ...place, district:'Chattogram', division:'Chattogram' }));
 const cities = new Map(FALLBACK_CITY_DATA.filter(item => item.country === 'Bangladesh').map(item => [item.city,item]));
 // Keep parent coordinates consistent across neighborhoods, even outside the eight city defaults.
 for (const row of localities) {
   if (!cities.has(row.district) && /Sadar|City Corporation/.test(row.area))
     cities.set(row.district, { city: row.district, country:'Bangladesh', lat:row.lat, lon:row.lng });
 }
-const areas = [...localities,...urban].map(({ area, code, district, division, lat, lng }) => {
+const areas = [...localities,...urban,...chattogram].map(row => {
+  const { area, code, district, division, lat, lng } = row;
   const city = cities.get(district);
-  const parents = area === 'Katgor' ? ['Patenga', district] : [district];
+  const parent = area === 'Katgor' ? 'Patenga' : 'parent' in row && typeof row.parent === 'string' ? row.parent : null;
+  const parents = parent ? [parent, district] : [district];
   const name = bdPlaceName(area);
   return {
     name, place: {
