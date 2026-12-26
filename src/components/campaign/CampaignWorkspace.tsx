@@ -3,7 +3,7 @@
 import { memo, useCallback, useMemo, useEffect, useRef, useState, type FormEvent } from 'react';
 import { CAMPAIGN_BLOOD_GROUPS, CAMPAIGN_LOCATION_HINT, CAMPAIGN_PHONE, CAMPAIGN_ROW_STEP, MAX_CAMPAIGN_ROWS, campaignBirthDateLimits, campaignLocalNumber, campaignToday, isCampaignContactEmail, parseCampaignDate, readCampaignTable, validateCampaignMobile, type CampaignInput } from '@/src/lib/campaignRegistration';
 
-type Selection = { label: string; token: string };
+type Selection = { label: string; token: string; area?: boolean };
 type TableRow = CampaignInput & { id: string; selection?: Selection; status?: string; message?: string };
 type Review = { status: string; selection?: Selection };
 
@@ -54,6 +54,7 @@ const reviewMessage = (status: string) => status === 'ambiguous'
 
 export function CampaignWorkspace() {
   const [role, setRole] = useState<string | null>(null);
+  const [preview, setPreview] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [rows, setRows] = useState<TableRow[]>([]);
   const [notice, setNotice] = useState('');
@@ -78,6 +79,7 @@ export function CampaignWorkspace() {
   const rowsToAdd = Math.min(CAMPAIGN_ROW_STEP, MAX_CAMPAIGN_ROWS - rows.length);
 
   useEffect(() => {
+    setPreview(!['bloodnet.live', 'www.bloodnet.live'].includes(window.location.hostname));
     let active = true;
     requestJson<{ role: string }>('/api/campaign/session').then(result => {
       if (!active) return;
@@ -178,7 +180,10 @@ export function CampaignWorkspace() {
         }));
         setProgress({ current: start + group.length, total: pending.length, label: 'Registering donors' });
       }
-      setNotice(published + ' registered. Check the status column for rows that need attention.');
+      const summary = published + (preview ? ' saved in this preview only. No changes to bloodnet.live.' : ' registered on BloodNet.');
+      const snapshot = await requestJson<{ publicNetwork?: { individualBloodListings?: number } }>('/site-state.json').catch(() => null);
+      const count = snapshot?.publicNetwork?.individualBloodListings;
+      setNotice(summary + (typeof count === 'number' ? ' Active donors on this site: ' + count.toLocaleString('en') + '.' : '') + ' Check the status column for any errors.');
     } catch (error) { setNotice(published + ' registered so far. ' + errorText(error)); }
     finally { setWorking(false); setProgress(null); }
   }
@@ -220,6 +225,8 @@ export function CampaignWorkspace() {
           <div><p className="text-sm font-semibold text-teal-800">BloodNet · Bangladesh</p><h1 className="text-3xl font-bold tracking-tight">Campaign donor registration</h1></div>
           {role === 'CAMPAIGN_STAFF' && <button type="button" onClick={signOut} disabled={working} className={secondaryClass}>Sign out</button>}
         </header>
+        {preview && <p className="rounded-lg border border-amber-400 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950">Local preview only. Registrations here do not update bloodnet.live. Use the live staff portal for new campaign donors.</p>}
+        <CityOnlyReview />
         <section aria-label="Import options" className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex flex-wrap items-center gap-2">
             <button className={secondaryClass} type="button" disabled={working || rowsToAdd === 0} onClick={() => setRows(previous => [
@@ -356,13 +363,66 @@ function LocalityField({ row, i, locked, update, chooseLocation }: Pick<RowProps
         }
         if (event.key === 'Enter' && options[active]) { event.preventDefault(); select(options[active]); }
       }} />
-    {row.selection && <p className="mt-1 text-xs text-teal-800">{row.selection.label}</p>}
+    {row.selection && <p className="mt-1 text-xs text-teal-800">{row.selection.label}{row.selection.area === false && <strong className="block text-amber-900">City only · no specific area</strong>}</p>}
     {query && feedback && <p role="status" className="mt-1 text-xs">{feedback}</p>}
     {visible && <div id={list} role="listbox" aria-label="Matching localities" className="mt-1 max-h-44 overflow-auto rounded border border-slate-200">
       {options.map((option, index) => <button key={option.token} id={list + '-' + index}
         type="button" tabIndex={-1} role="option" aria-selected={active === index}
         className="block w-full p-2 text-left text-xs hover:bg-teal-50 aria-selected:bg-teal-100"
-        onMouseDown={event => event.preventDefault()} onClick={() => select(option)}>{option.label}</button>)}
+        onMouseDown={event => event.preventDefault()} onClick={() => select(option)}>{option.label}{option.area === false && <span className="ml-2 text-amber-900">City only</span>}</button>)}
     </div>}
   </div>;
+}
+
+type SavedRow = { id: string; name: string; city: string; ending: string };
+
+function CityOnlyReview() {
+  const [rows, setRows] = useState<SavedRow[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [draft, setDraft] = useState<TableRow | null>(null);
+  async function load() {
+    setBusy(true); setMessage('');
+    try {
+      const result = await requestJson<{ rows: SavedRow[] }>('/api/campaign/donors');
+      setRows(result.rows);
+    } catch (error) { setMessage(errorText(error)); }
+    finally { setBusy(false); }
+  }
+  async function save() {
+    if (!draft?.selection?.area || busy) return;
+    setBusy(true); setMessage('');
+    try {
+      await requestJson('/api/campaign/donors', 'PATCH', { id: draft.id, token: draft.selection.token });
+      setRows(previous => previous?.filter(row => row.id !== draft.id) ?? null);
+      setMessage('Area saved for ' + draft.name + '. The donor count is unchanged.');
+      setDraft(null);
+    } catch (error) { setMessage(errorText(error)); }
+    finally { setBusy(false); }
+  }
+  return <section className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
+    <button type="button" className="font-semibold text-teal-800" aria-expanded={rows !== null} disabled={busy}
+      onClick={() => { if (rows) { setRows(null); setDraft(null); setMessage(''); } else void load(); }}>
+      {rows ? 'Close location review' : 'Review saved city-only registrations'} {busy && '…'}
+    </button>
+    {message && <p className="mt-2" role="status">{message}</p>}
+    {rows && <>
+      <p className="my-2">{rows.length} unclaimed registrations from your staff account. Match the name and last four digits with your notes. Confirm only a known area in the same district.</p>
+      <div className="max-h-96 overflow-auto">
+        {rows.map((row, i) => <div key={row.id} className="grid items-start gap-2 border-t border-slate-200 py-2 sm:grid-cols-[1fr_1.4fr_auto]">
+          <div><strong>{row.name}</strong> · ••••{row.ending}<br/>{row.city}</div>
+          {draft?.id === row.id ? <>
+            <LocalityField row={draft} i={i} locked={busy}
+              update={(_, __, location) => setDraft({ ...draft, location, selection: undefined })}
+              chooseLocation={(_, selection) => setDraft({ ...draft, location: selection.label, selection })} />
+            <div className="flex gap-2">
+              <button type="button" className={primaryClass} disabled={busy || !draft.selection?.area} onClick={save}>Confirm area</button>
+              <button type="button" className={secondaryClass} disabled={busy} onClick={() => setDraft(null)}>Cancel</button>
+            </div>
+          </> : <button type="button" className="justify-self-start font-semibold text-teal-800 underline" disabled={busy || !!draft}
+            onClick={() => { setMessage(''); setDraft({ ...emptyFields, id: row.id, name: row.name }); }}>Add area</button>}
+        </div>)}
+      </div>
+    </>}
+  </section>;
 }

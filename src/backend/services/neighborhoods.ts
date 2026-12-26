@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { LocationSelectionPayload } from '../utils/locationProof';
 import { explicitLocationCountry, locationCountry, normalizeLocationText, withoutExplicitCountry } from '@/src/lib/locationCountry';
 import type { SearchBias } from './locationSearchContext';
+import { bdAreaMatches, bdPlaceName, exactBdArea } from '../data/bdLocationNames';
 import { FALLBACK_CITY_DATA } from '../data/locationFallbacks';
 import { getLocationSettings } from './locationSettings';
 import { districtIdentity } from './locationDistrict';
@@ -76,19 +77,17 @@ function closeWord(input: string, candidate: string) {
   }
   return rows[input.length][candidate.length] <= limit;
 }
-export function matchesLocationQuery(place: NeighborhoodSelection & SearchEvidence, query: string, fuzzy = true): boolean {
+export function matchesLocationQuery(place: NeighborhoodSelection & SearchEvidence & { csvParents?: string[] }, query: string, fuzzy = true): boolean {
   const explicit = explicitLocationCountry(query);
   if (explicit && explicit.code !== locationCountry(place.country)?.code) return false;
-  const localityText = (value: string) => {
-    const normalized = normalizeLocation(value);
-    return locationCountry(place.country)?.code === 'bd' ? normalized.replace(/\bcomilla\b/g, 'cumilla') : normalized;
-  };
+  const localityText = place.country === 'Bangladesh' ? bdPlaceName : normalizeLocation;
   const withoutCountry = withoutExplicitCountry(query);
   const queryParts = withoutCountry.split(',').map(localityText).filter(Boolean);
-  if (queryParts.length > 1 && ![place.city, place.district || '', place.state || ''].some(value => localityText(value).startsWith(queryParts[1]))) return false;
-  const text = localityText(withoutCountry);
+  const parents = [place.city, place.district || '', place.state || '', ...(place.csvParents ?? [])];
+  if (queryParts.length > 1 && !parents.some(value => localityText(value).startsWith(queryParts[1]))) return false;
+  const text = queryParts.join(' ');
   if (!text) return false;
-  const names = localityText([place.registrationArea?.name, place.city, place.district, place.state, ...(place.searchNames || [])].filter(Boolean).join(' '));
+  const names = localityText([place.registrationArea?.name, ...parents, ...(place.searchNames || [])].filter(Boolean).join(' '));
   const words = names.split(' ');
   return text.split(' ').every(word => words.some(part => fuzzy ? closeWord(word, part) : part.startsWith(word))) ||
     (fuzzy && text.length >= 3 && (place.providerConfidence || 0) >= 0.85);
@@ -224,7 +223,8 @@ async function verifiedProviderSelections(text: string, apiKey: string, context:
 }
 
 async function searchLocationCandidates(text: string, context: NeighborhoodContext | undefined, includeAreas: boolean, matchText = text) {
-  const apiKey = process.env.GEOAPIFY_API_KEY;
+  const apiKey = process.env.CAMPAIGN_OFFLINE_MAP === '1' && context?.countryCode === 'bd'
+    ? undefined : process.env.GEOAPIFY_API_KEY;
   const cacheKey = JSON.stringify([normalizeLocation(text), normalizeLocation(matchText), context, includeAreas, apiKey]);
   let provider: RankedSelection[] = [], unavailable = !apiKey, providerLimited = false;
   if (apiKey) {
@@ -254,7 +254,8 @@ async function searchLocationCandidates(text: string, context: NeighborhoodConte
     latitude: city.lat, longitude: city.lon, point: { lat: city.lat, lng: city.lon },
     provider_place_id: `fallback-${city.city.toLowerCase().replaceAll(' ', '-')}-${city.country.toLowerCase().replaceAll(' ', '-')}`,
   }));
-  const reviewed = includeAreas ? reviewedAreas : [];
+  const bd = context?.countryCode?.toLowerCase() === 'bd' || context?.country === 'Bangladesh';
+  const reviewed = includeAreas ? [...reviewedAreas, ...(bd && matchText === text ? bdAreaMatches(matchText) : [])] : [];
   const fallback = [...reviewed, ...fallbackCities].filter(area => !provider.some(place =>
     sameCountry(place.country, area.country) && normalizeLocation(place.city) === normalizeLocation(area.city) &&
     normalizeLocation(place.registrationArea?.name || '') === normalizeLocation(area.registrationArea?.name || '')));
@@ -270,7 +271,7 @@ async function searchLocationCandidates(text: string, context: NeighborhoodConte
   // Keep a city-only choice beside an area without losing related area variants to duplicates.
   for (const place of [...ordered]) if (place.registrationArea && !ordered.some(row => !row.registrationArea && row.provider_place_id === place.provider_place_id)) {
     const { registrationArea, ...city } = place;
-    ordered.push({ ...city, inferredCity: true });
+    ordered.push({ ...city, formatted_location: city.city + ', ' + city.country, inferredCity: true });
   }
   return { data: ordered, unavailable, limited: providerLimited };
 }
@@ -281,8 +282,12 @@ export async function searchLocations(text: string, context?: NeighborhoodContex
 }
 
 export async function searchCampaignLocations(text: string) {
-  const result = await searchLocationCandidates(text, { country: 'Bangladesh', countryCode: 'bd' }, true);
-  return result.data.filter(place => !place.inferredCity).slice(0, 12).map(place => ({
+  const query = text.split(',').map(bdPlaceName).join(', ');
+  const exact = exactBdArea(query);
+  const result: { data: RankedSelection[] } = exact ? { data: [exact] }
+    : await searchLocationCandidates(query, { country: 'Bangladesh', countryCode: 'bd' }, true);
+  // A confident provider match on the parent alone is not an area selection.
+  return result.data.filter(place => !place.inferredCity && matchesLocationQuery({ ...place, providerConfidence: undefined }, query)).slice(0, 12).map(place => ({
     city: place.city, country: place.country, formatted_location: place.formatted_location,
     latitude: place.latitude, longitude: place.longitude, provider_place_id: place.provider_place_id,
     registrationArea: place.registrationArea, parents: place.csvParents ?? [],
@@ -292,10 +297,7 @@ export async function searchCampaignLocations(text: string) {
 
 export async function resolveCsvLocation(locality: string, country?: string, parents: string[] = []) {
   const countryCode = locationCountry(country)?.code;
-  const scopeName = (value: string) => {
-    const name = normalizeLocation(value);
-    return countryCode === 'bd' ? name.replace(/\bcomilla\b/g, 'cumilla').replace(/ (district|division|upazila)$/, '') : name;
-  };
+  const scopeName = countryCode === 'bd' ? bdPlaceName : normalizeLocation;
   const query = [locality, ...parents, country].filter(Boolean).join(', ');
   const candidates = await searchLocationCandidates(query, { country, countryCode }, Boolean(parents.length), locality);
   const matches = new Map<string, RankedSelection>();

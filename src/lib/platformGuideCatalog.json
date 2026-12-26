@@ -861,9 +861,11 @@
     "access": "Campaign staff or administrator",
     "source": "src/app/api/campaign/donors/route.ts",
     "methods": [
-      "POST"
+      "POST",
+      "GET",
+      "PATCH"
     ],
-    "sha256": "0500b0d8143ce4c5895d3f775e56823ce9c80c07ad5f8029dc83024b16362878"
+    "sha256": "c862d05a924081e8b9bc126735998e937997d87d8bda2083aa72df91fe7bcd8c"
   },
   {
     "kind": "api",
@@ -1269,7 +1271,7 @@
     "methods": [
       "GET"
     ],
-    "sha256": "a8446c1a61a1a7f2ef2ffe576b30c727a3af8a27243d6fa89c760a73b7cc56f7"
+    "sha256": "a46bf5d9291604452bb6c44bc47656785523f1bb909ca9afdddca1cf6c91f480"
   },
   {
     "kind": "api",
@@ -2883,7 +2885,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/campaign/CampaignWorkspace.tsx",
     "methods": [],
-    "sha256": "c96c2e14f9b219c15d64ff0e92558c5a80b554c351acba80442b45ce0f84265f"
+    "sha256": "6fad73d2d61501ef6a596bb882fdbbe9289051dcf24ddad4ec46ae00c01afeaa"
   },
   {
     "kind": "module",
@@ -3081,7 +3083,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/lib/campaignRegistration.ts",
     "methods": [],
-    "sha256": "87ad9d39f1c45cc92e46decfc4c78e2ce2b665bef3e836e9cd76a2170e28cdec"
+    "sha256": "92910e3a41d122cf0182a9d42496778d41200ff481d9d962f2e0aa59a9534597"
   },
   {
     "kind": "module",
@@ -4683,7 +4685,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/campaignRegistration.ts",
     "methods": [],
-    "sha256": "5bdc0453d29191a67476b26b24b6d527d5f3b6653c003efd14f3b7ac5ab12fd8"
+    "sha256": "efdeba4fda7053e60d7f5cc05e65eacc034dc139cfdafb475f7729618c3c52a7"
   },
   {
     "kind": "service",
@@ -4890,7 +4892,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/neighborhoods.ts",
     "methods": [],
-    "sha256": "445182bcfe07b6edbdb3ff7acbc771320b466d2835520e40b5eb4b414816fcb4"
+    "sha256": "c6ecc6ecd82f5026bf085a860d1e75fbc2a88b29613bff3fbcc5c317db0d0078"
   },
   {
     "kind": "service",

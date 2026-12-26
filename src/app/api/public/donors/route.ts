@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import { getPrisma } from '@/src/backend/config/db';
+import { canonicalDonorArea } from '@/src/backend/data/bdLocationNames';
 import { getActiveBloodDonorCounts } from '@/src/backend/services/donorCounts';
 import {compareDonors,donorSearchRank,selectServiceCity} from '@/src/lib/donorOrdering';
 import {mixDonorFeed} from '@/src/lib/donorFeedMix';
@@ -92,7 +93,8 @@ export async function GET(req: Request) {
     const viewerLat=requestedLat??origin?.lat,viewerLng=requestedLng??origin?.lng;
     const offset = cursor ? Number.parseInt(cursor, 10) : 0;
     const safeOffset = Number.isNaN(offset) || offset < 0 ? 0 : offset;
-    const normalizedSearch = search?.trim();
+    const normalizedSearch = search && (!selectedCountry || selectedCountry.toLowerCase() === 'bangladesh')
+      ? canonicalDonorArea(search.trim()) : search?.trim();
     const normalizedSearchLower = normalizedSearch?.toLowerCase() || '';
     const communityKeyword = 'community';
     const isCommunitySearchOnly = normalizedSearchLower === communityKeyword;

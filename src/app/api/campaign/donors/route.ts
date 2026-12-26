@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireCampaignStaff } from '@/src/backend/utils/campaignStaff';
 import { securityFailure, securityJson, securityRateLimit } from '@/src/backend/utils/security';
-import { createCampaignRegistration } from '@/src/backend/services/campaignRegistration';
+import { createCampaignRegistration, cityOnlyCampaignDonors, refineCampaignLocation } from '@/src/backend/services/campaignRegistration';
 import { MAX_CAMPAIGN_ROWS } from '@/src/lib/campaignRegistration';
 
 const headers = { 'Cache-Control': 'private, no-store' };
@@ -23,5 +23,23 @@ export async function POST(req: Request) {
       results.push(...await Promise.all(group.map(row => createCampaignRegistration(row, staff.user_id, batch))));
     }
     return NextResponse.json({ results }, { headers });
+  } catch (error) { return securityFailure(error); }
+}
+
+export async function GET(req: Request) {
+  try {
+    const staff = await requireCampaignStaff(req);
+    await securityRateLimit('campaign-city-only', staff.user_id, 60, 10 * 60_000);
+    return NextResponse.json({ rows: await cityOnlyCampaignDonors(staff.user_id) }, { headers });
+  } catch (error) { return securityFailure(error); }
+}
+
+export async function PATCH(req: Request) {
+  try {
+    const staff = await requireCampaignStaff(req);
+    await securityRateLimit('campaign-refine', staff.user_id, 240, 10 * 60_000);
+    const input = z.object({ id: z.uuid(), token: z.string().min(1).max(4000) }).strict().safeParse(await securityJson(req, 8192));
+    if (!input.success) return NextResponse.json({ message: 'Choose a confirmed locality.' }, { status: 400, headers });
+    return NextResponse.json(await refineCampaignLocation(staff.user_id, input.data.id, input.data.token), { headers });
   } catch (error) { return securityFailure(error); }
 }

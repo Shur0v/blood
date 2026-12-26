@@ -1,0 +1,81 @@
+import localities from './bdLocalities.json';
+import { FALLBACK_CITY_DATA } from './locationFallbacks';
+import { normalizeLocationText } from '@/src/lib/locationCountry';
+
+// BBS/OCHA Bangladesh administrative boundaries, 2023-05-21 (CC BY-IGO).
+// Derived area points from public/bd-2023.geojson. See scripts/build-bd-localities.mjs.
+const aliases: Record<string, string> = {
+  chittagong: 'chattogram', ctg: 'chattogram', comilla: 'cumilla',
+  'চট্টগ্রাম': 'chattogram', 'চট্রগ্রাম': 'chattogram', 'বাংলাদেশ': 'bangladesh',
+  'রাঙ্গুনিয়া': 'rangunia', 'রাংগুনিয়া': 'rangunia', 'বোয়ালখালী': 'boalkhali',
+  'বোয়ালখালি': 'boalkhali', 'অক্সিজেন': 'oxygen', 'কোতোয়ালী': 'kotwali', 'কোতোয়ালি': 'kotwali',
+  'চান্দগাঁও': 'chandgaon', 'কাটগড়': 'katgor', 'কাটগড়': 'katgor', 'কাঠগড়': 'katgor',
+  'পতেঙ্গা': 'patenga', 'উপজেলা': 'upazila', 'জেলা': 'district', 'ঢাকা': 'dhaka', 'কুমিল্লা': 'cumilla',
+  katgar: 'katgor', kathgar: 'katgor', kotowali: 'kotwali', ranguniya: 'rangunia',
+};
+const normalized = new Map(Object.entries(aliases).map(([k,v]) => [normalizeLocationText(k), v]));
+export function bdPlaceName(input: string) {
+  return normalizeLocationText(input).split(' ').map(word => normalized.get(word) || word).join(' ')
+    .replace(/^chandgaon (?:a e|r a|আবাসিক এলাকা)(?= |$)/u, 'chandgaon residential area')
+    .replace(/ (?:district|division|upazila|zilla)$/, '');
+}
+
+// Approximate locality points. OSM contributors via Mapcarta (ODbL), node IDs below.
+// Katgor reference https://bangladesh.worldplaces.me/view-place/83760949-katgor-patenga-chattogram.html
+const urban = [
+  { area:'Oxygen', code:'osm-1688177523', lat:22.39361, lng:91.82169 },
+  { area:'Kotwali', code:'osm-1329028719', lat:22.33373, lng:91.83706 },
+  { area:'Chandgaon Residential Area', code:'osm-1358973791', lat:22.37866, lng:91.84679 },
+  { area:'Katgor', code:'katgor-patenga', lat:22.25954, lng:91.7917 },
+].map(row => ({ ...row, district:'Chattogram', division:'Chattogram' }));
+
+const cities = new Map(FALLBACK_CITY_DATA.filter(item => item.country === 'Bangladesh').map(item => [item.city,item]));
+// Keep parent coordinates consistent across neighborhoods, even outside the eight city defaults.
+for (const row of localities) {
+  if (!cities.has(row.district) && /Sadar|City Corporation/.test(row.area))
+    cities.set(row.district, { city: row.district, country:'Bangladesh', lat:row.lat, lon:row.lng });
+}
+const areas = [...localities,...urban].map(({ area, code, district, division, lat, lng }) => {
+  const city = cities.get(district);
+  const parents = area === 'Katgor' ? ['Patenga', district] : [district];
+  const name = bdPlaceName(area);
+  return {
+    name, place: {
+      city: district, country: 'Bangladesh', state: division, district,
+      districtKey: ['bd',division,district].map(normalizeLocationText).join('|'),
+      csvParents: parents,
+      formatted_location: [area,...parents,'Bangladesh'].join(', '),
+      provider_place_id: 'fallback-' + normalizeLocationText(district).replaceAll(' ', '-') + '-bangladesh',
+      latitude: city?.lat ?? lat, longitude: city?.lon ?? lng, point: { lat, lng },
+      registrationArea: { name:area, placeId:'bloodnet:bd:' + code },
+    },
+  };
+});
+
+export function bdAreaMatches(text: string) {
+  const input = bdPlaceName(text.split(',')[0]);
+  if (input.length < 2) return [];
+  return areas.filter(({name}) => name.startsWith(input) || input.startsWith(name + ' ')).map(row => row.place);
+}
+
+export function exactBdArea(query: string, requireDistrict = true) {
+  const parts = query.split(',').map(bdPlaceName);
+  if (parts.at(-1) === 'bangladesh') parts.pop();
+  if (!parts.length || parts.some(part => !part)) return;
+  const exact = bdAreaMatches(parts[0]).filter(place => {
+    const name = bdPlaceName(place.registrationArea.name);
+    const district = bdPlaceName(place.city);
+    if (parts.length === 1 && parts[0] === name + ' ' + district) return true;
+    if (requireDistrict && !parts.slice(1).includes(district)) return false;
+    return parts[0] === name && parts.slice(1).every(parent => place.csvParents.some(value => bdPlaceName(value) === parent));
+  });
+  return exact.length === 1 ? exact[0] : undefined;
+}
+
+// Only normalize complete known place queries. Preserve free-form personal names and unrelated searches.
+export function canonicalDonorArea(query: string) {
+  const place = exactBdArea(query, false);
+  if (!place) return query;
+  if (bdPlaceName(query) === bdPlaceName(place.registrationArea.name)) return place.registrationArea.name;
+  return [place.registrationArea.name, ...place.csvParents].join(', ');
+}

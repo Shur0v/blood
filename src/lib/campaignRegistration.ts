@@ -13,7 +13,7 @@ export const CAMPAIGN_BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+'
 export const isCampaignEmail = (email: string) => email.trim().toLowerCase().endsWith('@' + CAMPAIGN_EMAIL_DOMAIN);
 export const visibleDonorEmail = (email: string) => isCampaignEmail(email) ? '' : email;
 export const normalizeBanglaDigits = (value: string) => value.replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 0x09e6));
-export const CAMPAIGN_LOCATION_HINT = 'Use the English spelling shown in the registration picker. Enter village or area, upazila, zilla, Bangladesh. Check the full result before confirming a match.';
+export const CAMPAIGN_LOCATION_HINT = 'Type the most specific place first, then the district (for example, Rangunia, Chattogram). For villages, include the upazila. Check the full suggestion. A city-only result will not save a neighborhood.';
 
 export type CampaignInput = {
   name: string;

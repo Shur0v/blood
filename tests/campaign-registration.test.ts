@@ -11,7 +11,7 @@ import { signLocationProof, verifyLocationProof } from '../src/backend/utils/loc
 import { findLoginUser } from '../src/backend/services/loginEmails';
 import { getPublicBotStats } from '../src/backend/services/seoData';
 import { parseCampaignPhone, verifiedCampaignLocation, campaignLocationOptions } from '../src/backend/services/campaignRegistration';
-import { POST as publish } from '../src/app/api/campaign/donors/route';
+import { GET as cityOnly, PATCH as refine, POST as publish } from '../src/app/api/campaign/donors/route';
 import { POST as campaignLogin } from '../src/app/api/campaign/session/route';
 import { GET as listUsers } from '../src/app/api/admin/users/route';
 import { GET as donors } from '../src/app/api/public/donors/route';
@@ -100,6 +100,27 @@ test('campaign CSV and the picker agree on reviewed areas even without provider 
     assert.equal(imported?.city, 'Dhaka');
     assert.equal(verifyLocationProof(result.selection.token, randomUUID()), null);
     assert.notEqual((await verifiedCampaignLocation('Banasree, Cumilla, Bangladesh', staffId)).status, 'verified');
+    for (const [input, area] of [
+      ['Rangunia, Chittagong', 'Rangunia'], ['রাঙ্গুনিয়া, চট্টগ্রাম', 'Rangunia'],
+      ['Boalkhali, Chattogram', 'Boalkhali'], ['কাটগড়, পতেঙ্গা, চট্টগ্রাম', 'Katgor'],
+      ['Oxygen, Chattogram', 'Oxygen'], ['Kotwali, Chattogram', 'Kotwali'],
+      ['Chandgaon A/E, Chattogram', 'Chandgaon Residential Area'],
+    ]) {
+      const [choice] = await campaignLocationOptions(input, staffId);
+      assert.ok(choice, input);
+      const picked = verifyLocationProof(choice.token, staffId);
+      assert.equal(picked?.registrationArea?.name, area);
+      assert.equal(picked?.city, 'Chattogram');
+      assert.notEqual(picked?.campaignPoint?.lat, 22.3569);
+      for (const query of [input, choice.label]) {
+        const csv = await verifiedCampaignLocation(query, staffId);
+        assert.equal(csv.status, 'verified', query);
+        assert.deepEqual(verifyLocationProof(csv.selection.token, staffId)?.registrationArea, picked?.registrationArea);
+      }
+    }
+    assert.ok((await campaignLocationOptions('Rangunia Chittagong', staffId))[0]?.label.startsWith('Rangunia,'));
+    assert.notEqual((await verifiedCampaignLocation('Rangunia, Dhaka', staffId)).status, 'verified');
+    assert.equal((await campaignLocationOptions('Unknown village, Chattogram', staffId)).length, 0);
   } finally {
     if (previous.key === undefined) delete process.env.GEOAPIFY_API_KEY;
     else process.env.GEOAPIFY_API_KEY = previous.key;
@@ -193,4 +214,45 @@ test('campaign access, 1,000 User rows, masked email, precise search and same-re
   const stats = await getPublicBotStats();
   assert.equal(stats.registeredDonors, 1000);
   assert.equal(stats.activeRegisteredDonors, 999);
+
+  // The same staff member can refine a city-only entry exactly once without re-registering.
+  const path = '/api/campaign/donors';
+  assert.equal((await cityOnly(call(path))).status, 401);
+  const oldKey = process.env.GEOAPIFY_API_KEY;
+  delete process.env.GEOAPIFY_API_KEY;
+  try {
+    const [city] = await campaignLocationOptions('Chattogram', staffId);
+    const [area] = await campaignLocationOptions('Rangunia, Chittagong', staffId);
+    assert.equal(city.area, false);
+    const input = { ...rows[0], token: city.token, mobile: '01771000000' };
+    const created = await publish(call(path, { batch, rows: [input], staffConfirmed: true }, staffCookie));
+    assert.equal((await created.json()).results[0].status, 'created');
+    const list = await (await cityOnly(call(path, undefined, staffCookie))).json();
+    assert.equal(list.rows.length, 1);
+    assert.deepEqual(Object.keys(list.rows[0]).sort(), ['city','ending','id','name']);
+    const id = list.rows[0].id;
+    const patch = (token: string, cookie = staffCookie) => refine(new Request(call(path, { id, token }, cookie), { method: 'PATCH' }));
+    assert.equal((await patch(area.token, '')).status, 401);
+    assert.equal((await patch(city.token)).status, 400);
+    assert.equal((await patch(token)).status, 409);
+    const [other] = await campaignLocationOptions('Rangunia', adminId);
+    assert.equal((await patch(other.token, adminCookie)).status, 409);
+    assert.equal((await patch(area.token)).status, 200);
+    assert.equal((await patch(area.token)).status, 409);
+    assert.equal((await (await cityOnly(call(path, undefined, staffCookie))).json()).rows.length, 0);
+    const saved = await db.user.findUniqueOrThrow({ where: { id }, include: { ServiceCities: true } });
+    assert.equal(saved.registration_area, 'Rangunia');
+    assert.equal(saved.ServiceCities.length, 1);
+    assert.equal(saved.ServiceCities[0].neighborhood_name, 'Rangunia');
+    assert.equal(saved.ServiceCities[0].lat, 22.44416);
+    assert.equal(saved.is_active_donor, true);
+    assert.equal((await getPublicBotStats()).individualBloodListings, stats.individualBloodListings + 1);
+    const nearby = await (await donors(call('/api/public/donors?search=Rangunia&country=Bangladesh&bloodGroup=O%2B'))).json();
+    assert.equal(nearby.data.length, 1);
+    assert.equal(nearby.data[0].source_type, 'REGISTERED');
+    for (const search of ['Rangunia, Chittagong', 'রাঙ্গুনিয়া, চট্টগ্রাম', 'Rangunia Chattogram']) {
+      const page = await (await donors(call('/api/public/donors?search=' + encodeURIComponent(search) + '&country=Bangladesh&bloodGroup=O%2B'))).json();
+      assert.equal(page.data.length, 1, search);
+    }
+  } finally { process.env.GEOAPIFY_API_KEY = oldKey; }
 });
