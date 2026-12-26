@@ -4892,7 +4892,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/neighborhoods.ts",
     "methods": [],
-    "sha256": "c6ecc6ecd82f5026bf085a860d1e75fbc2a88b29613bff3fbcc5c317db0d0078"
+    "sha256": "6ab73363a9a0baaf95d16920d3511931036d25c541c0271f66a9dfe375a4d115"
   },
   {
     "kind": "service",

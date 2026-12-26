@@ -281,13 +281,21 @@ export async function searchLocations(text: string, context?: NeighborhoodContex
   return { ...result, data: result.data.map(({ point, csvParents, inferredCity, searchNames, providerConfidence, ...place }) => ({ ...place, selectionId: place.registrationArea?.placeId || place.provider_place_id, corrected: !matchesLocationQuery(place, text, false) })) };
 }
 
+// Chattogram is both a division and a district. A division alone cannot
+// confirm that a result belongs to the requested district.
+function matchesCampaignDistrict(place: RankedSelection, parents: string[]) {
+  if (!parents.some(value => bdPlaceName(value) === 'chattogram')) return true;
+  const district = place.csvParents?.find(value => / district$/i.test(value));
+  return bdPlaceName(district || place.district || place.city) === 'chattogram';
+}
+
 export async function searchCampaignLocations(text: string) {
   const query = text.split(',').map(bdPlaceName).join(', ');
   const exact = exactBdArea(query);
   const result: { data: RankedSelection[] } = exact ? { data: [exact] }
     : await searchLocationCandidates(query, { country: 'Bangladesh', countryCode: 'bd' }, true);
   // A confident provider match on the parent alone is not an area selection.
-  return result.data.filter(place => !place.inferredCity && matchesLocationQuery({ ...place, providerConfidence: undefined }, query)).slice(0, 12).map(place => ({
+  return result.data.filter(place => !place.inferredCity && matchesCampaignDistrict(place, query.split(',').slice(1)) && matchesLocationQuery({ ...place, providerConfidence: undefined }, query)).slice(0, 12).map(place => ({
     city: place.city, country: place.country, formatted_location: place.formatted_location,
     latitude: place.latitude, longitude: place.longitude, provider_place_id: place.provider_place_id,
     registrationArea: place.registrationArea, parents: place.csvParents ?? [],
@@ -302,7 +310,7 @@ export async function resolveCsvLocation(locality: string, country?: string, par
   const candidates = await searchLocationCandidates(query, { country, countryCode }, Boolean(parents.length), locality);
   const matches = new Map<string, RankedSelection>();
   for (const candidate of candidates.data) {
-    if (candidate.inferredCity) continue;
+    if (candidate.inferredCity || (countryCode === 'bd' && !matchesCampaignDistrict(candidate, parents))) continue;
     const name = candidate.registrationArea?.name || candidate.city;
     if (![name, ...(candidate.searchNames || [])].some(value => scopeName(value) === scopeName(locality))) continue;
     const verifiedParents = new Set(candidate.csvParents?.map(scopeName));
