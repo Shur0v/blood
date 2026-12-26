@@ -16,6 +16,7 @@ export default function robots(): MetadataRoute.Robots {
       `${baseUrl}/sitemap-images.xml`,
       `${baseUrl}/blog/feed.xml`,
       `${baseUrl}/sitemap-location.xml`,
+      `${baseUrl}/sitemap-areas.xml`,
       `${baseUrl}/sitemap-guides.xml`,
       `${baseUrl}/sitemap-network.xml`,
       `${baseUrl}/sitemap-donors.xml`,

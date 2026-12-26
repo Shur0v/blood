@@ -1,6 +1,7 @@
 import { getPublicBotStats } from "@/src/backend/services/seoData";
 import { getPublicBaseUrl } from "@/src/backend/config/env";
 
+export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     const stats = await getPublicBotStats();
@@ -18,6 +19,12 @@ export async function GET() {
       `Active blood-directory listings including community organisations: ${stats.totalListingCount}`,
       `Active countries: ${stats.activeCountries}`,
       `Active cities: ${stats.activeCities}`,
+      `Nested service areas: ${stats.coverage.nestedAreas}`,
+      `Parent and nested location pages: ${stats.coverage.locationPages}`,
+      stats.coverage.definition,
+      `Place directory: ${stats.coverage.directory}`,
+      `Live country, parent and area breakdown: ${stats.coverage.data}`,
+      ...stats.coverage.countries.map(c=>`${c.country} — ${c.parentLocations} parent locations, ${c.nestedAreas} nested areas. ${Object.entries(c.types).map(([label,n])=>label+' '+n).join(', ')}.`),
       `Organ donor entries: ${stats.organDonorEntries}`,
       `Verified organ requests: ${stats.verifiedOrganRequests}`,
       ...Object.values(stats.sourceDefinitions).map(source => `${source.label}. ${source.description}`),

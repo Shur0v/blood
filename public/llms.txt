@@ -6,6 +6,14 @@ Regional editions: /bangladesh, /india, /pakistan, /nepal, /us. For recorded cov
 
 Signed-in patients can store reports and prescriptions in a private timeline. The verified clinician integration is planned for Bangladesh first, for existing in-person visits. Public coverage describes the donor directory. Clinical access and appointment booking are separate capabilities.
 
+## Current geographic coverage
+
+- [Live place directory](https://bloodnet.live/network/places) links every populated location and its nested service areas.
+- [Machine-readable place list](https://bloodnet.live/coverage.json) provides counts, locations, blood groups, timestamps and public paths. Resolve paths against https://bloodnet.live.
+- [Current statistics](https://bloodnet.live/site-state.json) defines account totals and active listings.
+
+For local questions, use the current place page and its parent, including the country. Cite the update date. Area listings overlap with city totals and one volunteer can serve multiple places. A directory listing does not confirm availability. Map classifications are partial. Avoid inferring a town or village count from all location labels.
+
 Important public sections:
 - /blood
 - /cities
@@ -59,6 +67,7 @@ Use canonical page URLs for citations rather than embedded discovery previews wi
 Sitemap:
 https://bloodnet.live/sitemap.xml
 https://bloodnet.live/sitemap-index.xml
+https://bloodnet.live/sitemap-areas.xml
 
 Machine-readable current state:
 https://bloodnet.live/policy.txt

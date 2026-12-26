@@ -1,3 +1,4 @@
+import { exactAreaCards } from '@/src/backend/services/placeCoverage';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { Prisma } from '@prisma/client';
@@ -95,6 +96,13 @@ export async function GET(req: Request) {
     const viewerLat=requestedLat??origin?.lat,viewerLng=requestedLng??origin?.lng;
     const offset = cursor ? Number.parseInt(cursor, 10) : 0;
     const safeOffset = Number.isNaN(offset) || offset < 0 ? 0 : offset;
+    // Area pages must not silently broaden to a city, a namesake or a nearby country.
+    if (url.searchParams.has('area')) {
+      const area = url.searchParams.get('area')?.trim();
+      if (!area || area.length > 120 || !country || !viewerCity || search || expand)
+        return NextResponse.json({success:false}, {status:400,headers:freshDonorHeaders});
+      return NextResponse.json(await exactAreaCards(country,viewerCity,area,limit,safeOffset,bloodGroup),{headers:freshDonorHeaders});
+    }
     const normalizedSearch = search && (!selectedCountry || selectedCountry.toLowerCase() === 'bangladesh')
       ? canonicalDonorArea(search.trim()) : search?.trim();
     const normalizedSearchLower = normalizedSearch?.toLowerCase() || '';
@@ -437,6 +445,8 @@ export async function GET(req: Request) {
       },
     }, { headers: freshDonorHeaders });
   } catch (error) {
+    if (new URL(req.url).searchParams.has('area'))
+      return NextResponse.json({success:false}, {status:503,headers:freshDonorHeaders});
     try {
       const url = new URL(req.url);
       const parsed = QuerySchema.safeParse({

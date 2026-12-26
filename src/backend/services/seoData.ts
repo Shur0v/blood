@@ -4,6 +4,7 @@ import { getPrisma } from "@/src/backend/config/db";
 import { BLOOD_GROUPS, type BloodGroup, cityToSlug, organFromSlug, organToSlug } from "@/src/lib/seoRouting";
 import { normalizeOrganName } from "@/src/lib/organCatalog";
 import { BLOOD_DONOR_SOURCES } from '@/src/lib/bloodDonorSources';
+import { getPlaceCoverage, coverageSummary } from './placeCoverage';
 import { getDonorLocations } from './donorLocations';
 import { getActiveBloodDonorCounts } from './donorCounts';
 
@@ -260,13 +261,13 @@ export const getRelatedBloodGroups = (current: BloodGroup) => BLOOD_GROUPS.filte
 // Share one snapshot across the layout and regional page in this render only.
 export const getPublicBotStats = cache(async () => {
   const prisma = getPrisma();
-  const [counts, locations, manualOrganDonors, activePledges, verifiedOrganRequests, registeredDonors] = await Promise.all([
+  const [counts, locations, manualOrganDonors, activePledges, verifiedOrganRequests, registeredDonors, coverage] = await Promise.all([
     getActiveBloodDonorCounts(), getDonorLocations(), prisma.manualOrganDonor.count(),
     prisma.organPledge.count({where:{is_active:true,User:{is_active_donor:true}}}),
-    prisma.organRequest.count({where:{status:'VERIFIED'}}), prisma.user.count(),
+    prisma.organRequest.count({where:{status:'VERIFIED'}}), prisma.user.count(), getPlaceCoverage(),
   ]);
   return {
-    schemaVersion:6, registeredDonors, activeRegisteredDonors:counts.registered,
+    schemaVersion:7, coverage:coverageSummary(coverage), registeredDonors, activeRegisteredDonors:counts.registered,
     individualBloodListings:counts.registered+counts.manual, communityListings:counts.community,
     activeBloodDonors:counts.registered+counts.manual, totalListingCount:counts.total,
     organDonorEntries:manualOrganDonors+activePledges, verifiedOrganRequests,

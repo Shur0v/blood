@@ -15,6 +15,7 @@ interface CityLandingDonorGridProps {
   city: string;
   country: string;
   bloodGroup?: string;
+  area?: string;
 }
 
 interface DonorCard {
@@ -31,15 +32,17 @@ interface DonorCard {
   lastDonationDate?: string | null;
 }
 
-export default function CityLandingDonorGrid({ mode, city, country, bloodGroup }: CityLandingDonorGridProps) {
+export default function CityLandingDonorGrid({ mode, city, country, bloodGroup, area }: CityLandingDonorGridProps) {
   const [cards, setCards] = useState<DonorCard[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [selectedDonor, setSelectedDonor] = useState<DonorCard | null>(null);
 
   const endpoint = mode === "blood" ? "/api/public/donors" : "/api/public/organ-donors";
   const fetchCards = async (cursor?: string) => {
     setLoading(true);
+    setFailed(false);
     try {
       const params = new URLSearchParams({
         limit: country.trim().toLowerCase()==='india' ? "18" : "16",
@@ -49,6 +52,11 @@ export default function CityLandingDonorGrid({ mode, city, country, bloodGroup }
         country,
         expand: 'nearby',
       });
+      if (area) {
+        params.delete("expand");
+        params.set("area", area);
+        params.set("sort", "NEWEST");
+      }
       if (cursor) {
         params.set("cursor", cursor);
       }
@@ -59,6 +67,7 @@ export default function CityLandingDonorGrid({ mode, city, country, bloodGroup }
       });
       const payload = await res.json();
       if (!res.ok || !payload.success) {
+        setFailed(true);
         return;
       }
 
@@ -82,6 +91,8 @@ export default function CityLandingDonorGrid({ mode, city, country, bloodGroup }
 
       setCards(prev=>cursor?[...new Map([...prev,...mapped].map(row=>[`${row.id}:${row.group}`,row])).values()]:mapped);
       setNextCursor(payload.pagination?.nextCursor ?? null);
+    } catch {
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -91,20 +102,22 @@ export default function CityLandingDonorGrid({ mode, city, country, bloodGroup }
     setCards([]);
     setNextCursor(null);
     void fetchCards();
-  }, [mode, city, country, bloodGroup]);
+  }, [mode, city, country, bloodGroup, area]);
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pb-24">
       <div className="mb-8 rounded-xl border border-border/20 bg-white/70 p-6 backdrop-blur">
         <h2 className="text-3xl font-semibold tracking-tight text-gray-900">
-          {mode === "blood" ? `${bloodGroup ? bloodGroup+' ' : ''}Blood donor discovery` : "Organ pledge discovery"} in {city}
+          {mode === "blood" ? `${bloodGroup ? bloodGroup+' ' : ''}Blood donor discovery` : "Organ pledge discovery"} in {area || city}
         </h2>
         <p className="mt-2 text-sm font-medium text-gray-600">
-          Active donor entries matching {city}, {country}. Confirm availability and medical requirements with the donor and your hospital.
+          Active donor entries matching {area && area+', '}{city}, {country}. Confirm availability and medical requirements with the donor and your hospital.
         </p>
       </div>
 
-      {cards.length === 0 && !loading ? (
+      {failed && <p role="status">Listings are temporarily unavailable. <button className="underline" onClick={()=>void fetchCards(nextCursor || undefined)}>Try again</button></p>}
+      {cards.length === 0 && loading && <p role="status">Loading listings…</p>}
+      {cards.length === 0 && !loading && !failed ? (
         <div className="rounded-xl border border-border/20 bg-white/60 p-8 text-center text-sm font-semibold text-gray-700">
           No donors available right now.
         </div>

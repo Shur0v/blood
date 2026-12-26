@@ -1271,7 +1271,7 @@
     "methods": [
       "GET"
     ],
-    "sha256": "f1dcf9c2e83ec7699e1a4bdf0148c1d5f1f01063940a4b6abcd8a9f95a075f77"
+    "sha256": "cca19b0c5296a3c61eb8bac241ff7eac858ae2c12ac1147ab94372e4c127c70b"
   },
   {
     "kind": "api",
@@ -3483,6 +3483,15 @@
   },
   {
     "kind": "page",
+    "name": "/blood-donors/[country]/[city]/areas/[area]",
+    "flow": "donor-search",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/blood-donors/[country]/[city]/areas/[area]/page.tsx",
+    "methods": [],
+    "sha256": "fdca39b3e5baad1cee86c734ae0f6d1003d740703e7bf48076d15f6ecd1291aa"
+  },
+  {
+    "kind": "page",
     "name": "/blood/[slug]",
     "flow": "donor-search",
     "access": "Public or endpoint-specific guard",
@@ -3515,7 +3524,7 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/cities/page.tsx",
     "methods": [],
-    "sha256": "280339ff50463967ddfdd5788252a2a85d180f0acb21de77e88177c336e1d87d"
+    "sha256": "a8b530815e70a0d97b3b1ea0581f52cbbf5886010d950d649c6a8ed9e7bf7ae4"
   },
   {
     "kind": "page",
@@ -3579,6 +3588,15 @@
     "source": "src/app/country-keyword-hubs/[country]/page.tsx",
     "methods": [],
     "sha256": "0e27aacba262dc1a11f5d46ca43c6768d7deb9ded888fa6b2cea8177bdd258d7"
+  },
+  {
+    "kind": "page",
+    "name": "/coverage.json",
+    "flow": "platform",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/coverage.json/route.ts",
+    "methods": [],
+    "sha256": "cc69ff073188d29a44ff67dbd16f60047a00d693d0f6215f74648455966f0e47"
   },
   {
     "kind": "page",
@@ -3785,7 +3803,7 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/network/page.tsx",
     "methods": [],
-    "sha256": "28406a8072ccc696c7861fd88000ec8b58b10bbb43e062377b5aeba33524f499"
+    "sha256": "84af9d958a440ba94d3dd58e4dba1c196303b37aef1b0f8de17322f6f8196d1f"
   },
   {
     "kind": "page",
@@ -3795,6 +3813,15 @@
     "source": "src/app/network/[country]/page.tsx",
     "methods": [],
     "sha256": "4f727bfffa25735f0d0e811bdec0e2c0d83b974a5de5f3403bedb1e8736f0fdc"
+  },
+  {
+    "kind": "page",
+    "name": "/network/places",
+    "flow": "donor-search",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/network/places/page.tsx",
+    "methods": [],
+    "sha256": "554efd2889c911d3ad95b08d22eac11b250daa344fbd0a0a2d32bccafcb9d627"
   },
   {
     "kind": "page",
@@ -4406,7 +4433,7 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/site-state.json/route.ts",
     "methods": [],
-    "sha256": "2cb2ff4888c6f63e11e61a18cf756b59cf5e3918bd8a8827b5336544d4cab891"
+    "sha256": "f6600881e0701c712a78692df1853ea751db1c630771be0e809d31cb41939b8d"
   },
   {
     "kind": "page",
@@ -4415,7 +4442,16 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/site-state.txt/route.ts",
     "methods": [],
-    "sha256": "772fd1a2b725c35c7f9f2bb6a89d1c1e5f7ed46257897d7d12307096675fe937"
+    "sha256": "a720d0cd23c09a7e28d12081343df5a3de99d1101a404a80c6ddde6c4b2c0494"
+  },
+  {
+    "kind": "page",
+    "name": "/sitemap-areas.xml",
+    "flow": "platform",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/sitemap-areas.xml/route.ts",
+    "methods": [],
+    "sha256": "b085d4b756d95dde3db847df1f90d2267bb575aa00cf49bff5f4cdf4752d8a2c"
   },
   {
     "kind": "page",
@@ -4469,7 +4505,7 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/sitemap-index.xml/route.ts",
     "methods": [],
-    "sha256": "974c0fe86a7dc0022a5b37b317079a23421df38d95e90bc4e38c23a8b07fabd5"
+    "sha256": "5ecbc175e013696c0db8da67b54e517147a1a75b5f7140dd6aef9b059d196be7"
   },
   {
     "kind": "page",
@@ -4559,7 +4595,7 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/statistics/page.tsx",
     "methods": [],
-    "sha256": "603a34b1459aad003cc53357c3c6e136dc82c04b73fff4902af2467410bc97ee"
+    "sha256": "efa453a9f71419cd499d3479d4deabbe9dcc61e9057fe03178aeac00d1017e25"
   },
   {
     "kind": "page",
@@ -4914,6 +4950,15 @@
   },
   {
     "kind": "service",
+    "name": "placeCoverage",
+    "flow": "countries",
+    "access": "Internal server module",
+    "source": "src/backend/services/placeCoverage.ts",
+    "methods": [],
+    "sha256": "aa89015a97b842c4b43e7125dfe1950afdf2664d127dbf4eda4393bf6925c967"
+  },
+  {
+    "kind": "service",
     "name": "policyContent",
     "flow": "appearance",
     "access": "Internal server module",
@@ -5054,7 +5099,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/seoData.ts",
     "methods": [],
-    "sha256": "7a64d8537de1a245176d922182ac20d708c0a13065f035d4c1c4793131f72cd4"
+    "sha256": "03b09810ba5593c3257fe3ea7c6f3c9b84cbae2a7880a07c65d31b219ef881f1"
   },
   {
     "kind": "service",

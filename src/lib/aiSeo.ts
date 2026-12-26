@@ -35,7 +35,8 @@ export const buildDatasetSchema = () => ({
   "@context": "https://schema.org",
   "@type": "Dataset",
   "@id": `${baseUrl}#donor-dataset`,
-  name: "BloodNet City And Blood Group Donor Dataset",
+  name: "BloodNet donor listings by country, city and local area",
+  distribution: { "@type":"DataDownload", encodingFormat:"application/json", contentUrl:baseUrl+"/coverage.json" },
   description:
     "Live city and blood group level donor listing dataset used for urgent blood and organ donor discovery pages.",
   url: `${baseUrl}/network`,

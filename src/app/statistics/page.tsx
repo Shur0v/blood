@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "BloodNet Public Statistics", descrip
 
 export default async function StatisticsPage() {
   const stats = await getPublicBotStats();
-  const metrics=[['Registered donors',stats.registeredDonors],['Active registered donors',stats.activeRegisteredDonors],['Active directory listings',stats.totalListingCount],['Active individual blood donor listings',stats.individualBloodListings],['Community listings',stats.communityListings],['Countries with coverage',stats.activeCountries],['Recorded city locations',stats.activeCities],['Verified organ requests',stats.verifiedOrganRequests]] as const;
+  const metrics=[['Registered donors',stats.registeredDonors],['Active registered donors',stats.activeRegisteredDonors],['Active directory listings',stats.totalListingCount],['Active individual blood donor listings',stats.individualBloodListings],['Community listings',stats.communityListings],['Countries with coverage',stats.activeCountries],['Parent locations',stats.activeCities],['Nested service areas',stats.coverage.nestedAreas],['Verified organ requests',stats.verifiedOrganRequests]] as const;
   return (
     <main className="min-h-screen bg-bg text-gray-900">
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:stringifyJsonLd({'@context':'https://schema.org','@type':'Dataset',name:'BloodNet public directory statistics',url:getPublicBaseUrl()+'/statistics',description:stats.publicCountingPolicy,dateModified:stats.lastUpdated||undefined,creator:{'@type':'Organization',name:'BloodNet',url:getPublicBaseUrl()},variableMeasured:metrics.map(([name,value])=>({'@type':'PropertyValue',name,value}))})}}/>
@@ -19,6 +19,10 @@ export default async function StatisticsPage() {
         <p className="mt-6 max-w-3xl text-base leading-8">BloodNet currently lists <strong>{stats.individualBloodListings.toLocaleString()} active individual blood donor listings</strong> and <strong>{stats.communityListings.toLocaleString()} community listings</strong>. The individual count includes active registered donors and active individual directory records.</p>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600">Account holders can turn off availability in their profile. Their account then drops out of the active donor count. Confirm availability with the donor before making arrangements.</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-4">{metrics.map(([label,value])=><div key={label} className="rounded-[8px] bg-white p-5 shadow-card"><p className="text-sm font-bold text-gray-500">{label}</p><p className="text-3xl font-semibold text-primary">{value.toLocaleString()}</p></div>)}</div>
+        <h2 className="mt-10 text-2xl font-semibold">How far does the network reach?</h2>
+        <p className="mt-3 max-w-3xl leading-7">The <a href="/network/places" className="font-semibold text-rose-800 underline">live directory</a> covers {stats.coverage.locationPages.toLocaleString()} parent and nested locations across {stats.activeCountries} countries. {stats.coverage.definition}</p>
+        <dl className="mt-4 flex flex-wrap gap-3">{Object.entries(stats.coverage.types).sort().map(([type,count])=><div className="flex gap-2 rounded-lg border bg-white px-3 py-2 text-sm capitalize" key={type}><dt>{type}</dt><dd className="font-bold">{count}</dd></div>)}</dl>
+        <p className="mt-3 text-sm text-slate-600">See the <a className="underline" href="/coverage.json">geographic data</a> for the breakdown by country and parent location. Place types include © OpenStreetMap contributors via Geofabrik and BBS/OCHA 2023 boundaries.</p>
         <h2 className="mt-10 text-2xl font-semibold">What each listing label means</h2>
         <dl className="mt-5 space-y-4">{Object.values(stats.sourceDefinitions).map(source => <div key={source.label}>
           <dt className="font-semibold">{source.label}</dt>

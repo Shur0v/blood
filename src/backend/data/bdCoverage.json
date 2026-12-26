@@ -1,0 +1,3012 @@
+{
+  "split": {
+    "0a0620a9502b054e4aec8984524aaab999de40874f625faa8b1474b7a63a8ab6": "Kapasia, Gazipur",
+    "3086fa8e45a46098a9e6c740a865183fa42b6f8e78a8d2f1d70e8f3580e58133": "Trishal, Mymensingh",
+    "5e9c15959777c2071e61503db7abbcccd5789c68a1906e8bd0579b0dc28bea96": "Birol, Dinajpur",
+    "7726bdf074d1a757080fadf88102129c439ae8852943b5dbfe16a43657f34f14": "Birol, Dinajpur",
+    "84174cd3723744a10aefbc433add64d8cd059ba400ec4d8682a6421d34a7dbc2": "Madhupur, Tangail",
+    "b836acbddf38ccf6b4ec8c8c684bcf37fa8c8a8e7c328b3aef07c81d25f1c868": "Trishal, Mymensingh",
+    "d31f57f02cae2dfbe17f159391d7cd1faf2a5c626b88978486c190a276e7ef45": "Mahadebpur, Naogaon",
+    "de2fdc7dbb883f58f85133cfb41f26cead26f6e3f5694c3497d48ec46832880c": "Rupganj, Narayanganj",
+    "f54991bb59ccd7ba5b18995ebea2f5c1121345f4ea38a7ca2ff009bc02ae22c1": "Gazipur City Corporation, Gazipur"
+  },
+  "labels": {
+    "Abdulpur": {
+      "type": "locality",
+      "district": "Natore",
+      "upazila": "Lalpur"
+    },
+    "Akua": {
+      "type": "locality",
+      "district": "Mymensingh",
+      "upazila": "Mymensingh City Corporation"
+    },
+    "Aladipur": {
+      "type": "locality",
+      "district": "Rajbari",
+      "upazila": "Rajbari Sadar"
+    },
+    "Amarpur": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Chirirbandar"
+    },
+    "Ambari": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Parbatipur"
+    },
+    "Aminpur": {
+      "type": "locality",
+      "district": "Narayanganj",
+      "upazila": "Sonargaon"
+    },
+    "Amirabari": {
+      "type": "locality",
+      "district": "Mymensingh",
+      "upazila": "Trishal"
+    },
+    "Amlabo": {
+      "type": "locality",
+      "district": "Narsingdi",
+      "upazila": "Belabo"
+    },
+    "Amlagachhi": {
+      "type": "locality",
+      "district": "Gaibandha",
+      "upazila": "Palashbari"
+    },
+    "Aralia / Kapasia, Gazipur": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Kapasia"
+    },
+    "Aralia / Madhupur, Tangail": {
+      "type": "locality",
+      "district": "Tangail",
+      "upazila": "Madhupur"
+    },
+    "Arani": {
+      "type": "locality",
+      "district": "Rajshahi",
+      "upazila": "Bagha"
+    },
+    "Aricha": {
+      "type": "village",
+      "district": "Manikganj",
+      "upazila": "Shibalay"
+    },
+    "Arpara": {
+      "type": "locality",
+      "district": "Faridpur",
+      "upazila": "Madhukhali"
+    },
+    "Atapur": {
+      "type": "locality",
+      "district": "Joypurhat",
+      "upazila": "Panchbibi"
+    },
+    "Atharabari": {
+      "type": "village",
+      "district": "Mymensingh",
+      "upazila": "Ishwarganj"
+    },
+    "Atul": {
+      "type": "locality",
+      "district": "Joypurhat",
+      "upazila": "Panchbibi"
+    },
+    "Auchhpara": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Gazipur City Corporation"
+    },
+    "Ausnara": {
+      "type": "locality",
+      "district": "Tangail",
+      "upazila": "Madhupur"
+    },
+    "Bagher Bazar": {
+      "type": "village",
+      "district": "Gazipur",
+      "upazila": "Gazipur Sadar"
+    },
+    "Bahadurpur": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Niamatpur"
+    },
+    "Baimail": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Gazipur City Corporation"
+    },
+    "Bajnahar": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Birol"
+    },
+    "Bakharnagar": {
+      "type": "locality",
+      "district": "Narsingdi",
+      "upazila": "Raipura"
+    },
+    "Baliadi": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Kaliakair"
+    },
+    "Baliadighi": {
+      "type": "locality",
+      "district": "Bogura",
+      "upazila": "Gabtali"
+    },
+    "Balla": {
+      "type": "locality",
+      "district": "Tangail",
+      "upazila": "Kalihati"
+    },
+    "Baluchar": {
+      "type": "locality",
+      "district": "Munshiganj",
+      "upazila": "Sirajdikhan"
+    },
+    "Balusair": {
+      "type": "locality",
+      "district": "Narsingdi",
+      "upazila": "Narsingdi Sadar"
+    },
+    "Bamandanga": {
+      "type": "locality",
+      "district": "Gaibandha",
+      "upazila": "Sundarganj"
+    },
+    "Bāmnipur": {
+      "type": "locality",
+      "district": "Rajbari",
+      "upazila": "Rajbari Sadar"
+    },
+    "Bandarban": {
+      "type": "district",
+      "district": "Bandarban"
+    },
+    "Banshkandi": {
+      "type": "locality",
+      "district": "Madaripur",
+      "upazila": "Shibchar"
+    },
+    "Banshtail": {
+      "type": "village",
+      "district": "Tangail",
+      "upazila": "Mirzapur"
+    },
+    "Bara Chaona": {
+      "type": "locality",
+      "district": "Tangail",
+      "upazila": "Sakhipur"
+    },
+    "Bara Deora": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Gazipur City Corporation"
+    },
+    "Bara Jamalpur": {
+      "type": "locality",
+      "district": "Gaibandha",
+      "upazila": "Sadullapur"
+    },
+    "Bara Manik": {
+      "type": "locality",
+      "district": "Joypurhat",
+      "upazila": "Panchbibi"
+    },
+    "Barabhag": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Kishoreganj Sadar"
+    },
+    "Baradia": {
+      "type": "locality",
+      "district": "Manikganj",
+      "upazila": "Shibalay"
+    },
+    "Barahar": {
+      "type": "village",
+      "district": "Sirajganj",
+      "upazila": "Ullapara"
+    },
+    "Barai": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Fulbari"
+    },
+    "Baraikhali": {
+      "type": "locality",
+      "district": "Munshiganj",
+      "upazila": "Sreenagar"
+    },
+    "Barmi": {
+      "type": "village",
+      "district": "Gazipur",
+      "upazila": "Sreepur"
+    },
+    "Barpa": {
+      "type": "locality",
+      "district": "Narayanganj",
+      "upazila": "Rupganj"
+    },
+    "Barunkandi": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Naogaon Sadar"
+    },
+    "Basailbhog": {
+      "type": "locality",
+      "district": "Munshiganj",
+      "upazila": "Sreenagar"
+    },
+    "Batikamari": {
+      "type": "locality",
+      "district": "Gopalganj",
+      "upazila": "Muksudpur"
+    },
+    "Bausa": {
+      "type": "locality",
+      "district": "Rajshahi",
+      "upazila": "Bagha"
+    },
+    "Bausia": {
+      "type": "locality",
+      "district": "Munshiganj",
+      "upazila": "Gazaria"
+    },
+    "Belka Union": {
+      "type": "union",
+      "district": "Gaibandha",
+      "upazila": "Sundarganj"
+    },
+    "Belpukur": {
+      "type": "locality",
+      "district": "Rajshahi",
+      "upazila": "Paba"
+    },
+    "Beniduar": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Dhamoirhat"
+    },
+    "Beutha": {
+      "type": "locality",
+      "district": "Manikganj",
+      "upazila": "Manikganj Sadar"
+    },
+    "Bharatkhali Union": {
+      "type": "union",
+      "district": "Gaibandha",
+      "upazila": "Saghata"
+    },
+    "Bhatgram Union": {
+      "type": "union",
+      "district": "Gaibandha",
+      "upazila": "Sadullapur"
+    },
+    "Bhawal Mirzapur": {
+      "type": "village",
+      "district": "Gazipur",
+      "upazila": "Gazipur Sadar"
+    },
+    "Bhojeshwar": {
+      "type": "village",
+      "district": "Shariatpur",
+      "upazila": "Naria"
+    },
+    "Bhulta": {
+      "type": "village",
+      "district": "Narayanganj",
+      "upazila": "Rupganj"
+    },
+    "Biash": {
+      "type": "village",
+      "district": "Natore",
+      "upazila": "Singra"
+    },
+    "Binnakuri": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Chirirbandar"
+    },
+    "Bir Ahmadpur": {
+      "type": "locality",
+      "district": "Mymensingh",
+      "upazila": "Gouripur"
+    },
+    "Birnagar": {
+      "type": "locality",
+      "district": "Joypurhat",
+      "upazila": "Panchbibi"
+    },
+    "Bishnupur": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Bochaganj"
+    },
+    "Bogura": {
+      "type": "district",
+      "district": "Bogura"
+    },
+    "Bogura / Kalitola": {
+      "type": "locality",
+      "district": "Bogura",
+      "upazila": "Bogura Sadar"
+    },
+    "Bogura / Khandar": {
+      "type": "locality",
+      "district": "Bogura",
+      "upazila": "Bogura Sadar"
+    },
+    "Bogura / Shakharia": {
+      "type": "locality",
+      "district": "Bogura",
+      "upazila": "Bogura Sadar"
+    },
+    "boilor": {
+      "type": "village",
+      "district": "Mymensingh",
+      "upazila": "Trishal"
+    },
+    "Chak Alampur": {
+      "type": "locality",
+      "district": "Chapainababganj",
+      "upazila": "Chapainawabganj Sadar"
+    },
+    "Chak Enayet": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Naogaon Sadar"
+    },
+    "Chak Radhakanai": {
+      "type": "locality",
+      "district": "Mymensingh",
+      "upazila": "Fulbaria"
+    },
+    "Chandara": {
+      "type": "locality",
+      "district": "Manikganj",
+      "upazila": "Manikganj Sadar"
+    },
+    "Chandia Dhighalia": {
+      "type": "locality",
+      "district": "Gopalganj",
+      "upazila": "Gopalganj Sadar"
+    },
+    "Chandiber": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Bhairab"
+    },
+    "Chandipur": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Niamatpur"
+    },
+    "Chandpara": {
+      "type": "locality",
+      "district": "Gaibandha",
+      "upazila": "Gobindaganj"
+    },
+    "Chandpur Chandpukhuria": {
+      "type": "locality",
+      "district": "Netrakona",
+      "upazila": "Purbadhala"
+    },
+    "Chandra": {
+      "type": "village",
+      "district": "Gazipur",
+      "upazila": "Kaliakair"
+    },
+    "Chapainababganj": {
+      "type": "district",
+      "district": "Chapainababganj"
+    },
+    "Chapainawabganj": {
+      "type": "district",
+      "district": "Chapainababganj"
+    },
+    "Char Bagdanga": {
+      "type": "locality",
+      "district": "Chapainababganj",
+      "upazila": "Chapainawabganj Sadar"
+    },
+    "Char Biswanath": {
+      "type": "locality",
+      "district": "Munshiganj",
+      "upazila": "Sirajdikhan"
+    },
+    "Char Kamalpur": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Kuliarchar"
+    },
+    "Char Maguria": {
+      "type": "locality",
+      "district": "Madaripur",
+      "upazila": "Madaripur Sadar"
+    },
+    "Char Sherpur": {
+      "type": "village",
+      "district": "Sherpur",
+      "upazila": "Sherpur Sadar"
+    },
+    "Char Tarapur": {
+      "type": "village",
+      "district": "Pabna",
+      "upazila": "Pabna Sadar"
+    },
+    "Chashara": {
+      "type": "locality",
+      "district": "Narayanganj",
+      "upazila": "Narayanganj City Corporation"
+    },
+    "Chattogram": {
+      "type": "district",
+      "district": "Chattogram"
+    },
+    "Chattogram / Agrabad": {
+      "type": "suburb",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / AK Khan": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Akbar Shah": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Alankar": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Alkaran": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Aman Bazar": {
+      "type": "suburb",
+      "district": "Chattogram",
+      "upazila": "Hathazari"
+    },
+    "Chattogram / Amirabad": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Lohagara"
+    },
+    "Chattogram / Anderkilla": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Aturar Depot": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Bahaddarhat": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Bakalia": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Baluchara": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Bandar": {
+      "type": "suburb",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Baraiyarhat": {
+      "type": "town",
+      "district": "Chattogram",
+      "upazila": "Mirsarai"
+    },
+    "Chattogram / Bayezid Bostami": {
+      "type": "suburb",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Bhatiari": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Sitakunda"
+    },
+    "Chattogram / Bibirhat": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Borodighir Par": {
+      "type": "suburb",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Boropole": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Chaktai": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Chambal": {
+      "type": "village",
+      "district": "Chattogram",
+      "upazila": "Banshkhali"
+    },
+    "Chattogram / Chandgaon": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Char Lakshya": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Karnaphuli"
+    },
+    "Chattogram / Chawkbazar": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Chittagong EPZ": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Chittagong Medical College": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Chowdhury Hat": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Chunati": {
+      "type": "village",
+      "district": "Chattogram",
+      "upazila": "Lohagara"
+    },
+    "Chattogram / City College": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / City Gate": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Colonel Hat": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / CRB": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Dakshin Bakalia": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Dakshin Burischar": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Hathazari"
+    },
+    "Chattogram / Dakshin Patenga": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Dampara": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Dewan Bazar": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Dewan Hat": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Dhalai": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Hathazari"
+    },
+    "Chattogram / Dohazari": {
+      "type": "town",
+      "district": "Chattogram",
+      "upazila": "Chandanaish"
+    },
+    "Chattogram / Eidgah": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Fatehabad": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Fatehpur": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Hathazari"
+    },
+    "Chattogram / Firingi Bazar": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / GEC Circle": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Gomdandi": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Boalkhali"
+    },
+    "Chattogram / Halishahar": {
+      "type": "suburb",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Hill View": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Ice Factory Road": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Jamalkhan": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Jhautala": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Juidandi": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Anwara"
+    },
+    "Chattogram / Kadamtali": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Kaibalyadham": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Kaigram": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Patiya"
+    },
+    "Chattogram / Kalamia Bazar": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Katgor": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Keranihat": {
+      "type": "suburb",
+      "district": "Chattogram",
+      "upazila": "Satkania"
+    },
+    "Chattogram / Khagaria": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Satkania"
+    },
+    "Chattogram / Khudurkhil": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Boalkhali"
+    },
+    "Chattogram / Khulshi": {
+      "type": "suburb",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Kotwali": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Kulgaon": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Kumira": {
+      "type": "suburb",
+      "district": "Chattogram",
+      "upazila": "Sitakunda"
+    },
+    "Chattogram / Lalanagar": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Rangunia"
+    },
+    "Chattogram / Laldighi": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Lalkhan Bazar": {
+      "type": "suburb",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Madanhat": {
+      "type": "suburb",
+      "district": "Chattogram",
+      "upazila": "Hathazari"
+    },
+    "Chattogram / Madarbari": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Maitbhanga": {
+      "type": "village",
+      "district": "Chattogram",
+      "upazila": "Sandwip"
+    },
+    "Chattogram / Malghar": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Anwara"
+    },
+    "Chattogram / Mansurabad": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Mehedibag": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Middle Salimpur": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Sitakunda"
+    },
+    "Chattogram / Mohora": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Muradpur": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Nandan Kanan": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Nandirhat": {
+      "type": "suburb",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Nanupur": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Fatikchhari"
+    },
+    "Chattogram / Nasirabad": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Nazirhat": {
+      "type": "town",
+      "district": "Chattogram",
+      "upazila": "Fatikchhari"
+    },
+    "Chattogram / New Bridge": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / New Market": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / North Madarsha": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Hathazari"
+    },
+    "Chattogram / Oxygen": {
+      "type": "suburb",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Pahartali": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Pahartali Raozan": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Raozan"
+    },
+    "Chattogram / Panchlaish": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Parua": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Rangunia"
+    },
+    "Chattogram / Paschim Gomdandi": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Boalkhali"
+    },
+    "Chattogram / Paschim Khudurkhil": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Boalkhali"
+    },
+    "Chattogram / Patenga": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Purba Baraghona": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Banshkhali"
+    },
+    "Chattogram / Rahattarpul": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Rani Hat": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Rangunia"
+    },
+    "Chattogram / Reazuddin Bazar": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Sagarika Stadium": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Saral": {
+      "type": "village",
+      "district": "Chattogram",
+      "upazila": "Banshkhali"
+    },
+    "Chattogram / Shershah Colony": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Sholoshahar": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Teri Bazar": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / University of Chittagong": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Hathazari"
+    },
+    "Chattogram / Urkirchar": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Hathazari"
+    },
+    "Chattogram / Uttar Burischar": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Hathazari"
+    },
+    "Chattogram / Wireless": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Chattogram City Corporation"
+    },
+    "Chattogram / Zorarganj": {
+      "type": "locality",
+      "district": "Chattogram",
+      "upazila": "Mirsarai"
+    },
+    "Chehelgazi Union": {
+      "type": "union",
+      "district": "Dinajpur"
+    },
+    "Chehelgazi Union / Fakirpāra": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Dinajpur Sadar"
+    },
+    "Cheradangi": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Dinajpur Sadar"
+    },
+    "Chhatni": {
+      "type": "locality",
+      "district": "Natore",
+      "upazila": "Natore Sadar"
+    },
+    "Chhatra": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Niamatpur"
+    },
+    "Cox's Bazar": {
+      "type": "district",
+      "district": "Cox's Bazar"
+    },
+    "Dakatia": {
+      "type": "village",
+      "district": "Mymensingh",
+      "upazila": "Bhaluka"
+    },
+    "Dakshin Gopalpur": {
+      "type": "locality",
+      "district": "Madaripur",
+      "upazila": "Kalkini"
+    },
+    "Darbarpur": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Birol"
+    },
+    "Daskhin Majipara": {
+      "type": "village",
+      "district": "Mymensingh",
+      "upazila": "Dhobaura"
+    },
+    "Daspara": {
+      "type": "locality",
+      "district": "Mymensingh",
+      "upazila": "Nandail"
+    },
+    "Daudpur Union": {
+      "type": "union",
+      "district": "Dinajpur",
+      "upazila": "Nababganj"
+    },
+    "Degerchala": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Gazipur City Corporation"
+    },
+    "Dehunda": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Karimganj"
+    },
+    "Demra": {
+      "type": "village",
+      "district": "Pabna",
+      "upazila": "Faridpur"
+    },
+    "Dhaka": {
+      "type": "district",
+      "district": "Dhaka"
+    },
+    "Dhaka / Adabor": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Agargaon": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Airport": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Aminbazar": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Savar"
+    },
+    "Dhaka / Arambagh": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Ashkona": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Ashulia": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Savar"
+    },
+    "Dhaka / Ati Bazar": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Keraniganj"
+    },
+    "Dhaka / Azimpur": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Badda": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Baipail": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Savar"
+    },
+    "Dhaka / Banani": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Banasree": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Banglabazar": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Bangshal": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Bank Town": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Savar"
+    },
+    "Dhaka / Baridhara": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Barobag": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Basabo": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Bashundhara Residential Area": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Baunia": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Bhararia": {
+      "type": "village",
+      "district": "Dhaka",
+      "upazila": "Dhamrai"
+    },
+    "Dhaka / Bhashantek": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Boliarpur": {
+      "type": "village",
+      "district": "Dhaka",
+      "upazila": "Savar"
+    },
+    "Dhaka / Bosila": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Dakshinkhan": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Dayaganj": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Demra": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Dhaka Cantonment": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Dhaka EPZ": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Savar"
+    },
+    "Dhaka / Dhanmondi": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Dhanmondi 15": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Dhanmondi 32": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Donia": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Faidabad": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Farmgate": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Gendaria": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Golapbag": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Gopibag": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Goran": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Gulshan": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Hasnabad": {
+      "type": "village",
+      "district": "Dhaka",
+      "upazila": "Keraniganj"
+    },
+    "Dhaka / Hatirpool": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Hazaribagh": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Hemayetpur": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Savar"
+    },
+    "Dhaka / Islampur": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Jahangirnagar University": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Savar"
+    },
+    "Dhaka / Jatrabari": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Jurain": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Kadamtali": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Kafrul": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Kakrail": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Kalabagan": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Kalachandpur": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Kalampur": {
+      "type": "village",
+      "district": "Dhaka",
+      "upazila": "Dhamrai"
+    },
+    "Dhaka / Kalyanpur": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Kamalapur": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Kamrangirchar": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Kathalbagan": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Kazipara": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Khagan": {
+      "type": "village",
+      "district": "Dhaka",
+      "upazila": "Savar"
+    },
+    "Dhaka / Khilbarirtek": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Khilgaon": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Khilkhet": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Konapara": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Kuril": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Lalbagh": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Lalmatia": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Madartek": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Majhirkanda": {
+      "type": "village",
+      "district": "Dhaka",
+      "upazila": "Nawabganj"
+    },
+    "Dhaka / Malibagh": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Manda": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Maniknagar": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Matikata": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Matuail": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Merul Badda": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Mir Hajirbag": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Mirpur": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Mirpur 1": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Mirpur 10": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Mirpur 11": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Mirpur 12": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Mirpur 13": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Mirpur 14": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Mirpur 2": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Moghbazar": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Mohakhali": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Mohammadpur": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Monipur": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Motijheel": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Mugda": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Nabinagar": {
+      "type": "village",
+      "district": "Dhaka",
+      "upazila": "Savar"
+    },
+    "Dhaka / Nakhalpara": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Nandipara": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Nannar": {
+      "type": "village",
+      "district": "Dhaka",
+      "upazila": "Dhamrai"
+    },
+    "Dhaka / Narinda": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Nazira Bazar": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / New Market": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Niketan": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Nikunja": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Nimtoli": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Notun Bazar": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Paikpara": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Pallabi": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Paltan": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Panthapath": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Pirerbag": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Postogola": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Prembagan": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Ramna": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Rampura": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Rayerbag": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Sadarghat": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Sarulia": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Satarkul": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Savar Cantonment": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Savar"
+    },
+    "Dhaka / Sayedabad": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Segunbagicha": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Senpara Parbata": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Shahjadpur": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Shanir Akhra": {
+      "type": "town",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Shantinagar": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Sher-e-Bangla Nagar": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Shewrapara": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Shubhadya": {
+      "type": "village",
+      "district": "Dhaka",
+      "upazila": "Keraniganj"
+    },
+    "Dhaka / Shyamoli": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Shyampur": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Suapur": {
+      "type": "village",
+      "district": "Dhaka",
+      "upazila": "Dhamrai"
+    },
+    "Dhaka / Sutrapur": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Tejgaon": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Tejgaon Industrial Area": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Tejkunipara": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Tikkapara": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Uttar Badda": {
+      "type": "locality",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Uttara": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Uttarkhan": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Vatara": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka North City Corporation"
+    },
+    "Dhaka / Wari": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Dhaka South City Corporation"
+    },
+    "Dhaka / Zinzira": {
+      "type": "suburb",
+      "district": "Dhaka",
+      "upazila": "Keraniganj"
+    },
+    "Dhalahar": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Badalgachhi"
+    },
+    "Dhaljora": {
+      "type": "village",
+      "district": "Gazipur",
+      "upazila": "Kaliakair"
+    },
+    "Dhalla": {
+      "type": "locality",
+      "district": "Manikganj",
+      "upazila": "Singair"
+    },
+    "Dilalpur": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Bajitpur"
+    },
+    "Dinajpur": {
+      "type": "district",
+      "district": "Dinajpur"
+    },
+    "Dinajpur Paurashava": {
+      "type": "municipality",
+      "district": "Dinajpur"
+    },
+    "Dinajpur Paurashava / Matasagar": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Dinajpur Sadar"
+    },
+    "Dubail": {
+      "type": "village",
+      "district": "Tangail",
+      "upazila": "Delduar"
+    },
+    "Dulli": {
+      "type": "locality",
+      "district": "Netrakona",
+      "upazila": "Kendua"
+    },
+    "Ekdanta": {
+      "type": "village",
+      "district": "Pabna",
+      "upazila": "Atgharia"
+    },
+    "Elenga": {
+      "type": "town",
+      "district": "Tangail",
+      "upazila": "Kalihati"
+    },
+    "Enayetpur": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Birol"
+    },
+    "Fapor": {
+      "type": "locality",
+      "district": "Bogura",
+      "upazila": "Bogura Sadar"
+    },
+    "Farakkabad Union": {
+      "type": "union",
+      "district": "Dinajpur",
+      "upazila": "Birol"
+    },
+    "Faridpur": {
+      "type": "district",
+      "district": "Faridpur"
+    },
+    "Fulbagchala": {
+      "type": "locality",
+      "district": "Tangail",
+      "upazila": "Madhupur"
+    },
+    "Fulkocha": {
+      "type": "village",
+      "district": "Jamalpur",
+      "upazila": "Melandaha"
+    },
+    "Gachihata": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Katiadi"
+    },
+    "Gaibandha": {
+      "type": "district",
+      "district": "Gaibandha"
+    },
+    "Gaibandha Paurashava": {
+      "type": "municipality",
+      "district": "Gaibandha"
+    },
+    "Galganda": {
+      "type": "locality",
+      "district": "Mymensingh",
+      "upazila": "Mymensingh City Corporation"
+    },
+    "Gargaria": {
+      "type": "locality",
+      "district": "Sherpur",
+      "upazila": "Sreebardi"
+    },
+    "Gazipur": {
+      "type": "district",
+      "district": "Gazipur"
+    },
+    "Gazipur / Board Bazar": {
+      "type": "suburb",
+      "district": "Gazipur",
+      "upazila": "Gazipur City Corporation"
+    },
+    "Gazipur / Chandona": {
+      "type": "suburb",
+      "district": "Gazipur",
+      "upazila": "Gazipur City Corporation"
+    },
+    "Gazipur / Joydebpur": {
+      "type": "suburb",
+      "district": "Gazipur",
+      "upazila": "Gazipur City Corporation"
+    },
+    "Gazipur / Kashimpur": {
+      "type": "village",
+      "district": "Gazipur",
+      "upazila": "Gazipur City Corporation"
+    },
+    "Gazipur / Salna": {
+      "type": "suburb",
+      "district": "Gazipur",
+      "upazila": "Gazipur City Corporation"
+    },
+    "Gazipur / Tongi": {
+      "type": "town",
+      "district": "Gazipur",
+      "upazila": "Gazipur City Corporation"
+    },
+    "Ghagotia": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Kapasia"
+    },
+    "Ghorashal": {
+      "type": "town",
+      "district": "Narsingdi",
+      "upazila": "Palash"
+    },
+    "Ghughudanga": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Dinajpur Sadar"
+    },
+    "Golakāndail": {
+      "type": "locality",
+      "district": "Narayanganj",
+      "upazila": "Rupganj"
+    },
+    "Gopalganj": {
+      "type": "district",
+      "district": "Gopalganj"
+    },
+    "Gorai": {
+      "type": "village",
+      "district": "Tangail",
+      "upazila": "Mirzapur"
+    },
+    "Gujadia": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Karimganj"
+    },
+    "Habirbari": {
+      "type": "village",
+      "district": "Mymensingh",
+      "upazila": "Bhaluka"
+    },
+    "Habra": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Parbatipur"
+    },
+    "Haglakandi": {
+      "type": "locality",
+      "district": "Munshiganj",
+      "upazila": "Gazaria"
+    },
+    "Haldia": {
+      "type": "village",
+      "district": "Munshiganj",
+      "upazila": "Louhajang"
+    },
+    "Halimpur": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Bajitpur"
+    },
+    "Haora Nij": {
+      "type": "locality",
+      "district": "Sherpur",
+      "upazila": "Sherpur Sadar"
+    },
+    "Harbaid": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Gazipur City Corporation"
+    },
+    "Harian": {
+      "type": "locality",
+      "district": "Rajshahi",
+      "upazila": "Paba"
+    },
+    "Harinathpur": {
+      "type": "locality",
+      "district": "Sirajganj",
+      "upazila": "Kazipur"
+    },
+    "Haripur": {
+      "type": "locality",
+      "district": "Rajshahi",
+      "upazila": "Paba"
+    },
+    "Hatbaria": {
+      "type": "locality",
+      "district": "Gopalganj",
+      "upazila": "Gopalganj Sadar"
+    },
+    "Hātipāra": {
+      "type": "locality",
+      "district": "Manikganj",
+      "upazila": "Manikganj Sadar"
+    },
+    "Hemayetpur": {
+      "type": "village",
+      "district": "Pabna",
+      "upazila": "Pabna Sadar"
+    },
+    "Hemnagar": {
+      "type": "locality",
+      "district": "Tangail",
+      "upazila": "Gopalpur"
+    },
+    "Itahata": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Gazipur City Corporation"
+    },
+    "Itail": {
+      "type": "village",
+      "district": "Jamalpur",
+      "upazila": "Jamalpur Sadar"
+    },
+    "Jagdal": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Birganj"
+    },
+    "Jalua": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Porsha"
+    },
+    "Jaluapara": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Kishoreganj Sadar"
+    },
+    "Jamalpur": {
+      "type": "district",
+      "district": "Jamalpur"
+    },
+    "Jamira": {
+      "type": "locality",
+      "district": "Jamalpur",
+      "upazila": "Jamalpur Sadar"
+    },
+    "Jamirdia": {
+      "type": "locality",
+      "district": "Mymensingh",
+      "upazila": "Bhaluka"
+    },
+    "Jamnagar": {
+      "type": "locality",
+      "district": "Natore",
+      "upazila": "Bagatipara"
+    },
+    "Jamtail": {
+      "type": "locality",
+      "district": "Sirajganj",
+      "upazila": "Kamarkhanda"
+    },
+    "Jamurki": {
+      "type": "village",
+      "district": "Tangail",
+      "upazila": "Mirzapur"
+    },
+    "Jaymandap": {
+      "type": "locality",
+      "district": "Manikganj",
+      "upazila": "Singair"
+    },
+    "Jhaluka": {
+      "type": "locality",
+      "district": "Rajshahi",
+      "upazila": "Durgapur"
+    },
+    "Jhurjhuri": {
+      "type": "locality",
+      "district": "Sirajganj",
+      "upazila": "Tarash"
+    },
+    "Joypurhat": {
+      "type": "district",
+      "district": "Joypurhat"
+    },
+    "Kaitara": {
+      "type": "locality",
+      "district": "Manikganj",
+      "upazila": "Manikganj Sadar"
+    },
+    "Kalidas": {
+      "type": "locality",
+      "district": "Tangail",
+      "upazila": "Sakhipur"
+    },
+    "Kalipur": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Bhairab"
+    },
+    "Kamaler Barti": {
+      "type": "locality",
+      "district": "Jamalpur",
+      "upazila": "Bakshiganj"
+    },
+    "Kanaipur": {
+      "type": "village",
+      "district": "Faridpur",
+      "upazila": "Faridpur Sadar"
+    },
+    "Kanchan / Birol, Dinajpur": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Birol"
+    },
+    "Kanchan / Mahadebpur, Naogaon": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Mahadebpur"
+    },
+    "Kanchan / Rupganj, Narayanganj": {
+      "type": "locality",
+      "district": "Narayanganj",
+      "upazila": "Rupganj"
+    },
+    "Kanchpur": {
+      "type": "locality",
+      "district": "Narayanganj",
+      "upazila": "Sonargaon"
+    },
+    "Kantanagar": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Kaharole"
+    },
+    "Kanthal": {
+      "type": "village",
+      "district": "Mymensingh",
+      "upazila": "Trishal"
+    },
+    "Kaoraid": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Sreepur"
+    },
+    "Kasba": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Dinajpur Sadar"
+    },
+    "Kashinathpur": {
+      "type": "village",
+      "district": "Pabna",
+      "upazila": "Bera"
+    },
+    "Kashipur": {
+      "type": "locality",
+      "district": "Narayanganj",
+      "upazila": "Narayanganj Sadar"
+    },
+    "Katabaria": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Kishoreganj Sadar"
+    },
+    "Kathalbari": {
+      "type": "locality",
+      "district": "Madaripur",
+      "upazila": "Shibchar"
+    },
+    "Katra": {
+      "type": "locality",
+      "district": "Tangail",
+      "upazila": "Mirzapur"
+    },
+    "Kawali Binni": {
+      "type": "locality",
+      "district": "Netrakona",
+      "upazila": "Madan"
+    },
+    "Kayaria": {
+      "type": "locality",
+      "district": "Madaripur",
+      "upazila": "Kalkini"
+    },
+    "Kewa": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Sreepur"
+    },
+    "Khagdahar": {
+      "type": "village",
+      "district": "Mymensingh",
+      "upazila": "Mymensingh City Corporation"
+    },
+    "Khalishaur": {
+      "type": "village",
+      "district": "Netrakona",
+      "upazila": "Purbadhala"
+    },
+    "Khamarkandi": {
+      "type": "locality",
+      "district": "Bogura",
+      "upazila": "Sherpur"
+    },
+    "Khamarpara": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Khansama"
+    },
+    "Khanpur Union": {
+      "type": "union",
+      "district": "Dinajpur",
+      "upazila": "Birampur"
+    },
+    "Khayerbari Union": {
+      "type": "union",
+      "district": "Dinajpur",
+      "upazila": "Fulbari"
+    },
+    "Kholahati": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Parbatipur"
+    },
+    "Kholas": {
+      "type": "locality",
+      "district": "Bogura",
+      "upazila": "Dupchachia"
+    },
+    "Kirtipur": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Naogaon Sadar"
+    },
+    "Kishoreganj": {
+      "type": "district",
+      "district": "Kishoreganj"
+    },
+    "Kola": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Badalgachhi"
+    },
+    "Komarpur": {
+      "type": "locality",
+      "district": "Faridpur",
+      "upazila": "Faridpur Sadar"
+    },
+    "Konabari / Gazipur City Corporation, Gazipur": {
+      "type": "village",
+      "district": "Gazipur",
+      "upazila": "Gazipur City Corporation"
+    },
+    "Konabari / Trishal, Mymensingh": {
+      "type": "locality",
+      "district": "Mymensingh",
+      "upazila": "Trishal"
+    },
+    "Krisnapur": {
+      "type": "village",
+      "district": "Manikganj",
+      "upazila": "Manikganj Sadar"
+    },
+    "Lakshmanpur": {
+      "type": "village",
+      "district": "Sherpur",
+      "upazila": "Sherpur Sadar"
+    },
+    "Laskardi": {
+      "type": "locality",
+      "district": "Narayanganj",
+      "upazila": "Araihazar"
+    },
+    "Madaripur": {
+      "type": "district",
+      "district": "Madaripur"
+    },
+    "Madhabbati": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Birol"
+    },
+    "Madhabdi": {
+      "type": "town",
+      "district": "Narsingdi",
+      "upazila": "Narsingdi Sadar"
+    },
+    "Mahabbatpur": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Bochaganj"
+    },
+    "Mahmudpur": {
+      "type": "village",
+      "district": "Jamalpur",
+      "upazila": "Melandaha"
+    },
+    "Maijhati": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Pakundia"
+    },
+    "Majhardia": {
+      "type": "village",
+      "district": "Faridpur",
+      "upazila": "Saltha"
+    },
+    "Majhbari": {
+      "type": "village",
+      "district": "Rajbari",
+      "upazila": "Kalukhali"
+    },
+    "Majhigati": {
+      "type": "locality",
+      "district": "Gopalganj",
+      "upazila": "Gopalganj Sadar"
+    },
+    "Majhukhan": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Kaliakair"
+    },
+    "Malatinagar": {
+      "type": "locality",
+      "district": "Bogura",
+      "upazila": "Bogura Sadar"
+    },
+    "Manikdi": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Bhairab"
+    },
+    "Manikganj": {
+      "type": "district",
+      "district": "Manikganj"
+    },
+    "Maona": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Sreepur"
+    },
+    "Marjal": {
+      "type": "village",
+      "district": "Narsingdi",
+      "upazila": "Raipura"
+    },
+    "Masimpur": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Dinajpur Sadar"
+    },
+    "Maskanda": {
+      "type": "locality",
+      "district": "Mymensingh",
+      "upazila": "Mymensingh City Corporation"
+    },
+    "Mawa": {
+      "type": "village",
+      "district": "Munshiganj",
+      "upazila": "Louhajang"
+    },
+    "Medini Mandal": {
+      "type": "locality",
+      "district": "Munshiganj",
+      "upazila": "Louhajang"
+    },
+    "Meshta": {
+      "type": "village",
+      "district": "Jamalpur",
+      "upazila": "Jamalpur Sadar"
+    },
+    "Mirikpur": {
+      "type": "locality",
+      "district": "Tangail",
+      "upazila": "Basail"
+    },
+    "Mohanpur Union": {
+      "type": "union",
+      "district": "Dinajpur",
+      "upazila": "Birganj"
+    },
+    "Mokshapur": {
+      "type": "village",
+      "district": "Mymensingh",
+      "upazila": "Trishal"
+    },
+    "Mouchak": {
+      "type": "village",
+      "district": "Gazipur",
+      "upazila": "Kaliakair"
+    },
+    "Moyna": {
+      "type": "village",
+      "district": "Faridpur",
+      "upazila": "Boalmari"
+    },
+    "Mriga": {
+      "type": "village",
+      "district": "Kishoreganj",
+      "upazila": "Itna"
+    },
+    "Munshiganj": {
+      "type": "district",
+      "district": "Munshiganj"
+    },
+    "Murail": {
+      "type": "village",
+      "district": "Bogura",
+      "upazila": "Kahaloo"
+    },
+    "Mymensingh": {
+      "type": "district",
+      "district": "Mymensingh"
+    },
+    "Nakai Union": {
+      "type": "union",
+      "district": "Gaibandha"
+    },
+    "Nakai Union / Nakai": {
+      "type": "locality",
+      "district": "Gaibandha",
+      "upazila": "Gobindaganj"
+    },
+    "Nandina": {
+      "type": "village",
+      "district": "Jamalpur",
+      "upazila": "Jamalpur Sadar"
+    },
+    "Naodhar": {
+      "type": "locality",
+      "district": "Mymensingh",
+      "upazila": "Trishal"
+    },
+    "Naodoba": {
+      "type": "village",
+      "district": "Shariatpur",
+      "upazila": "Zajira"
+    },
+    "Naogaon": {
+      "type": "district",
+      "district": "Naogaon"
+    },
+    "Naopara": {
+      "type": "locality",
+      "district": "Mymensingh",
+      "upazila": "Trishal"
+    },
+    "Narandi": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Pakundia"
+    },
+    "Narandia": {
+      "type": "village",
+      "district": "Netrakona",
+      "upazila": "Purbadhala"
+    },
+    "Narayanganj": {
+      "type": "district",
+      "district": "Narayanganj"
+    },
+    "Narayanganj / Baktaballi": {
+      "type": "locality",
+      "district": "Narayanganj",
+      "upazila": "Narayanganj Sadar"
+    },
+    "Narayanganj / Fatullah": {
+      "type": "town",
+      "district": "Narayanganj",
+      "upazila": "Narayanganj Sadar"
+    },
+    "Narayanganj / Pagla": {
+      "type": "suburb",
+      "district": "Narayanganj",
+      "upazila": "Narayanganj Sadar"
+    },
+    "Narsingdi": {
+      "type": "district",
+      "district": "Narsingdi"
+    },
+    "Narundi": {
+      "type": "village",
+      "district": "Jamalpur",
+      "upazila": "Jamalpur Sadar"
+    },
+    "Natore": {
+      "type": "district",
+      "district": "Natore"
+    },
+    "Nayagola": {
+      "type": "locality",
+      "district": "Chapainababganj",
+      "upazila": "Chapainawabganj Sadar"
+    },
+    "Nayanpur": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Dinajpur Sadar"
+    },
+    "Nazipur": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Patnitala"
+    },
+    "Nazirpur": {
+      "type": "locality",
+      "district": "Natore",
+      "upazila": "Gurudaspur"
+    },
+    "Netrakona": {
+      "type": "district",
+      "district": "Netrakona"
+    },
+    "Netrokona": {
+      "type": "district",
+      "district": "Netrakona"
+    },
+    "Nijatpur": {
+      "type": "locality",
+      "district": "Rajbari",
+      "upazila": "Rajbari Sadar"
+    },
+    "Nijpara Union": {
+      "type": "union",
+      "district": "Dinajpur",
+      "upazila": "Birganj"
+    },
+    "Nilakhi": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Bajitpur"
+    },
+    "Nimpara": {
+      "type": "locality",
+      "district": "Rajshahi",
+      "upazila": "Charghat"
+    },
+    "Okra": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Birol"
+    },
+    "Pabna": {
+      "type": "district",
+      "district": "Pabna"
+    },
+    "Padumsahar": {
+      "type": "locality",
+      "district": "Gaibandha",
+      "upazila": "Saghata"
+    },
+    "Pahar Kanchanpur": {
+      "type": "village",
+      "district": "Tangail",
+      "upazila": "Sakhipur"
+    },
+    "Pakdi": {
+      "type": "locality",
+      "district": "Madaripur",
+      "upazila": "Madaripur Sadar"
+    },
+    "Pakerhat": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Khansama"
+    },
+    "Pakri": {
+      "type": "locality",
+      "district": "Rajshahi",
+      "upazila": "Godagari"
+    },
+    "Pakutia": {
+      "type": "village",
+      "district": "Tangail",
+      "upazila": "Nagarpur"
+    },
+    "Palpara": {
+      "type": "locality",
+      "district": "Manikganj",
+      "upazila": "Singair"
+    },
+    "Paltapur Union": {
+      "type": "union",
+      "district": "Dinajpur",
+      "upazila": "Birganj"
+    },
+    "Panch Char": {
+      "type": "village",
+      "district": "Madaripur",
+      "upazila": "Shibchar"
+    },
+    "Pār Naogaon": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Naogaon Sadar"
+    },
+    "Paragaon": {
+      "type": "locality",
+      "district": "Narayanganj",
+      "upazila": "Rupganj"
+    },
+    "Paratali": {
+      "type": "locality",
+      "district": "Narsingdi",
+      "upazila": "Raipura"
+    },
+    "Patisar": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Atrai"
+    },
+    "Pirijpur": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Bajitpur"
+    },
+    "Pirojpur": {
+      "type": "district",
+      "district": "Pirojpur"
+    },
+    "Pitalganj": {
+      "type": "village",
+      "district": "Narayanganj",
+      "upazila": "Rupganj"
+    },
+    "Pitua": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Karimganj"
+    },
+    "Prasadpur": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Manda"
+    },
+    "Pubail": {
+      "type": "village",
+      "district": "Gazipur",
+      "upazila": "Gazipur City Corporation"
+    },
+    "Punatti Union": {
+      "type": "union",
+      "district": "Dinajpur"
+    },
+    "Punatti Union / Punatti": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Chirirbandar"
+    },
+    "Purabari": {
+      "type": "village",
+      "district": "Tangail",
+      "upazila": "Tangail Sadar"
+    },
+    "Purba Damudya": {
+      "type": "locality",
+      "district": "Shariatpur",
+      "upazila": "Damudya"
+    },
+    "Rahmatpur": {
+      "type": "locality",
+      "district": "Joypurhat",
+      "upazila": "Panchbibi"
+    },
+    "Raipur": {
+      "type": "locality",
+      "district": "Joypurhat",
+      "upazila": "Panchbibi"
+    },
+    "Rajabari": {
+      "type": "village",
+      "district": "Gazipur",
+      "upazila": "Sreepur"
+    },
+    "Rajbari": {
+      "type": "district",
+      "district": "Rajbari"
+    },
+    "Rajdia": {
+      "type": "locality",
+      "district": "Munshiganj",
+      "upazila": "Sirajdikhan"
+    },
+    "Rajendrapur": {
+      "type": "village",
+      "district": "Gazipur",
+      "upazila": "Sreepur"
+    },
+    "Rajibpur": {
+      "type": "locality",
+      "district": "Mymensingh",
+      "upazila": "Ishwarganj"
+    },
+    "Rajshahi": {
+      "type": "district",
+      "district": "Rajshahi"
+    },
+    "Rajshahi / Talaimari": {
+      "type": "suburb",
+      "district": "Rajshahi",
+      "upazila": "Rajshahi City Corporation"
+    },
+    "Ramjanpur": {
+      "type": "locality",
+      "district": "Madaripur",
+      "upazila": "Kalkini"
+    },
+    "Ramkantapur": {
+      "type": "locality",
+      "district": "Rajbari",
+      "upazila": "Rajbari Sadar"
+    },
+    "Rampal": {
+      "type": "locality",
+      "district": "Munshiganj",
+      "upazila": "Munshiganj Sadar"
+    },
+    "Rampur / Birol, Dinajpur": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Birol"
+    },
+    "Rampur / Trishal, Mymensingh": {
+      "type": "village",
+      "district": "Mymensingh",
+      "upazila": "Trishal"
+    },
+    "Ramsagar": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Dinajpur Sadar"
+    },
+    "Rangpur": {
+      "type": "district",
+      "district": "Rangpur"
+    },
+    "Ranihati": {
+      "type": "locality",
+      "district": "Chapainababganj",
+      "upazila": "Chapainawabganj Sadar"
+    },
+    "Ratanpur": {
+      "type": "locality",
+      "district": "Joypurhat",
+      "upazila": "Panchbibi"
+    },
+    "Rekabi Bazar": {
+      "type": "locality",
+      "district": "Munshiganj",
+      "upazila": "Munshiganj Sadar"
+    },
+    "Rohanpur": {
+      "type": "town",
+      "district": "Chapainababganj",
+      "upazila": "Gomastapur"
+    },
+    "Rooppur": {
+      "type": "village",
+      "district": "Pabna",
+      "upazila": "Ishwardi"
+    },
+    "Sadhurpara": {
+      "type": "locality",
+      "district": "Jamalpur",
+      "upazila": "Bakshiganj"
+    },
+    "Sahedal": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Hossainpur"
+    },
+    "Sakhipur": {
+      "type": "locality",
+      "district": "Shariatpur",
+      "upazila": "Bhedarganj"
+    },
+    "Salampur": {
+      "type": "locality",
+      "district": "Natore",
+      "upazila": "Lalpur"
+    },
+    "Salanga": {
+      "type": "locality",
+      "district": "Sirajganj",
+      "upazila": "Rayganj"
+    },
+    "Santahar": {
+      "type": "town",
+      "district": "Bogura",
+      "upazila": "Adamdighi"
+    },
+    "Sarar Char": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Bajitpur"
+    },
+    "Sarbananda Union": {
+      "type": "union",
+      "district": "Gaibandha"
+    },
+    "Sarbananda Union / Sarbananda": {
+      "type": "locality",
+      "district": "Gaibandha",
+      "upazila": "Sundarganj"
+    },
+    "Satagram": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Birganj"
+    },
+    "Satais": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Gazipur City Corporation"
+    },
+    "Satarasri": {
+      "type": "locality",
+      "district": "Netrakona",
+      "upazila": "Netrakona Sadar"
+    },
+    "Satnala Union": {
+      "type": "union",
+      "district": "Dinajpur"
+    },
+    "Satnala Union / Satnala": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Chirirbandar"
+    },
+    "Seker Char": {
+      "type": "locality",
+      "district": "Narsingdi",
+      "upazila": "Narsingdi Sadar"
+    },
+    "Sener Char": {
+      "type": "locality",
+      "district": "Shariatpur",
+      "upazila": "Zajira"
+    },
+    "Shafipur": {
+      "type": "village",
+      "district": "Gazipur",
+      "upazila": "Kaliakair"
+    },
+    "Shamganj": {
+      "type": "town",
+      "district": "Mymensingh",
+      "upazila": "Gouripur"
+    },
+    "Shariatpur": {
+      "type": "district",
+      "district": "Shariatpur"
+    },
+    "Sharifpur": {
+      "type": "locality",
+      "district": "Jamalpur",
+      "upazila": "Jamalpur Sadar"
+    },
+    "Shekhpur": {
+      "type": "locality",
+      "district": "Madaripur",
+      "upazila": "Shibchar"
+    },
+    "Sherpur": {
+      "type": "district",
+      "district": "Sherpur"
+    },
+    "Shialkol": {
+      "type": "village",
+      "district": "Sirajganj",
+      "upazila": "Sirajganj Sadar"
+    },
+    "Shobhaganj": {
+      "type": "locality",
+      "district": "Gaibandha",
+      "upazila": "Sundarganj"
+    },
+    "Siddhirganj": {
+      "type": "locality",
+      "district": "Narayanganj",
+      "upazila": "Narayanganj City Corporation"
+    },
+    "Silmandi": {
+      "type": "locality",
+      "district": "Narsingdi",
+      "upazila": "Narsingdi Sadar"
+    },
+    "Sirajganj": {
+      "type": "district",
+      "district": "Sirajganj"
+    },
+    "Sirajganj / Bahuli": {
+      "type": "locality",
+      "district": "Sirajganj",
+      "upazila": "Sirajganj Sadar"
+    },
+    "Sobharampur": {
+      "type": "locality",
+      "district": "Faridpur",
+      "upazila": "Faridpur Sadar"
+    },
+    "Solakia": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Kishoreganj Sadar"
+    },
+    "Sonaray Union": {
+      "type": "union",
+      "district": "Gaibandha"
+    },
+    "Sonaray Union / Sonaroy": {
+      "type": "locality",
+      "district": "Gaibandha",
+      "upazila": "Sundarganj"
+    },
+    "Srinagar": {
+      "type": "locality",
+      "district": "Kishoreganj",
+      "upazila": "Bhairab"
+    },
+    "Srinidhi": {
+      "type": "locality",
+      "district": "Narsingdi",
+      "upazila": "Raipura"
+    },
+    "Suhila": {
+      "type": "locality",
+      "district": "Mymensingh",
+      "upazila": "Mymensingh Sadar"
+    },
+    "Sujalpur Union": {
+      "type": "union",
+      "district": "Dinajpur",
+      "upazila": "Birganj"
+    },
+    "Sujapur": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Fulbari"
+    },
+    "Sultanpur": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Bochaganj"
+    },
+    "Sundarban": {
+      "type": "locality",
+      "district": "Dinajpur",
+      "upazila": "Dinajpur Sadar"
+    },
+    "Syamsiddhi": {
+      "type": "locality",
+      "district": "Munshiganj",
+      "upazila": "Sreenagar"
+    },
+    "Talla": {
+      "type": "locality",
+      "district": "Narayanganj",
+      "upazila": "Narayanganj City Corporation"
+    },
+    "Talora": {
+      "type": "locality",
+      "district": "Bogura",
+      "upazila": "Dupchachia"
+    },
+    "Tangail": {
+      "type": "district",
+      "district": "Tangail"
+    },
+    "Tarabo": {
+      "type": "town",
+      "district": "Narayanganj",
+      "upazila": "Rupganj"
+    },
+    "Telihati": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Sreepur"
+    },
+    "Tepirbari": {
+      "type": "locality",
+      "district": "Gazipur",
+      "upazila": "Sreepur"
+    },
+    "Tetlaba": {
+      "type": "locality",
+      "district": "Narayanganj",
+      "upazila": "Rupganj"
+    },
+    "Thakurgaon Paurashava": {
+      "type": "municipality",
+      "district": "Thakurgaon"
+    },
+    "Thengamara": {
+      "type": "locality",
+      "district": "Bogura",
+      "upazila": "Bogura Sadar"
+    },
+    "Tiasri": {
+      "type": "locality",
+      "district": "Netrakona",
+      "upazila": "Madan"
+    },
+    "Tilakpur": {
+      "type": "locality",
+      "district": "Naogaon",
+      "upazila": "Naogaon Sadar"
+    },
+    "Tulshighat": {
+      "type": "locality",
+      "district": "Gaibandha",
+      "upazila": "Gaibandha Sadar"
+    },
+    "Urahati": {
+      "type": "locality",
+      "district": "Mymensingh",
+      "upazila": "Bhaluka"
+    },
+    "Uttar Char Ramzanpur": {
+      "type": "locality",
+      "district": "Madaripur",
+      "upazila": "Kalkini"
+    }
+  }
+}

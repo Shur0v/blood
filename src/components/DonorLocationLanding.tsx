@@ -1,3 +1,5 @@
+import {locationAreas} from '@/src/backend/services/placeCoverage';
+import {AreaSummary,MapCredit} from './PlaceDirectory';
 import {pakistanDirectoryMetadata} from '@/src/backend/services/pakistanLocalContent';
 import PakistanLocalExperience from './pakistan/local/PakistanLocalExperience';
 import {pakistanDirectoryArea} from '@/src/lib/pakistanLocal';
@@ -30,7 +32,11 @@ export async function donorLocationMetadata(params: LocationParams, mode: 'blood
   if (!row || !(mode === 'blood' ? row.bloodCount : row.organCount)) return { title: 'Donor location not found', robots: { index: false, follow: true } };
   const usaCopy=row.country.toLowerCase()==='united states'?usaDirectorySearchCopy(row.city,mode,bloodGroup):null;
   const title = usaCopy?.title || `${bloodGroup?bloodGroup+' ':''}${mode === 'blood' ? 'Blood' : 'Organ'} donors in ${row.city}, ${row.country}`;
-  const description = usaCopy?.description || (mode === 'blood'
+  const coverage = mode==='blood' && params.country==='bangladesh' ? await locationAreas(params.country,params.city) : undefined;
+  const areas = coverage?.areas.filter(a=>!bloodGroup||a.groups[bloodGroup]) || [];
+  const description = coverage ?
+    `Explore ${row.bloodCount} active ${bloodGroup?bloodGroup+' ':''}blood donor ${row.bloodCount===1?'listing':'listings'} in ${[row.city,coverage.upazila,coverage.district!==row.city?coverage.district:null,row.country].filter(Boolean).join(', ')}. ${areas.length?'Browse '+areas.length+' local '+(areas.length===1?'area':'areas')+' including '+areas.slice(0,2).map(a=>a.name).join(' and ')+'.':'Check contact notices and search the wider directory.'}` :
+    usaCopy?.description || (mode === 'blood'
     ? `Find active blood donor entries in ${row.city}, ${row.country}${row.bloodGroups.length ? ` for ${row.bloodGroups.join(', ')}` : ''}. Search local volunteers and coordinate donation with your hospital.`
     : `Find organ donor pledges in ${row.city}, ${row.country}${row.organs.length ? ` for ${row.organs.join(', ')}` : ''}. Coordinate through licensed hospitals and lawful transplant services.`);
   const indiaCopy=row.country.toLowerCase()==='pakistan'?await pakistanDirectoryMetadata(row.city,bloodGroup,mode):row.country.toLowerCase()==='india'?await indiaDirectoryMetadata(row.city,bloodGroup,mode):null;
@@ -52,6 +58,7 @@ export default async function DonorLocationLanding({params,mode,bloodGroup}:{par
   const path = donorLocationPath(row, mode)+(bloodGroup?`/${bloodGroupToSlug(bloodGroup)}`:''), url = getPublicBaseUrl() + path;
   const title = usaCopy?.title || `${bloodGroup?bloodGroup+' ':''}${mode === 'blood' ? 'Blood' : 'Organ'} donors in ${row.city}, ${row.country}`;
   const design=mode==='blood'?(await getRegionalContent(row.country,row.city))?.design:undefined,context={country:row.country,city:row.city,group:bloodGroup};
+  const coverage = mode==='blood' && params.country==='bangladesh' ? await locationAreas(params.country,params.city) : undefined;
   const introduction = (
     <section data-region-section={mode==='blood'?'1':undefined} className="mx-auto max-w-7xl px-4 pt-12 pb-8">
       <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap gap-3 text-sm text-slate-600"><Link href="/">Home</Link><span>/</span><Link href="/cities">Donor locations</Link><span>/ {row.city}, {row.country}</span></nav>
@@ -60,6 +67,11 @@ export default async function DonorLocationLanding({params,mode,bloodGroup}:{par
       <p className="mt-4 text-sm text-slate-600">{mode==='blood' ? `Blood groups represented: ${row.bloodGroups.join(', ') || 'Community blood support'}.` : `Donation categories: ${row.organs.join(', ')}.`}</p>
       <p className="mt-2 text-xs text-slate-500">Directory updated <time dateTime={row.updatedAt.toISOString()}>{row.updatedAt.toISOString().slice(0,10)}</time>. {usaCopy?(mode==='blood'?'Entries may include individual or organization contacts; confirm availability directly.':'Entries are pledges, not organ allocations or confirmed clinical matches.'):'Listings are volunteer entries; availability is not guaranteed.'}</p>
       <div className="mt-6 flex flex-wrap gap-3"><Link href="/register-donor" className="rounded-full bg-rose-700 px-5 py-3 text-sm font-semibold text-white">Register as a donor</Link>{(mode==='blood'?row.organCount:row.bloodCount)>0&&<Link href={donorLocationPath(row,mode==='blood'?'organ':'blood')} className="rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold">{mode==='blood'?'Organ':'Blood'} donors in {row.city}</Link>}<Link href="/safety-policy" className="rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold">Donation safety</Link></div>
+      {coverage&&<>
+        <p className="mt-4 text-sm font-medium text-slate-700">{[coverage.type,coverage.upazila,coverage.district!==row.city?coverage.district:null].filter(Boolean).join(' · ')} · <Link href="/network/places#bangladesh" className="text-rose-800 underline">All Bangladesh locations</Link></p>
+        <AreaSummary city={row.city} areas={coverage.areas} group={bloodGroup}/>
+        {!coverage.areaCount&&coverage.district&&<div className="mt-3"><MapCredit/></div>}
+      </>}
       {mode==='blood'&&<div className="mt-6"><RegionalAuthActions appearance="original"/></div>}
     </section>
   );

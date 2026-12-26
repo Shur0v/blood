@@ -83,6 +83,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/statistics`, changeFrequency: 'daily', priority: 0.7 },
     { url: `${baseUrl}/countries`, changeFrequency: 'daily', priority: 0.7 },
     { url: `${baseUrl}/guides`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${baseUrl}/network/places`, changeFrequency: 'daily', priority: 0.85 },
     { url: `${baseUrl}/network`, changeFrequency: 'daily', priority: 0.8 },
     { url: `${baseUrl}/cities`, changeFrequency: 'daily', priority: 0.7 },
     { url: `${baseUrl}/common-blood-searches`, changeFrequency: 'daily', priority: 0.8 },

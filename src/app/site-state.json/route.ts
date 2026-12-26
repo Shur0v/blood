@@ -18,6 +18,8 @@ export async function GET() {
         references: {
           capabilities: "/about",
           coverage: "/countries",
+          placeDirectory: "/network/places",
+          placeCountsAndListings: "/coverage.json",
           currentStatistics: "/statistics",
           directory: "/blood",
           coordinationGuide: "/guides/coordinate-an-urgent-blood-request",
