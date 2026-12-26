@@ -13,6 +13,7 @@ import { Search, Filter, Eye, Trash2, Shield, ShieldAlert, HeartPulse } from 'lu
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ADMIN_REGIONS, parseAdminRegion, type AdminRegion } from '@/src/lib/adminRegions';
+import { CAMPAIGN_PORTAL } from '@/src/lib/campaignRegistration';
 import { ADMIN_WORKSPACE } from '@/src/lib/adminNotifications';
 
 interface DashboardUser {
@@ -25,6 +26,8 @@ interface DashboardUser {
   city: string;
   phone: string;
   email: string;
+  campaignClaimPending?: boolean;
+  campaignRegistered?: boolean;
   active: boolean;
   verified: 'Full' | 'Pending' | 'Unverified';
   lastDon: string;
@@ -137,6 +140,8 @@ function UserList({ region }: { region: AdminRegion }) {
           city: user.location_city || 'Unknown',
           phone: user.mobile || '-',
           email: user.email || '-',
+          campaignClaimPending: user.campaignClaimPending === true,
+          campaignRegistered: user.campaignRegistered === true,
           active: Boolean(user.is_active_donor),
           verified: mapVerificationStatus(user.verification_status),
           lastDon: user.last_donation_date ? new Date(user.last_donation_date).toLocaleDateString() : '',
@@ -249,6 +254,7 @@ function UserList({ region }: { region: AdminRegion }) {
         <div>
           <h2 className="text-2xl font-bold">All User Management</h2>
           <p className="text-sm text-gray-500 mt-1">Browse, filter, and manage all {totalItems.toLocaleString()} platform users.</p>
+          <Link href={CAMPAIGN_PORTAL} className="mt-2 inline-block text-sm font-semibold text-primary underline">Campaign bulk registration</Link>
         </div>
       </div>
 
@@ -314,7 +320,8 @@ function UserList({ region }: { region: AdminRegion }) {
               </TableCell>
               <TableCell>
                 <p className="text-sm">{user.phone}</p>
-                <p className="text-xs text-gray-500">{user.email}</p>
+                <p className="text-xs text-gray-500">{user.campaignClaimPending ? 'Campaign · Awaiting account claim' : user.email}</p>
+                {user.campaignRegistered && !user.campaignClaimPending && <p className="text-xs text-gray-500">Campaign · Account claimed</p>}
               </TableCell>
               <TableCell>
                 <div className="flex flex-col gap-1.5 items-start">

@@ -280,6 +280,16 @@ export async function searchLocations(text: string, context?: NeighborhoodContex
   return { ...result, data: result.data.map(({ point, csvParents, inferredCity, searchNames, providerConfidence, ...place }) => ({ ...place, selectionId: place.registrationArea?.placeId || place.provider_place_id, corrected: !matchesLocationQuery(place, text, false) })) };
 }
 
+export async function searchCampaignLocations(text: string) {
+  const result = await searchLocationCandidates(text, { country: 'Bangladesh', countryCode: 'bd' }, true);
+  return result.data.filter(place => !place.inferredCity).slice(0, 12).map(place => ({
+    city: place.city, country: place.country, formatted_location: place.formatted_location,
+    latitude: place.latitude, longitude: place.longitude, provider_place_id: place.provider_place_id,
+    registrationArea: place.registrationArea, parents: place.csvParents ?? [],
+    campaignPoint: place.point,
+  }));
+}
+
 export async function resolveCsvLocation(locality: string, country?: string, parents: string[] = []) {
   const countryCode = locationCountry(country)?.code;
   const scopeName = (value: string) => {
@@ -303,6 +313,8 @@ export async function resolveCsvLocation(locality: string, country?: string, par
     status: 'verified' as const,
     city: place.city, country: place.country, cityPlaceId: place.provider_place_id,
     area: place.registrationArea, latitude: place.point?.lat ?? place.latitude, longitude: place.point?.lng ?? place.longitude,
+    cityLatitude: place.latitude, cityLongitude: place.longitude, formattedLocation: place.formatted_location,
+    parents: place.csvParents ?? [],
   };
 }
 

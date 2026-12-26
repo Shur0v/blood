@@ -1,3 +1,4 @@
+import { visibleDonorEmail } from '@/src/lib/campaignRegistration';
 import { lockPrimaryLocation, neighborhoodReset } from '@/src/backend/services/ServiceCityService';
 import { changeLoginEmailsInTransaction } from '@/src/backend/services/loginEmails';
 import { MedicalError } from '@/src/backend/utils/medicalPrivacy';
@@ -65,7 +66,7 @@ async function handleGET(req: Request, context: { params: Promise<{ userId: stri
       profileCode: user.profile_code,
       profileCodeNextChangeAt: nextProfileCodeChange(user.profile_code_changed_at),
       name: user.name,
-      email: user.email,
+      email: visibleDonorEmail(user.email),
       mobile: user.mobile,
       bloodGroup: user.blood_group,
       dateOfBirth: user.date_of_birth,
@@ -177,7 +178,7 @@ async function handlePATCH(req: Request, context: { params: Promise<{ userId: st
       data: {
         id: updated.id,
         name: updated.name,
-        email: updated.email,
+        email: visibleDonorEmail(updated.email),
         mobile: updated.mobile,
         bloodGroup: updated.blood_group,
         dateOfBirth: updated.date_of_birth,

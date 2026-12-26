@@ -1,3 +1,4 @@
+import { isCampaignEmail } from '@/src/lib/campaignRegistration';
 import { createPublicKey } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { Prisma } from '@prisma/client';
@@ -52,7 +53,7 @@ export async function openClinicalVisit(doctorId: string, input: unknown) {
     Doctor: activeUntil(now), Practice: activeUntil(now) }, select: { id: true, Doctor: { select: { partner_subject: true } } } });
   if (!assignment) throw new MedicalError('Practice access is unavailable.', 403);
   const patient = await db.user.findUnique({ where: { profile_code: patientProfileId }, select: { id: true, email: true } });
-  if (!patient || (assignment.Doctor.partner_subject.startsWith('synthetic:') && !patient.email.toLowerCase().endsWith('.invalid'))) {
+  if (!patient || isCampaignEmail(patient.email) || (assignment.Doctor.partner_subject.startsWith('synthetic:') && !patient.email.toLowerCase().endsWith('.invalid'))) {
     throw new MedicalError('The current patient ID could not be confirmed.', 404);
   }
   const visit = await db.clinicalVisit.upsert({ where: { assignment_id_encounter_reference: { assignment_id: assignmentId, encounter_reference: encounterReference } },

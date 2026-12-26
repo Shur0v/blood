@@ -1,3 +1,4 @@
+import { visibleDonorEmail } from '@/src/lib/campaignRegistration';
 import { NextResponse } from 'next/server';
 import { UserRepository } from '@/src/backend/repositories/UserRepository';
 import { ADMIN_ROLES, getSessionFromRequest } from '@/src/backend/utils/session';
@@ -26,7 +27,7 @@ export async function GET(req: Request, context: { params: Promise<{ userId: str
     data: {
       id: user.id,
       name: user.name,
-      email: user.email,
+      email: visibleDonorEmail(user.email),
       mobile: user.mobile,
       bloodGroup: user.blood_group,
       dateOfBirth: user.date_of_birth,

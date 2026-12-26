@@ -132,6 +132,7 @@ export default async function RootLayout({
             id="bloodnet-public-stats"
             aria-label="Current public BloodNet network statistics"
             className="sr-only"
+            data-registered-donors={publicBotStats.registeredDonors}
             data-active-blood-donors={publicBotStats.activeBloodDonors}
             data-active-countries={publicBotStats.activeCountries}
             data-active-cities={publicBotStats.activeCities}
@@ -140,6 +141,8 @@ export default async function RootLayout({
             data-last-updated={publicBotStats.lastUpdated}
           >
             <h2>Current public BloodNet network statistics</h2>
+            <p>Registered donors: {publicBotStats.registeredDonors}</p>
+            <p>Active registered donors: {publicBotStats.activeRegisteredDonors}</p>
             <p>Active individual blood donor listings: {publicBotStats.individualBloodListings}</p>
             <p>Community organisation listings: {publicBotStats.communityListings}</p>
             <p>Active blood-directory listings including community organisations: {publicBotStats.totalListingCount}</p>
@@ -161,7 +164,7 @@ export default async function RootLayout({
         </SiteNavigationProvider>
         <Script
           id="simple-analytics"
-          data-ignore-pages="/private,/private/*,/admin,/admin/*,/admin-dashboard,/admin-dashboard/*,/dashboard,/dashboard/*"
+          data-ignore-pages="/claim-donor,/private,/private/*,/admin,/admin/*,/admin-dashboard,/admin-dashboard/*,/dashboard,/dashboard/*"
           src="https://scripts.simpleanalyticscdn.com/latest.js"
           strategy="afterInteractive"
         />

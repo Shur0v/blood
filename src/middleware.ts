@@ -102,15 +102,16 @@ export function middleware(request: NextRequest) {
     response.headers.set('X-BloodNet-Locale', locale);
   }
 
-  if (/^\/(donors|private|admin|admin-dashboard|dashboard)(?:\/|$)/.test(pathname)) response.headers.set('Cache-Control','private, no-store');
+  if (/^\/(donors|private|admin|admin-dashboard|dashboard|claim-donor)(?:\/|$)/.test(pathname)) response.headers.set('Cache-Control','private, no-store');
   const isApiRoute = pathname.startsWith('/api/');
-  if (isApiRoute || /^\/(admin|admin-dashboard|dashboard|account|profile|private|login|register|user|settings|checkout|payment|success|failed|backup|trash)(\/|$)/.test(pathname) || request.nextUrl.searchParams.has('profile') || request.nextUrl.searchParams.has('heatmapPreview') || request.nextUrl.searchParams.has('donorExplore')) {
+  if (isApiRoute || /^\/(admin|admin-dashboard|dashboard|account|profile|private|login|register|claim-donor|user|settings|checkout|payment|success|failed|backup|trash)(\/|$)/.test(pathname) || request.nextUrl.searchParams.has('profile') || request.nextUrl.searchParams.has('heatmapPreview') || request.nextUrl.searchParams.has('donorExplore')) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
   if (
     pathname.startsWith('/api/admin/') ||
     pathname.startsWith('/api/management/') ||
     pathname.startsWith('/api/auth/') ||
+    pathname.startsWith('/api/campaign/') ||
     pathname.startsWith('/api/integrations/') ||
     pathname.startsWith('/api/users/') ||
     pathname === '/api/public/donors' ||

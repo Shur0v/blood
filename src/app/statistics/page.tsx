@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "BloodNet Public Statistics", descrip
 
 export default async function StatisticsPage() {
   const stats = await getPublicBotStats();
-  const metrics=[['Active directory listings',stats.totalListingCount],['Active individual blood donor listings',stats.individualBloodListings],['Community listings',stats.communityListings],['Countries with coverage',stats.activeCountries],['Recorded city locations',stats.activeCities],['Verified organ requests',stats.verifiedOrganRequests]] as const;
+  const metrics=[['Registered donors',stats.registeredDonors],['Active registered donors',stats.activeRegisteredDonors],['Active directory listings',stats.totalListingCount],['Active individual blood donor listings',stats.individualBloodListings],['Community listings',stats.communityListings],['Countries with coverage',stats.activeCountries],['Recorded city locations',stats.activeCities],['Verified organ requests',stats.verifiedOrganRequests]] as const;
   return (
     <main className="min-h-screen bg-bg text-gray-900">
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:stringifyJsonLd({'@context':'https://schema.org','@type':'Dataset',name:'BloodNet public directory statistics',url:getPublicBaseUrl()+'/statistics',description:stats.publicCountingPolicy,dateModified:stats.lastUpdated||undefined,creator:{'@type':'Organization',name:'BloodNet',url:getPublicBaseUrl()},variableMeasured:metrics.map(([name,value])=>({'@type':'PropertyValue',name,value}))})}}/>

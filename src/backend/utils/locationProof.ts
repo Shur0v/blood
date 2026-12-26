@@ -24,6 +24,8 @@ export interface LocationSelectionPayload {
   districtKey?: string;
   districtRestricted?: boolean;
   visitorKey?: string;
+  campaignStaffId?: string;
+  campaignPoint?: { lat: number; lng: number };
 }
 
 interface LocationProofTokenPayload extends LocationSelectionPayload {
@@ -37,14 +39,14 @@ export const signLocationProof = (payload: LocationSelectionPayload): string => 
       ...payload,
     } satisfies LocationProofTokenPayload,
     getSecret(),
-    { expiresIn: '10m' },
+    { expiresIn: payload.campaignStaffId ? '2h' : '10m' },
   );
 };
 
-export const verifyLocationProof = (token: string): LocationProofTokenPayload | null => {
+export const verifyLocationProof = (token: string, campaignStaffId?: string): LocationProofTokenPayload | null => {
   try {
     const decoded = jwt.verify(token, getSecret()) as Partial<LocationProofTokenPayload>;
-    if (decoded.type !== 'location_proof') {
+    if (decoded.type !== 'location_proof' || decoded.campaignStaffId !== campaignStaffId) {
       return null;
     }
     if (!decoded.city || !decoded.country || !decoded.formatted_location || !decoded.provider_place_id) {

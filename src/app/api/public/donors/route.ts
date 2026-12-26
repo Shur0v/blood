@@ -136,12 +136,15 @@ export async function GET(req: Request) {
             u.name ILIKE ${searchLike}
             OR u.location_city ILIKE ${searchLike}
             OR u.location_country ILIKE ${searchLike}
+            OR u.registration_area ILIKE ${searchLike}
+            OR u.location_formatted ILIKE ${searchLike}
             OR u.mobile ILIKE ${searchLike}
             OR EXISTS (
               SELECT 1
               FROM "UserServiceCity" usc
               WHERE usc.user_id = u.id
-                AND (usc.city ILIKE ${searchLike} OR usc.country ILIKE ${searchLike})
+                AND (usc.city ILIKE ${searchLike} OR usc.country ILIKE ${searchLike}
+                  OR usc.neighborhood_name ILIKE ${searchLike} OR usc.formatted_location ILIKE ${searchLike})
             )
           )
         `
@@ -172,7 +175,7 @@ export async function GET(req: Request) {
         `
       : Prisma.empty;
     const serviceCitySearchRank = searchLike
-      ? Prisma.sql`CASE WHEN usc.city ILIKE ${searchLike} OR usc.country ILIKE ${searchLike} THEN 0 ELSE 1 END`
+      ? Prisma.sql`CASE WHEN usc.city ILIKE ${searchLike} OR usc.country ILIKE ${searchLike} OR usc.neighborhood_name ILIKE ${searchLike} THEN 0 ELSE 1 END`
       : Prisma.sql`1::integer`;
     const serviceCityViewerCityRank = normalizedViewerCity
       ? Prisma.sql`CASE WHEN LOWER(usc.city) = LOWER(${normalizedViewerCity}) THEN 0 ELSE 1 END`
@@ -217,7 +220,7 @@ export async function GET(req: Request) {
           COALESCE(sc.city, u.location_city) AS location_city,
           COALESCE(sc.country, u.location_country) AS location_country,
           COALESCE(sc.lat,u.location_lat) AS internal_lat, COALESCE(sc.lng,u.location_lng) AS internal_lng,
-          NULL::text AS internal_area,
+          CASE WHEN sc.id IS NULL THEN u.registration_area ELSE sc.neighborhood_name END AS internal_area,
           u.mobile,
           u.verification_status,
           CASE
@@ -232,9 +235,11 @@ export async function GET(req: Request) {
           1 AS community_rank
         FROM "User" u
         LEFT JOIN LATERAL (
-          SELECT usc.city, usc.country, usc.lat, usc.lng
-          FROM (SELECT city,country,lat,lng,created_at,id FROM "UserServiceCity" WHERE user_id=u.id
-            UNION ALL SELECT u.location_city,u.location_country,u.location_lat,u.location_lng,u.created_at,u.id WHERE ${Boolean(expand)}) usc
+          SELECT usc.city, usc.country, usc.lat, usc.lng, usc.id, usc.neighborhood_name
+          FROM (SELECT city,country,lat,lng,created_at,id,neighborhood_name FROM "UserServiceCity" WHERE user_id=u.id
+            UNION ALL SELECT u.location_city,u.location_country,u.location_lat,u.location_lng,u.created_at,u.id,u.registration_area WHERE ${Boolean(expand)} AND NOT EXISTS (SELECT 1 FROM "UserServiceCity" current_city
+              WHERE current_city.user_id=u.id AND current_city.provider_place_id=u.place_id
+                AND current_city.neighborhood_place_id=u.registration_area_place_id)) usc
           WHERE TRUE
             ${normalizedCountry ? Prisma.sql`AND LOWER(usc.country) = LOWER(${normalizedCountry})` : Prisma.empty}
           ORDER BY
@@ -481,7 +486,9 @@ export async function GET(req: Request) {
                 { location_city: { contains: q, mode: 'insensitive' as const } },
                 { location_country: { contains: q, mode: 'insensitive' as const } },
                 { mobile: { contains: q, mode: 'insensitive' as const } },
-                { ServiceCities: { some: { OR: [{ city: { contains: q, mode: 'insensitive' as const } }, { country: { contains: q, mode: 'insensitive' as const } }] } } },
+                { registration_area: { contains: q, mode: 'insensitive' as const } },
+                { location_formatted: { contains: q, mode: 'insensitive' as const } },
+                { ServiceCities: { some: { OR: [{ city: { contains: q, mode: 'insensitive' as const } }, { country: { contains: q, mode: 'insensitive' as const } }, { neighborhood_name: { contains: q, mode: 'insensitive' as const } }, { formatted_location: { contains: q, mode: 'insensitive' as const } }] } } },
               ],
             }
           : {}),
@@ -533,7 +540,7 @@ export async function GET(req: Request) {
 
       const [users, manualRows, communityRows, userCount, manualCount, communityCount, globalCounts] = await Promise.all([
         prisma.user.findMany({ where: userWhere, orderBy: [{ created_at: 'desc' }, { id: 'desc' }], take: sort==='NEARBY'?undefined:limit + safeOffset + 1,
-          include: { ServiceCities: { where: normalizedCountry ? { country: { equals: normalizedCountry, mode: 'insensitive' } } : undefined, select: { id:true,city:true,country:true,lat:true,lng:true,created_at:true } } } }),
+          include: { ServiceCities: { where: normalizedCountry ? { country: { equals: normalizedCountry, mode: 'insensitive' } } : undefined, select: { id:true,city:true,country:true,lat:true,lng:true,created_at:true,neighborhood_name:true,provider_place_id:true,neighborhood_place_id:true } } } }),
         prisma.manualBloodDonor.findMany({ where: manualWhere, orderBy: [{ created_at: 'desc' },{id:'desc'}], take: sort==='NEARBY'?undefined:limit + safeOffset + 1 }),
         prisma.communityDonor.findMany({ where: communityWhere, orderBy: { created_at: 'desc' }, take: sort==='NEARBY'?undefined:limit + safeOffset + 8 }),
         prisma.user.count({ where: userWhere }),
@@ -543,7 +550,7 @@ export async function GET(req: Request) {
       ]);
 
       const orderContext={sort,viewerCity,viewerCountry,viewerLat,viewerLng,search:q,priorityCountry:expand?selectedCountry:undefined,preferSearch};
-      const locatedUsers=users.map(user=>({...user,discoveryCity:selectServiceCity([...user.ServiceCities,...(expand?[{city:user.location_city,country:user.location_country,lat:user.location_lat,lng:user.location_lng,created_at:user.created_at,id:user.id}]:[])],orderContext)}));
+      const locatedUsers=users.map(user=>({...user,discoveryCity:selectServiceCity([...user.ServiceCities,...(expand&&!user.ServiceCities.some(city=>city.provider_place_id===user.place_id&&city.neighborhood_place_id!==null&&city.neighborhood_place_id===user.registration_area_place_id)?[{city:user.location_city,country:user.location_country,lat:user.location_lat,lng:user.location_lng,created_at:user.created_at,id:user.id,neighborhood_name:user.registration_area}]:[])],orderContext)}));
       const merged = [
         ...locatedUsers.map((u) => ({
           id: u.id,
@@ -551,7 +558,7 @@ export async function GET(req: Request) {
           blood_group: u.blood_group,
           location_city:u.discoveryCity?.city||u.location_city,
           internal_lat:u.discoveryCity?.lat??u.location_lat, internal_lng:u.discoveryCity?.lng??u.location_lng,
-          internal_area: null,
+          internal_area: u.discoveryCity ? u.discoveryCity.neighborhood_name : u.registration_area,
           location_country:u.discoveryCity?.country||u.location_country,
           mobile: u.mobile,
           verification_status: u.verification_status,

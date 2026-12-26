@@ -1,4 +1,7 @@
 import { Prisma } from '@prisma/client';
+import { isCampaignEmail } from '@/src/lib/campaignRegistration';
+import { lockRegistrationIdentity } from './registrationIdentity';
+import { normalizeLoginEmail } from './loginEmails';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { getPrisma } from '../config/db';
 import { AuthService } from './AuthService';
@@ -23,6 +26,33 @@ export async function findCampaignDonor(mobile: string, tx?: Prisma.TransactionC
   `;
   if (donorRows.length > 1) throw new MedicalError('This number has more than one donor listing. Contact BloodNet support to complete registration.', 409);
   return donorRows[0] ? { ...donorRows[0], mobile: phone.number } : null;
+}
+
+export async function findPendingCampaignUser(mobile?: string, tx?: Prisma.TransactionClient) {
+  if (!mobile || !/^\+8801[3-9]\d{8}$/.test(mobile)) return null;
+  const user = await (tx ?? getPrisma()).user.findUnique({ where: { mobile } });
+  return user && isCampaignEmail(user.email) ? user : null;
+}
+
+export async function claimCampaignUser(userId: string, email: string, emailOtp: string, mobile: string, mobileOtp: string) {
+  return getPrisma().$transaction(async tx => {
+    await lockRegistrationIdentity(tx, email, mobile, userId);
+    const pending = await findPendingCampaignUser(mobile, tx);
+    if (!pending || pending.id !== userId) throw new MedicalError('The campaign profile changed. Start verification again.', 409);
+    if (await tx.restrictedIdentity.findFirst({ where: { user_id: userId, is_active: true }, select: { id: true } })) {
+      throw new MedicalError('This account is restricted.', 403);
+    }
+    if (!await codes.consumeOTP(campaignCodeKey(email, emailOtp, mobile, 'user:' + userId), mobileOtp, tx)) {
+      throw new MedicalError('Invalid or expired mobile code.', 401);
+    }
+    if (!await codes.consumeOTP(email, emailOtp, tx)) throw new MedicalError('Invalid or expired email code. Start verification again.', 401);
+    const health = pending.health_data && typeof pending.health_data === 'object' && !Array.isArray(pending.health_data) ? pending.health_data : {};
+    const user = await tx.user.update({ where: { id: userId, email: pending.email }, data: {
+      email: normalizeLoginEmail(email), health_data: { ...health, mobile_verified_at: new Date().toISOString() },
+    } });
+    await tx.authRiskEvent.create({ data: { user_id: userId, event_type: 'CAMPAIGN_DONOR_CLAIMED', reason: 'Donor verified email and mobile ownership.', score_delta: 0 } });
+    return user;
+  });
 }
 
 export function campaignCodeKey(email: string, emailOtp: string, mobile: string, donorId: string) {

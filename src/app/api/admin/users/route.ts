@@ -1,3 +1,4 @@
+import { isCampaignEmail, visibleDonorEmail } from '@/src/lib/campaignRegistration';
 import { withActiveAdmin } from '@/src/backend/utils/activeAdmin';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -91,6 +92,9 @@ async function handleGET(req: Request) {
     const profileMap=new Map(profiles.map(profile=>[profile.user_id,profile])),restrictedIds=new Set(restrictions.map(row=>row.user_id));
     const usersWithFlags = users.map((user) => ({
       ...user,
+      email: visibleDonorEmail(user.email),
+      campaignClaimPending: isCampaignEmail(user.email),
+      campaignRegistered: isCampaignEmail(user.email) || Boolean(user.health_data && typeof user.health_data === 'object' && !Array.isArray(user.health_data) && user.health_data.campaign_registered === true),
       hasActiveOrganPledge: pledgedUserIds.has(user.id),
       publicProfile:{publicPath:profileMap.has(user.id)?`/donors/${profileMap.get(user.id)!.slug}`:null,isPublished:!!(user.is_active_donor&&!restrictedIds.has(user.id)&&profileMap.get(user.id)?.is_published&&profileMap.get(user.id)?.admin_approved_at&&profileMap.get(user.id)?.admin_approved_by)},
     }));

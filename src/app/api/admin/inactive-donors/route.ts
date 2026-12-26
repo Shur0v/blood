@@ -1,3 +1,4 @@
+import { visibleDonorEmail } from '@/src/lib/campaignRegistration';
 import { withActiveAdmin } from '@/src/backend/utils/activeAdmin';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -122,7 +123,7 @@ async function handleGET(req: Request) {
         name: row.name,
         bloodGroup: row.blood_group,
         location: `${row.location_city}, ${row.location_country}`,
-        email: row.email,
+        email: row.email ? visibleDonorEmail(row.email) : row.email,
         reasonCode,
         reasonLabel: reasonLabel(reasonCode),
         lastActive: row.updated_at,

@@ -11,6 +11,8 @@ export async function GET() {
       "Capabilities and practical guidance: /about, /blood, /organ, /guides.",
       "Recorded directory coverage: /countries and /statistics.",
       "Regional editions: /bangladesh, /india, /pakistan, /nepal, /us.",
+      `Registered donors: ${stats.registeredDonors}`,
+      `Active registered donors: ${stats.activeRegisteredDonors}`,
       `Active individual blood donor listings: ${stats.individualBloodListings}`,
       `Community organisation listings: ${stats.communityListings}`,
       `Active blood-directory listings including community organisations: ${stats.totalListingCount}`,

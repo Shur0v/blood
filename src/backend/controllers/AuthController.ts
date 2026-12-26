@@ -19,21 +19,26 @@ import { securityJson, securityRateLimit, securityFailure } from '../utils/secur
 import { assertRegistrationAvailable, lockRegistrationIdentity, RegistrationConflict } from '../services/registrationIdentity';
 import { Prisma } from '@prisma/client';
 import { MedicalError } from '../utils/medicalPrivacy';
-import { campaignCodeKey, findCampaignDonor, sendCampaignMobileCode } from '../services/campaignDonorClaim';
+import { isCampaignEmail } from '@/src/lib/campaignRegistration';
+import { parseCampaignPhone } from '../services/campaignRegistration';
+import { campaignCodeKey, findCampaignDonor, findPendingCampaignUser, claimCampaignUser, sendCampaignMobileCode } from '../services/campaignDonorClaim';
 
 const authService = new AuthService();
 const userRepo = new UserRepository();
 
 // Zod schemas for strict request validation
+const AuthEmail = z.string().trim().email().max(254).refine(email => !isCampaignEmail(email));
 const RequestOtpSchema = z.object({
-  email: z.string().trim().email().max(254),
+  email: AuthEmail,
+  campaignClaim: z.boolean().optional(),
   mode: z.enum(['register', 'login']).optional(),
   mobile: z.string().trim().min(1).max(64).optional(),
   deviceFingerprint: z.string().min(6).max(512).optional(),
 });
 
 const VerifyOtpSchema = z.object({
-  email: z.string().trim().email().max(254),
+  email: AuthEmail,
+  campaignClaim: z.boolean().optional(),
   mode: z.enum(['register', 'login']).optional(),
   otp: z.string().regex(/^\d{6}$/),
   mobileOtp: z.string().regex(/^\d{6}$/).optional(),
@@ -100,15 +105,18 @@ export class AuthController {
         return NextResponse.json({ error: 'Invalid email format provided' }, { status: 400 });
       }
 
-      const { email, deviceFingerprint, mode, mobile } = parsed.data;
+      const { email, deviceFingerprint, mode, mobile, campaignClaim } = parsed.data;
       const fingerprintHash = getFingerprintHash(deviceFingerprint);
       const ipHash = getIpHash(req);
       await securityRateLimit('otp-send-ip',ipHash,60,10*60*1000);
       await securityRateLimit('otp-send-email',email.toLowerCase(),5,10*60*1000);
 
       const existingUser = await userRepo.findByEmail(email);
+      if (campaignClaim && existingUser) throw new RegistrationConflict('email');
       if (mode === 'register' && !existingUser) {
-        await assertRegistrationAvailable(email, mobile);
+        const normalized = mobile ? parseCampaignPhone(mobile)?.number : undefined;
+        const pending = await findPendingCampaignUser(normalized);
+        await assertRegistrationAvailable(email, normalized ?? mobile, getPrisma(), pending?.id);
         if (!mobile) return NextResponse.json({ error: 'Please provide your phone number to register.' }, { status: 400 });
       } else if (mode === 'login' && !existingUser) {
         return NextResponse.json({ error: 'No account was found with this email address. Please register first.', code: 'ACCOUNT_NOT_FOUND' }, { status: 404 });
@@ -165,7 +173,7 @@ export class AuthController {
         return NextResponse.json({ error: 'Invalid payload format' }, { status: 400 });
       }
 
-      const { email, otp, mobileOtp, name, dateOfBirth, mobile, phone, bloodGroup, location, locations, deviceFingerprint, mode } = parsed.data;
+      const { email, otp, mobileOtp, campaignClaim, name, dateOfBirth, mobile, phone, bloodGroup, location, locations, deviceFingerprint, mode } = parsed.data;
       const fingerprintHash = getFingerprintHash(deviceFingerprint);
       const ipHash = getIpHash(req);
       await securityRateLimit('otp-verify-ip',ipHash,100,15*60*1000);
@@ -188,7 +196,7 @@ export class AuthController {
       let registered = false;
 
       if (mode === 'login' && !targetUser) return NextResponse.json({ error: 'No account was found with this email address. Please register first.', code: 'ACCOUNT_NOT_FOUND' }, { status: 404 });
-      if (targetUser && mobileOtp) throw new RegistrationConflict('email');
+      if (targetUser && (mobileOtp || campaignClaim)) throw new RegistrationConflict('email');
 
       const identityBlocked = await ensureNotRestricted({
         userId: targetUser?.id,
@@ -207,14 +215,30 @@ export class AuthController {
         return NextResponse.json({ error: 'This account or identity is restricted.' }, { status: 403 });
       }
 
-      if (!targetUser) {
-        const phoneValidation = phone ? validateStructuredPhone(phone) : null;
-        if (phone && !phoneValidation?.ok) {
-          return NextResponse.json({ error: phoneValidation.error }, { status: 400 });
+      const phoneValidation = !targetUser && phone ? validateStructuredPhone(phone) : null;
+      if (phoneValidation && !phoneValidation.ok) {
+        return NextResponse.json({ error: phoneValidation.error }, { status: 400 });
+      }
+      const normalizedMobile = phoneValidation?.ok ? phoneValidation.normalized.full_phone_number : mobile;
+      const claimMobile = !targetUser && mode === 'register' && normalizedMobile ? parseCampaignPhone(normalizedMobile)?.number : undefined;
+      const pending = await findPendingCampaignUser(claimMobile);
+      if (pending) {
+        if ((await ensureNotRestricted({ userId: pending.id, fingerprintHash, ipHash })).blocked) {
+          throw new MedicalError('This account or identity is restricted.', 403);
         }
-        const normalizedMobile = phoneValidation?.ok
-          ? phoneValidation.normalized.full_phone_number
-          : mobile;
+        const codeKey = campaignCodeKey(email, otp, pending.mobile, 'user:' + pending.id);
+        if (!mobileOtp) {
+          await sendCampaignMobileCode(codeKey, pending.mobile, ipHash);
+          return NextResponse.json({ code: 'MOBILE_OTP_REQUIRED', message: 'Enter the code sent to your mobile number.' }, { status: 202, headers: { 'Cache-Control': 'private, no-store' } });
+        }
+        await securityRateLimit('campaign-sms-verify-mobile', pending.mobile, 8, 15 * 60_000);
+        targetUser = await claimCampaignUser(pending.id, email, otp, pending.mobile, mobileOtp);
+        registered = true;
+      } else if (campaignClaim) {
+        throw new MedicalError('No campaign profile is waiting to be claimed for this number. Check your number or contact BloodNet.', 409);
+      }
+
+      if (!targetUser) {
         await assertRegistrationAvailable(email, normalizedMobile);
 
         // Complete registration if payload contains everything
@@ -411,6 +435,7 @@ export class AuthController {
         });
       }
 
+      if (!targetUser) throw new MedicalError('Account could not be authenticated.', 401);
       // New accounts consume their codes in the account transaction. Existing sign-ins consume the email code here.
       if (!registered && !await getPrisma().$transaction(async tx=>{await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`registration-email:${normalizeLoginEmail(email)}`},0))`;const current=await findLoginUser(email,tx);return current?.id===targetUser!.id&&await authService.consumeOTP(email,otp,tx);})) return NextResponse.json({ error: 'Invalid or expired OTP code' }, { status: 401 });
       // Mint Custom JWT Token

@@ -1,3 +1,4 @@
+import { visibleDonorEmail } from '@/src/lib/campaignRegistration';
 import { withActiveAdmin } from '@/src/backend/utils/activeAdmin';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -54,7 +55,7 @@ async function handleGET(req: Request) {
     id: row.id,
     userId: row.user_id,
     userName: row.User?.name || 'Unknown',
-    userEmail: row.User?.email || 'N/A',
+    userEmail: (row.User && visibleDonorEmail(row.User.email)) || 'N/A',
     eventType: row.event_type,
     reason: row.reason,
     scoreDelta: row.score_delta,

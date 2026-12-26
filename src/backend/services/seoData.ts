@@ -260,19 +260,21 @@ export const getRelatedBloodGroups = (current: BloodGroup) => BLOOD_GROUPS.filte
 // Share one snapshot across the layout and regional page in this render only.
 export const getPublicBotStats = cache(async () => {
   const prisma = getPrisma();
-  const [counts, locations, manualOrganDonors, activePledges, verifiedOrganRequests] = await Promise.all([
+  const [counts, locations, manualOrganDonors, activePledges, verifiedOrganRequests, registeredDonors] = await Promise.all([
     getActiveBloodDonorCounts(), getDonorLocations(), prisma.manualOrganDonor.count(),
     prisma.organPledge.count({where:{is_active:true,User:{is_active_donor:true}}}),
-    prisma.organRequest.count({where:{status:'VERIFIED'}}),
+    prisma.organRequest.count({where:{status:'VERIFIED'}}), prisma.user.count(),
   ]);
   return {
-    schemaVersion:5,
+    schemaVersion:6, registeredDonors, activeRegisteredDonors:counts.registered,
     individualBloodListings:counts.registered+counts.manual, communityListings:counts.community,
     activeBloodDonors:counts.registered+counts.manual, totalListingCount:counts.total,
     organDonorEntries:manualOrganDonors+activePledges, verifiedOrganRequests,
     activeCountries:new Set(locations.map(row=>row.country.toLowerCase())).size, activeCities:locations.length,
     sourceDefinitions:BLOOD_DONOR_SOURCES,
     countDefinitions:{
+      registeredDonors:'BloodNet user profiles, including staff-enrolled campaign donors. This count does not measure phone verification.',
+      activeRegisteredDonors:'Registered donors whose availability is switched on.',
       individualBloodListings:'Individual blood donor listings marked active, including registered donors and imported individual records. Account holders can turn off availability to remove their account from this count.',
       communityListings:'Active community or organisation listings.',
       totalListingCount:'Active individual blood donor and community listings, counted once per source record.',

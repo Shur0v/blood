@@ -1,3 +1,4 @@
+import {isCampaignEmail} from '@/src/lib/campaignRegistration';
 import {Prisma} from '@prisma/client';
 import {getPrisma} from '../config/db';
 import {MedicalError} from '../utils/medicalPrivacy';
@@ -5,15 +6,18 @@ export const normalizeLoginEmail=(value:string)=>value.trim().toLowerCase();
 export type EmailDatabase=Pick<Prisma.TransactionClient,'user'|'userLoginEmail'>;
 export async function findLoginUser(email:string,db:EmailDatabase=getPrisma()) {
   const normalized=normalizeLoginEmail(email);
+  if(isCampaignEmail(normalized)) return null;
   const primary=await db.user.findMany({where:{email:{equals:normalized,mode:'insensitive'}},take:2,orderBy:[{created_at:'asc'},{id:'asc'}]});
   const alias=await db.userLoginEmail.findUnique({where:{email:normalized},include:{User:true}});
   const owners=new Set([...primary.map(u=>u.id),...(alias?[alias.user_id]:[])]);
   if(owners.size>1)throw new MedicalError('This email is linked to conflicting accounts. Please contact support.',409);
-  return primary[0]||alias?.User||null;
+  const user=primary[0]||alias?.User||null;
+  return user&&!isCampaignEmail(user.email)?user:null;
 }
 export async function listLoginEmails(userId:string,db:EmailDatabase=getPrisma()) {
   const user=await db.user.findUnique({where:{id:userId},select:{email:true}});
   if(!user)throw new MedicalError('User not found.',404);
+  if(isCampaignEmail(user.email))return {primaryEmail:'',emails:[]};
   const aliases=await db.userLoginEmail.findMany({where:{user_id:userId},orderBy:{created_at:'asc'}});
   return {primaryEmail:user.email,emails:[{email:user.email,primary:true},...aliases.map(row=>({email:row.email,primary:false}))]};
 }
@@ -22,6 +26,7 @@ export async function changeLoginEmailsInTransaction(tx:Prisma.TransactionClient
   const email=normalizeLoginEmail(change.email);
   await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`login-emails-user:${userId}`},0))`;
   const before=await listLoginEmails(userId,tx);
+  if(!before.primaryEmail||isCampaignEmail(email))throw new MedicalError('The donor must verify their account before managing login emails.',409);
   for(const key of [...new Set([...before.emails.map(row=>normalizeLoginEmail(row.email)),email])].sort())await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${`registration-email:${key}`},0))`;
   const owner=await findLoginUser(email,tx);
   if(owner&&owner.id!==userId)throw new MedicalError('This email address already belongs to another account.',409);

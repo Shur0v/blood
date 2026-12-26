@@ -1,3 +1,4 @@
+import { isCampaignEmail } from '@/src/lib/campaignRegistration';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import {readMaintenance} from '@/src/lib/maintenanceState.server';
 import { z } from 'zod';
@@ -48,9 +49,9 @@ export async function acceptPrescription(source: string, input: unknown, clinica
   }
   try {
     return await prisma.$transaction(async (tx) => {
-      const users = await tx.$queryRaw<Array<{ id: string }>>`SELECT id FROM "User" WHERE profile_code = ${details.patientProfileId} FOR UPDATE`;
+      const users = await tx.$queryRaw<Array<{ id: string; email: string }>>`SELECT id,email FROM "User" WHERE profile_code = ${details.patientProfileId} FOR UPDATE`;
       const user = users[0];
-      if (!user) throw new MedicalError('No registered patient has this active profile ID.', 404);
+      if (!user || isCampaignEmail(user.email)) throw new MedicalError('No registered patient has this active profile ID.', 404);
       if (clinical && await clinical.authorize(tx) !== user.id) throw new MedicalError('The patient ID does not match this visit.', 409);
       if (details.correctsPrescriptionId) {
         const earlier = clinical && await tx.prescription.findFirst({ where: { id: details.correctsPrescriptionId,
@@ -108,6 +109,7 @@ export async function deliverPrescriptionEmail(id: string) {
     link.searchParams.set('profile', '1');
     link.hash = `prescription-${id}`;
     if(readMaintenance().enabled){await prisma.prescription.update({where:{id},data:{email_status:'PENDING',email_locked_until:null}});return;}
+    if (isCampaignEmail(record.User.email)) throw new Error('Donor claim required.');
     await transporter.sendMail({ from: `"BloodNet" <${process.env.SMTP_USER}>`, to: record.User.email,
       subject: 'Your prescription is available in BloodNet', messageId: `<prescription-${id}@bloodnet.live>`,
       text: `Sign in to BloodNet to download your prescription: ${link.href}`,

@@ -1,7 +1,7 @@
 export const BLOOD_DONOR_SOURCES = {
   REGISTERED: {
     label: 'Registered donor',
-    description: 'A donor with a BloodNet account. This includes donors who complete registration by claiming an existing directory record.',
+    description: 'A donor with a BloodNet user profile, including campaign registrations. A campaign donor can verify their mobile number and claim the same profile.',
   },
   MANUAL: {
     label: 'Individual directory record',

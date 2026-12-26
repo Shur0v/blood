@@ -1,4 +1,5 @@
 import {ADMIN_WORKSPACE} from './adminNotifications';
+import {CAMPAIGN_PORTAL} from './campaignRegistration';
 export type GuideStatus='implemented'|'configuration-dependent'|'planned'|'legacy/inactive';
 export type GuideStep={id:string;title:string;summary:string;action:string;checks:string[];result:string;warning?:string};
 export type GuideFlow={id:string;chapter:string;title:string;intro:string;status:GuideStatus;href:string;steps:GuideStep[];sources:string[]};
@@ -85,6 +86,10 @@ flow('admin-users','Administration','Users, emails, inactivity and verification'
  ['Apply deliberate changes','Use account-specific tools for supported identity, health, organ, public-profile and email changes. Email alias/primary changes are audited. Avoid duplicate accounts when the intention is to correct an identity.'],
  ['Review verification evidence','Verification uploads move through pending, approved or rejected review. Open the protected evidence only when authorized and record an appropriate decision. A verification label is not a blanket promise of medical suitability.'],
  ['Interpret regional totals','Regional reports and dashboard totals use their stated source definitions. Reconcile registered accounts with manual/community sources instead of treating every directory row as a registered person.']]),
+flow('campaign-registration','Administration','Campaign donor registration','Register consenting Bangladesh campaign donors in the User table using the same directory and availability rules as other accounts.',CAMPAIGN_PORTAL,['src/lib/campaignRegistration.ts','src/components/campaign/CampaignWorkspace.tsx','src/components/campaign/CampaignClaimForm.tsx','src/backend/scripts/provisionCampaignStaff.ts','src/backend/utils/campaignStaff.ts'],[
+ ['Prepare access','Provision a named Campaign Staff ID with the campaign staff provisioning command. Give the operator the private workspace link and password. The role can upload campaign donors.'],
+ ['Review a batch','Enter or paste up to 1,000 rows. Check the full locality in the picker and resolve duplicates. Confirm that staff called the donor and received permission to publish with availability on.'],
+ ['Confirm account access','A donor claims the existing account at /claim-donor by verifying their email and mobile. Confirm the production mobile OTP provider before using this workflow with a live campaign.']],'configuration-dependent'),
 flow('manual','Administration','Manual donors, community entries and imports','Imported entries are directory sources, not newly registered accounts.','manual-blood-donor',['src/app/api/admin/manual-blood-donors/route.ts','src/app/api/admin/community-donors/route.ts','src/app/api/admin/manual-organ-donors/route.ts'],[
  ['Choose the source category','Manual blood donors, manual organ donors and community organisations have different data models and forms. Use accurate country, city, category and source information.'],
  ['Check identity and consent','Review required fields, telephone identity, existing duplicates, consent and any verification claims before saving. A checked consent field represents a real permission decision.'],

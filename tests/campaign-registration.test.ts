@@ -1,0 +1,160 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { after, before, test } from 'node:test';
+import bcrypt from 'bcryptjs';
+import { Client } from 'pg';
+import { CAMPAIGN_COOKIE, CAMPAIGN_ROLE, isCampaignEmail, readCampaignTable } from '../src/lib/campaignRegistration';
+import { getPrisma } from '../src/backend/config/db';
+import { AuthService } from '../src/backend/services/AuthService';
+import { signLocationProof } from '../src/backend/utils/locationProof';
+import { findLoginUser } from '../src/backend/services/loginEmails';
+import { getPublicBotStats } from '../src/backend/services/seoData';
+import { parseCampaignPhone, parseCampaignDonation } from '../src/backend/services/campaignRegistration';
+import { POST as publish } from '../src/app/api/campaign/donors/route';
+import { POST as campaignLogin } from '../src/app/api/campaign/session/route';
+import { GET as listUsers } from '../src/app/api/admin/users/route';
+import { GET as donors } from '../src/app/api/public/donors/route';
+import { staffCredentialVersion } from '../src/backend/utils/staffCredential';
+import { signToken } from '../src/backend/utils/jwt';
+
+const fixture = process.env.TEST_CAMPAIGN_DATABASE_URL;
+const staffId = randomUUID();
+const adminId = randomUUID();
+const staffPassword = 'fixture-campaign-password-681';
+let staffCookie = '';
+let adminCookie = '';
+let connection: Client | undefined;
+const call = (path: string, body?: object, cookie = '') => new Request('http://localhost' + path, {
+  method: body ? 'POST' : 'GET',
+  headers: { 'Content-Type': 'application/json', cookie, origin: 'http://localhost' },
+  body: body && JSON.stringify(body),
+});
+
+before(async () => {
+  if (!fixture) return;
+  const target = new URL(fixture);
+  assert.equal(target.hostname, '127.0.0.1');
+  assert.equal(target.port, '55627');
+  assert.ok(['/bloodnet_campaign_test', '/bloodnet_campaign_test_2'].includes(target.pathname));
+  Object.assign(process.env, {
+    DATABASE_URL: fixture,
+    JWT_SECRET: 'synthetic-test-secret-for-campaign-only-606',
+    SMTP_HOST: 'smtp.example.invalid', SMTP_USER: 'bloodnet@example.invalid', SMTP_PASS: 'fixture',
+    GEOAPIFY_API_KEY: 'fixture', CAMPAIGN_SMS_GATEWAY_URL: 'https://sms.example.invalid/send',
+    CAMPAIGN_SMS_GATEWAY_TOKEN: 'fixture',
+  });
+  connection = new Client({ connectionString: fixture });
+  await connection.connect();
+  assert.equal((await connection.query("SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public'")).rows[0].n, 0);
+  for (const entry of readdirSync('prisma/migrations', { withFileTypes: true }).filter(row => row.isDirectory()).sort((a,b) => a.name.localeCompare(b.name))) {
+    await connection.query(readFileSync('prisma/migrations/' + entry.name + '/migration.sql', 'utf8'));
+  }
+  const password = await bcrypt.hash(staffPassword, 12);
+  await getPrisma().adminUser.createMany({ data: [
+    { id: staffId, admin_id: 'fixture-campaign', password, role: CAMPAIGN_ROLE },
+    { id: adminId, admin_id: 'fixture-admin', password, role: 'ADMIN' },
+  ] });
+  adminCookie = 'bloodnet_session=' + signToken({ user_id: adminId, role: 'ADMIN', credential_version: staffCredentialVersion(adminId,password) });
+});
+after(async () => {
+  if (!connection) return;
+  await getPrisma().$disconnect();
+  await connection.end();
+});
+
+test('campaign CSV preserves Bangla names, quoted locality and local phone digits', () => {
+  const rows = readCampaignTable('Name,Mobile,Blood Group,Location,Last Donation,Email\r\nশাপলা,০১৭৭০০০০০০০,O+,"Village, Cumilla, Bangladesh",2025-02-03,');
+  assert.equal(rows[0].name, 'শাপলা');
+  assert.equal(rows[0].location, 'Village, Cumilla, Bangladesh');
+  assert.equal(parseCampaignPhone(rows[0].mobile)?.number, '+8801770000000');
+  assert.equal(parseCampaignDonation('২০২৫-০২-০৩', '2025-02-04')?.toISOString(), '2025-02-03T00:00:00.000Z');
+  assert.equal(parseCampaignDonation('2025-02-30', '2025-03-01'), undefined);
+  assert.throws(() => readCampaignTable('Name,Phone,O+,"Unclosed'));
+  assert.throws(() => readCampaignTable(Array(1001).fill('N,01770000000,O+,Cumilla').join('\n')));
+});
+
+test('campaign access, 1,000 User rows, masked email, precise search and same-record OTP claim', { skip: !fixture, timeout: 180_000 }, async () => {
+  const auth = await campaignLogin(call('/api/campaign/session', { adminId: 'fixture-campaign', password: staffPassword }));
+  assert.equal(auth.status, 200);
+  const cookie = auth.headers.get('set-cookie')!;
+  assert.match(cookie, /HttpOnly/i);
+  assert.match(cookie, /SameSite=strict/i);
+  staffCookie = cookie.split(';')[0];
+  assert.ok(staffCookie.startsWith(CAMPAIGN_COOKIE + '='));
+  assert.equal((await listUsers(call('/api/admin/users', undefined, staffCookie.replace(CAMPAIGN_COOKIE, 'bloodnet_session')))).status, 401);
+  const batch = randomUUID();
+  const token = signLocationProof({
+    campaignStaffId: staffId, country: 'Bangladesh', city: 'Cumilla', formatted_location: 'Fixture Village, Cumilla, Bangladesh',
+    provider_place_id: 'fixture-cumilla', latitude: 23.46, longitude: 91.18,
+    registrationArea: { name: 'Fixture Village', placeId: 'fixture-cumilla-village' },
+    campaignPoint: { lat: 23.44, lng: 91.17 },
+  });
+  const rows = Array.from({ length: 1000 }, (_, i) => ({
+    name: i ? 'Campaign ' + i : 'শাপলা', mobile: '01770000' + String(i).padStart(3, '0'),
+    bloodGroup: 'O+', lastDonation: '2025-02-03', email: '', token,
+  }));
+  assert.equal((await publish(call('/api/campaign/donors', { batch, rows: [rows[0]], staffConfirmed: true }))).status, 401);
+  assert.equal((await publish(call('/api/campaign/donors', { batch, rows: [...rows,rows[0]], staffConfirmed: true }, staffCookie))).status, 400);
+  for (let start = 0; start < rows.length; start += 40) {
+    const result = await publish(call('/api/campaign/donors', { batch, rows: rows.slice(start,start+40), staffConfirmed: true }, staffCookie));
+    assert.equal(result.status, 200);
+    const payload = await result.json();
+    assert.ok(payload.results.every((entry: {status:string}) => entry.status === 'created'), JSON.stringify(payload.results.filter((entry: {status:string}) => entry.status !== 'created')));
+  }
+  const db = getPrisma();
+  assert.equal(await db.user.count(), 1000);
+  const pending = await db.user.findUniqueOrThrow({ where: { mobile: '+8801770000000' }, include: { ServiceCities: true } });
+  assert.ok(isCampaignEmail(pending.email));
+  assert.equal(await findLoginUser(pending.email), null);
+  assert.equal(pending.is_active_donor, true);
+  assert.equal(pending.ServiceCities[0].neighborhood_place_id, 'fixture-cumilla-village');
+  assert.equal(pending.ServiceCities[0].lat, 23.44);
+  assert.equal(pending.last_donation_date?.toISOString(), '2025-02-03T00:00:00.000Z');
+  const list = await (await listUsers(call('/api/admin/users?search=শাপলা', undefined, adminCookie))).json();
+  assert.equal(list.data[0].id, pending.id);
+  assert.equal(list.data[0].email, '');
+  assert.equal(list.data[0].campaignClaimPending, true);
+  const directory = await (await donors(call('/api/public/donors?bloodGroup=O%2B&country=Bangladesh&search=Fixture%20Village'))).json();
+  assert.equal(directory.data[0].source_type, 'REGISTERED');
+  assert.equal(directory.data[0].internal_lat, undefined);
+  assert.equal((await getPublicBotStats()).registeredDonors, 1000);
+
+  const { AuthController } = await import('../src/backend/controllers/AuthController');
+  const codes = new AuthService();
+  const email = 'CampaignOwner@example.invalid';
+  const otp = '321654';
+  const claim = { email, otp, mobile: '01770000000', mode: 'register', campaignClaim: true };
+  const realFetch = globalThis.fetch;
+  let code = '';
+  globalThis.fetch = async (_input, init) => {
+    const message = JSON.parse(String(init?.body));
+    assert.equal(message.to, pending.mobile);
+    code = message.message.match(/\b\d{6}\b/)?.[0] || '';
+    return Response.json({ accepted: true });
+  };
+  try {
+    await codes.storeOTP(email, otp);
+    const first = await AuthController.verifyOtp(call('/api/auth/otp/verify', claim));
+    assert.equal(first.status, 202);
+    assert.match(code, /^\d{6}$/);
+    const wrong = code === '111111' ? '111112' : '111111';
+    assert.equal((await AuthController.verifyOtp(call('/api/auth/otp/verify', { ...claim, mobileOtp: wrong }))).status, 401);
+    const result = await AuthController.verifyOtp(call('/api/auth/otp/verify', { ...claim, mobileOtp: code }));
+    assert.equal(result.status, 200, JSON.stringify(await result.clone().json()));
+    assert.equal((await result.json()).user.id, pending.id);
+    assert.equal((await AuthController.verifyOtp(call('/api/auth/otp/verify', { ...claim, mobileOtp: code }))).status, 401);
+  } finally { globalThis.fetch = realFetch; }
+  const claimed = await db.user.findUniqueOrThrow({ where: { id: pending.id } });
+  assert.equal(claimed.email, email.toLowerCase());
+  assert.equal(claimed.verification_status, 'UNVERIFIED');
+  assert.equal(claimed.registration_area_place_id, pending.registration_area_place_id);
+  assert.equal(claimed.last_donation_date?.toISOString(), pending.last_donation_date?.toISOString());
+  await db.user.update({ where: { id: pending.id }, data: { is_active_donor: false } });
+  const repeated = await (await publish(call('/api/campaign/donors', { batch, rows: [rows[0]], staffConfirmed: true }, staffCookie))).json();
+  assert.equal(repeated.results[0].status, 'duplicate');
+  assert.equal((await db.user.findUniqueOrThrow({ where: { id: pending.id } })).is_active_donor, false);
+  const stats = await getPublicBotStats();
+  assert.equal(stats.registeredDonors, 1000);
+  assert.equal(stats.activeRegisteredDonors, 999);
+});

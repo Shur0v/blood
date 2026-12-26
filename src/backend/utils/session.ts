@@ -1,4 +1,5 @@
 import { verifyToken, type JwtPayload } from './jwt';
+import { CAMPAIGN_ROLE } from '@/src/lib/campaignRegistration';
 
 export const SESSION_COOKIE = 'bloodnet_session';
 export const ADMIN_ROLES = ['ADMIN', 'MANAGER'] as const;
@@ -19,6 +20,8 @@ const extractCookies = (cookieHeader: string | null): Record<string, string> => 
   }, {});
 };
 
+export const readRequestCookie = (req: Request, name: string) => extractCookies(req.headers.get('cookie'))[name] || null;
+
 export const extractTokenFromRequest = (req: Request): string | null => {
   const authHeader = req.headers.get('authorization');
   if (authHeader?.startsWith('Bearer ')) {
@@ -28,8 +31,7 @@ export const extractTokenFromRequest = (req: Request): string | null => {
     }
   }
 
-  const cookies = extractCookies(req.headers.get('cookie'));
-  return cookies[SESSION_COOKIE] || null;
+  return readRequestCookie(req, SESSION_COOKIE);
 };
 
 export const getSessionFromRequest = (req: Request): JwtPayload | null => {
@@ -37,7 +39,8 @@ export const getSessionFromRequest = (req: Request): JwtPayload | null => {
   if (!token) {
     return null;
   }
-  return verifyToken(token);
+  const session = verifyToken(token);
+  return session?.role === CAMPAIGN_ROLE ? null : session;
 };
 
 export const hasRequiredRole = (session: JwtPayload, allowedRoles: readonly string[]): boolean => {

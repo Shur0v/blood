@@ -22,6 +22,7 @@ const BLOCKED_PREFIXES = [
   "/api",
   "/login",
   "/register",
+  "/claim-donor",
   "/user",
   "/account",
   "/settings",

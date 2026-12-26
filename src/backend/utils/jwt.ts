@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { CAMPAIGN_ROLE } from '@/src/lib/campaignRegistration';
 
 let cachedSecret: string | null = null;
 
@@ -39,7 +40,7 @@ export const signToken = (payload: JwtPayload): string => {
 export const verifyToken = (token: string): JwtPayload | null => {
   try {
     const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] });
-    if (typeof decoded !== 'object' || typeof decoded.user_id !== 'string' || !decoded.user_id || !['USER','ADMIN','MANAGER'].includes(decoded.role) || typeof decoded.exp !== 'number' || typeof decoded.iat !== 'number') return null;
+    if (typeof decoded !== 'object' || typeof decoded.user_id !== 'string' || !decoded.user_id || !['USER','ADMIN','MANAGER',CAMPAIGN_ROLE].includes(decoded.role) || typeof decoded.exp !== 'number' || typeof decoded.iat !== 'number') return null;
     // Also bound old privileged cookies minted before the shorter lifetime.
     if (decoded.role !== 'USER' && Date.now()/1000 - decoded.iat > 8*60*60) return null;
     return { user_id: decoded.user_id, role: decoded.role, ...(typeof decoded.credential_version === 'string' ? {credential_version:decoded.credential_version} : {}) };

@@ -771,6 +771,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode="reg
                 >
                   {authMode === "register" ? "Already have an account? Login" : "Need a new account? Register"}
                 </button>
+                <a href="/claim-donor" className="block text-center text-xs font-bold text-rose-800 underline">Claim a campaign donor profile</a>
                 </form>
               ) : (
                 <div className="space-y-8 pb-4">

@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { isCampaignEmail } from '@/src/lib/campaignRegistration';
 import { getAppEnv } from '@/src/backend/config/env';
 
 const env = getAppEnv();
@@ -24,6 +25,7 @@ export const transporter = nodemailer.createTransport({
  * @param otp - 6 digit generated code
  */
 export const sendOtpEmail = async (toEmail: string, otp: string) => {
+  if (isCampaignEmail(toEmail)) return false;
   try {
     await transporter.sendMail({
       from: `"BloodNet Admin" <${env.SMTP_USER}>`,

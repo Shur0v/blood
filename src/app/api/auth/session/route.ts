@@ -1,3 +1,4 @@
+import { isCampaignEmail } from '@/src/lib/campaignRegistration';
 import { NextResponse } from 'next/server';
 import { UserRepository } from '@/src/backend/repositories/UserRepository';
 import { getPrisma } from '@/src/backend/config/db';
@@ -45,7 +46,7 @@ export async function GET(req: Request) {
   }
 
   const user = await userRepo.findById(session.user_id);
-  if (!user) {
+  if (!user || isCampaignEmail(user.email)) {
     return NextResponse.json({ authenticated: false }, { status: 401, headers: noStoreHeaders });
   }
 

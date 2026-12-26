@@ -1,3 +1,4 @@
+import { CAMPAIGN_COOKIE, CAMPAIGN_ROLE } from '@/src/lib/campaignRegistration';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
@@ -16,7 +17,7 @@ const LoginSchema = z.object({
 
 const looksHashed = (value: string): boolean => value.startsWith('$2a$') || value.startsWith('$2b$') || value.startsWith('$2y$');
 
-export function staffLogin(expectedRole:'ADMIN'|'MANAGER') { return async function POST(req: Request) {
+export function staffLogin(expectedRole:'ADMIN'|'MANAGER'|typeof CAMPAIGN_ROLE) { return async function POST(req: Request) {
   try {
     const body = await securityJson(req,8192);
     const parsed = LoginSchema.safeParse(body);
@@ -33,7 +34,8 @@ export function staffLogin(expectedRole:'ADMIN'|'MANAGER') { return async functi
       where: { admin_id: adminId },
     });
 
-    if (!adminUser || adminUser.role !== expectedRole) {
+    const campaign = expectedRole === CAMPAIGN_ROLE;
+    if (!adminUser || adminUser.role !== expectedRole || (campaign && !looksHashed(adminUser.password))) {
       return NextResponse.json({ success: false, message: 'Invalid credentials.' }, { status: 401 });
     }
 
@@ -62,14 +64,15 @@ export function staffLogin(expectedRole:'ADMIN'|'MANAGER') { return async functi
       },
     });
 
+    response.headers.set('Cache-Control', 'private, no-store');
     response.cookies.set({
-      name: 'bloodnet_session',
+      name: campaign ? CAMPAIGN_COOKIE : 'bloodnet_session',
       value: token,
       httpOnly: true,
       path: '/',
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      domain: resolveSessionCookieDomain(),
+      sameSite: campaign ? 'strict' : 'lax',
+      domain: campaign ? undefined : resolveSessionCookieDomain(),
       maxAge: 8 * 60 * 60,
     });
 
