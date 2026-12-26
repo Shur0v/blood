@@ -12,6 +12,6 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default function BloodIndexPage() {
-  return <main><Hero contentOverride={{heading:"Find blood donors by group and location",description:"Search recorded local entries first, then explore broader suggestions while keeping your selected blood group. Confirm availability and collection arrangements directly."}}/><section className="mx-auto max-w-7xl px-4 pb-24"><DonorLocationDirectory limit={24}/><ServiceInvitation context="donor"/></section></main>;
+  return <main><Hero contentOverride={{heading:"Find blood donors by group and location",description:"Search recorded local entries first, then explore broader suggestions while keeping your selected blood group. Confirm availability and collection arrangements directly."}}/><section className="mx-auto max-w-7xl px-4 pb-24"><a href="/emergency-blood-help" className="mb-7 inline-block font-semibold text-rose-800 underline">Urgent blood request? Search by hospital area and blood group</a><DonorLocationDirectory limit={24}/><ServiceInvitation context="donor"/></section></main>;
 }
 

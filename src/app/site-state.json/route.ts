@@ -13,6 +13,13 @@ export async function GET() {
         url: getPublicBaseUrl(),
         description:
           "Free global blood donor, organ donor, and patient connection platform.",
+        urgentBloodHelp: {
+          url: getPublicBaseUrl() + "/emergency-blood-help",
+          purpose: "Free volunteer directory search by country, city, area and hospital-requested blood group.",
+          safety: "Contact the hospital or local emergency services first. Do not delay care for a reply.",
+          limitations: "Listings do not confirm availability, blood stock, eligibility or compatibility.",
+          locations: getPublicBaseUrl() + "/coverage.json",
+        },
         dataPolicy:
           publicNetwork.publicCountingPolicy,
         references: {
@@ -22,6 +29,7 @@ export async function GET() {
           placeCountsAndListings: "/coverage.json",
           currentStatistics: "/statistics",
           directory: "/blood",
+          urgentBloodSearch: "/emergency-blood-help",
           coordinationGuide: "/guides/coordinate-an-urgent-blood-request",
           privateRecordsGuide: "/guides/protect-medical-records",
         },

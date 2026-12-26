@@ -10,7 +10,7 @@ export const buildMedicalOrganizationSchema = () => ({
   url: baseUrl,
   logo: `${baseUrl}/favicon.png`,
   description:
-    "BloodNet is a blood and organ donor discovery platform for emergency matching, location based donor search, and safety-first coordination.",
+    "BloodNet is a free directory of blood donor listings and organ donation pledges. Families can search by location and blood group after contacting the hospital.",
   areaServed: 'Worldwide',
   knowsAbout: ['Blood donor discovery', 'Voluntary donation', 'Organ donation pledges'],
 });
@@ -19,7 +19,7 @@ export const buildServiceSchema = () => ({
   "@context": "https://schema.org",
   "@type": "Service",
   "@id": `${baseUrl}#donor-search-service`,
-  name: "Emergency Blood And Organ Donor Search",
+  name: "BloodNet volunteer donor directory",
   provider: {
     "@id": `${baseUrl}#medical-org`,
   },

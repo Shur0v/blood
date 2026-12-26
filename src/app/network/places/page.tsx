@@ -35,6 +35,7 @@ export default async function Places(){
           {[[countries.length,'Countries'],[parentLocations,'Parent locations'],[nestedAreas,'Nested areas']].map(([n,label])=><div key={label}><dt className="text-sm text-slate-300">{label}</dt><dd className="mt-1 text-4xl font-semibold tabular-nums">{n}</dd></div>)}
         </dl>
       </header>
+      <p className="mt-5 text-sm font-semibold"><Link href="/emergency-blood-help" className="text-rose-800 underline">Need blood urgently? Find a donor directory near the hospital</Link></p>
       <p className="my-6 max-w-4xl text-sm leading-7 text-slate-600">{placePolicy} <Link href="/statistics" className="underline">See listing totals</Link></p>
       <h2 className="text-xl font-semibold">Place types recorded worldwide</h2>
       <dl className="mb-7 mt-3 flex flex-wrap gap-2">{Object.entries(types).sort().map(([type,n])=><div className="flex gap-2 rounded-lg bg-white px-3 py-2 text-sm capitalize" key={type}><dt>{type}</dt><dd className="font-bold text-rose-800">{n}</dd></div>)}</dl>

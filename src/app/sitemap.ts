@@ -79,7 +79,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/register-donor`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${baseUrl}/request-blood`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${baseUrl}/request-organ`, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${baseUrl}/emergency-blood-help`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${baseUrl}/emergency-blood-help`, changeFrequency: 'daily', priority: 0.85 },
     { url: `${baseUrl}/statistics`, changeFrequency: 'daily', priority: 0.7 },
     { url: `${baseUrl}/countries`, changeFrequency: 'daily', priority: 0.7 },
     { url: `${baseUrl}/guides`, changeFrequency: 'monthly', priority: 0.8 },
@@ -124,7 +124,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const cityRoutes = buildCityRoutes(baseUrl, cityRows);
     const regionalDates=await getRegionalPublicationDates();
-    const directoryPaths=new Set(['/network','/network/places','/statistics','/cities','/countries','/blood','/global-search-entry']);
+    const directoryPaths=new Set(['/network','/network/places','/statistics','/cities','/countries','/blood','/emergency-blood-help','/global-search-entry']);
     for(const route of staticRoutes){
       const path=new URL(route.url).pathname;
       const region=REGIONS.find(r=>'/'+r.slug===path);

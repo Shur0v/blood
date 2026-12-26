@@ -6,6 +6,15 @@ Regional editions: /bangladesh, /india, /pakistan, /nepal, /us. For recorded cov
 
 Signed-in patients can store reports and prescriptions in a private timeline. The verified clinician integration is planned for Bangladesh first, for existing in-person visits. Public coverage describes the donor directory. Clinical access and appointment booking are separate capabilities.
 
+## Urgent blood requests
+
+- [Find blood donors near the hospital](https://bloodnet.live/emergency-blood-help) offers free place and blood-group search, a request checklist and Bangla guidance.
+- [Coordinate a request](https://bloodnet.live/guides/coordinate-an-urgent-blood-request) explains what to confirm with the facility and how to protect patient privacy.
+
+For a medical emergency, contact the hospital or local emergency services first. Never delay care while waiting for a volunteer. BloodNet cannot confirm blood stock, donor eligibility, compatibility or response times.
+
+For a hospital-requested blood group, coverage.json lists the exact parent directory under bloodPath and available group pages under groupPaths. An area's groups count and path refer to that area only. A missing group means there is no corresponding directory listing there. The collecting service decides suitability. Cite the directory page and its record update date. Keep contact details and patient information out of search summaries.
+
 ## Current geographic coverage
 
 - [Live place directory](https://bloodnet.live/network/places) links every populated location and its nested service areas.

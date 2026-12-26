@@ -5,7 +5,7 @@ import {locationAreas} from '@/src/backend/services/placeCoverage';
 import {stringifyJsonLd} from '@/src/lib/aiSeo';
 import {bloodGroupToSlug} from '@/src/lib/seoRouting';
 import {AreaLinks,MapCredit} from '@/src/components/PlaceDirectory';
-import CityLandingDonorGrid from '@/src/components/CityLandingDonorGrid';
+import AreaBloodListings from '@/src/components/AreaBloodListings';
 import dhaka from '@/src/backend/data/dhakaPlaces.json';
 
 export const dynamic='force-dynamic';
@@ -54,11 +54,11 @@ export default async function Area({params}:Props){
         <div className="rounded-2xl bg-slate-950 p-6 text-white">
           <h2 className="font-semibold">Local listings by blood group</h2>
           <dl className="my-4 grid grid-cols-2 gap-2">{groups.map(g=><div key={g} className="flex justify-between rounded-lg bg-slate-800 px-4 py-2"><dt className="font-bold text-rose-200">{g}</dt><dd>{place.groups[g]}</dd></div>)}</dl>
-          <p className="text-sm leading-6 text-slate-300">A listing shows a registered contact. Confirm availability directly.</p>
+          <p className="text-sm leading-6 text-slate-300">Confirm availability directly. For an emergency, contact the hospital or local emergency services first. <Link className="text-white underline" href="/emergency-blood-help">Urgent blood request steps</Link></p>
         </div>
       </header>
     </div>
-    <CityLandingDonorGrid mode="blood" city={parent.city} country={parent.country} area={place.name}/>
+    <AreaBloodListings city={parent.city} country={parent.country} area={place.name} groups={groups}/>
     <section className="mx-auto max-w-7xl px-4 pb-14">
       <h2 className="text-2xl font-semibold">Widen your search in {parent.city}</h2>
       <p className="my-4 max-w-3xl leading-7">The <Link href={parent.bloodPath!} className="font-semibold text-rose-800 underline">{parent.city} directory</Link> includes {parent.bloodListings} blood {parent.bloodListings===1?'listing':'listings'} across {parent.areaCount} named {parent.areaCount===1?'area':'areas'} and any city-wide contacts. Choose a group to see the wider results.</p>

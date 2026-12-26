@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     type: "website",
     title: "BloodNet | Save Lives - Global Blood & Organ Donation Network",
     description:
-      "Connect with nearby blood and organ donors instantly. Built for fast emergency matching and trusted community support.",
+      "Find blood donor listings by city and blood group, coordinate with your hospital, and explore voluntary organ donation pledges.",
     url: baseUrl,
     siteName: "BloodNet",
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'BloodNet blood and organ donor directory' }],
