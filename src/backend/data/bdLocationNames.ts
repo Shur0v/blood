@@ -1,4 +1,5 @@
 import chattogramPlaces from './chattogramPlaces.json';
+import dhakaPlaces from './dhakaPlaces.json';
 import localities from './bdLocalities.json';
 import { FALLBACK_CITY_DATA } from './locationFallbacks';
 import { normalizeLocationText } from '@/src/lib/locationCountry';
@@ -6,6 +7,8 @@ import { normalizeLocationText } from '@/src/lib/locationCountry';
 // BBS/OCHA Bangladesh administrative boundaries, 2023-05-21 (CC BY-IGO).
 // Derived area points from public/bd-2023.geojson. See scripts/build-bd-localities.mjs.
 const aliases: Record<string, string> = {
+  'সাভার':'savar', 'কেরানীগঞ্জ':'keraniganj', 'কেরানিগঞ্জ':'keraniganj', 'দোহার':'dohar',
+  'নবাবগঞ্জ':'nawabganj', 'ধামরাই':'dhamrai', 'ধামারাই':'dhamrai',
   'হাটহাজারী':'hathazari', 'সাতকানিয়া':'satkania', 'সীতাকুণ্ড':'sitakunda', 'সীতাকুন্ড':'sitakunda',
   'বাঁশখালী':'banshkhali', 'আনোয়ারা':'anwara', 'ফটিকছড়ি':'fatikchhari', 'রাউজান':'raozan',
   'লোহাগাড়া':'lohagara', 'সন্দ্বীপ':'sandwip', 'চন্দনাইশ':'chandanaish', 'মীরসরাই':'mirsarai',
@@ -29,8 +32,13 @@ const aliases: Record<string, string> = {
   katgar: 'katgor', kathgar: 'katgor', kotowali: 'kotwali', ranguniya: 'rangunia',
 };
 const normalized = new Map(Object.entries(aliases).map(([k,v]) => [normalizeLocationText(k), v]));
+// Resolve whole local names before individual words (e.g. মিরপুর ১১).
+const digits = (text: string) => text.replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 0x09e6));
+const localNames = new Map(dhakaPlaces.flatMap(place => place.aliases.map(alias =>
+  [digits(normalizeLocationText(alias)), normalizeLocationText(place.area)] as const)));
 export function bdPlaceName(input: string) {
-  return normalizeLocationText(input).split(' ').map(word => normalized.get(word) || word).join(' ')
+  const text = digits(normalizeLocationText(input));
+  return localNames.get(text) ?? text.split(' ').map(word => normalized.get(word) || word).join(' ')
     .replace(/^chandgaon (?:a e|r a|আবাসিক এলাকা)(?= |$)/u, 'chandgaon residential area')
     .replace(/ (?:district|division|upazila|zilla)$/, '');
 }
@@ -50,13 +58,22 @@ const urban = [
 // Thana coordinates from Wikipedia (Bakalia Thana, Patenga Thana) and Teri Bazar
 // from bangladesh.worldplaces.me/places-in-chittagong/55849088-teri-bazaar.html.
 const chattogram = chattogramPlaces.map(place => ({ ...place, district:'Chattogram', division:'Chattogram' }));
+// Dhaka neighborhood and landmark reference points © OpenStreetMap contributors,
+// via Geofabrik (ODbL, https://www.openstreetmap.org/copyright).
+// Preserve stable place IDs for existing registrations.
+const legacyDhaka = new Set(['Badda', 'Merul Badda', 'Banasree', 'Gulshan', 'Mohakhali']);
+const districtByPlace = new Map([['Tongi', 'Gazipur'], ['Kashimpur', 'Gazipur'], ['Fatullah', 'Narayanganj']]);
+const dhaka = dhakaPlaces.map(({ area, parent, code, lat, lng }) => ({
+  area, parent, lat, lng, district: districtByPlace.get(area) ?? 'Dhaka', division: 'Dhaka',
+  code: legacyDhaka.has(area) ? 'dhaka:' + normalizeLocationText(area).replaceAll(' ', '-') : code,
+}));
 const cities = new Map(FALLBACK_CITY_DATA.filter(item => item.country === 'Bangladesh').map(item => [item.city,item]));
 // Keep parent coordinates consistent across neighborhoods, even outside the eight city defaults.
 for (const row of localities) {
   if (!cities.has(row.district) && /Sadar|City Corporation/.test(row.area))
     cities.set(row.district, { city: row.district, country:'Bangladesh', lat:row.lat, lon:row.lng });
 }
-const areas = [...localities,...urban,...chattogram].map(row => {
+const areas = [...localities,...urban,...chattogram,...dhaka].map(row => {
   const { area, code, district, division, lat, lng } = row;
   const city = cities.get(district);
   const parent = area === 'Katgor' ? 'Patenga' : 'parent' in row && typeof row.parent === 'string' ? row.parent : null;

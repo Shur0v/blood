@@ -87,7 +87,7 @@ export function matchesLocationQuery(place: NeighborhoodSelection & SearchEviden
   if (queryParts.length > 1 && !parents.some(value => localityText(value).startsWith(queryParts[1]))) return false;
   const text = queryParts.join(' ');
   if (!text) return false;
-  const names = localityText([place.registrationArea?.name, ...parents, ...(place.searchNames || [])].filter(Boolean).join(' '));
+  const names = [place.registrationArea?.name || '', ...parents, ...(place.searchNames || [])].filter(Boolean).map(localityText).join(' ');
   const words = names.split(' ');
   return text.split(' ').every(word => words.some(part => fuzzy ? closeWord(word, part) : part.startsWith(word))) ||
     (fuzzy && text.length >= 3 && (place.providerConfidence || 0) >= 0.85);
@@ -255,7 +255,9 @@ async function searchLocationCandidates(text: string, context: NeighborhoodConte
     provider_place_id: `fallback-${city.city.toLowerCase().replaceAll(' ', '-')}-${city.country.toLowerCase().replaceAll(' ', '-')}`,
   }));
   const bd = context?.countryCode?.toLowerCase() === 'bd' || context?.country === 'Bangladesh';
-  const reviewed = includeAreas ? [...reviewedAreas, ...(bd && matchText === text ? bdAreaMatches(matchText) : [])] : [];
+  const local = includeAreas && bd && matchText === text ? bdAreaMatches(matchText) : [];
+  const reviewed = includeAreas ? [...local, ...reviewedAreas.filter(old =>
+    !local.some(row => row.registrationArea.placeId === old.registrationArea?.placeId))] : [];
   const fallback = [...reviewed, ...fallbackCities].filter(area => !provider.some(place =>
     sameCountry(place.country, area.country) && normalizeLocation(place.city) === normalizeLocation(area.city) &&
     normalizeLocation(place.registrationArea?.name || '') === normalizeLocation(area.registrationArea?.name || '')));
@@ -281,12 +283,13 @@ export async function searchLocations(text: string, context?: NeighborhoodContex
   return { ...result, data: result.data.map(({ point, csvParents, inferredCity, searchNames, providerConfidence, ...place }) => ({ ...place, selectionId: place.registrationArea?.placeId || place.provider_place_id, corrected: !matchesLocationQuery(place, text, false) })) };
 }
 
-// Chattogram is both a division and a district. A division alone cannot
+// Chattogram and Dhaka are both division and district names. A division alone cannot
 // confirm that a result belongs to the requested district.
 function matchesCampaignDistrict(place: RankedSelection, parents: string[]) {
-  if (!parents.some(value => bdPlaceName(value) === 'chattogram')) return true;
+  const expected = parents.map(bdPlaceName).find(value => value === 'chattogram' || value === 'dhaka');
+  if (!expected) return true;
   const district = place.csvParents?.find(value => / district$/i.test(value));
-  return bdPlaceName(district || place.district || place.city) === 'chattogram';
+  return bdPlaceName(district || place.district || place.city) === expected;
 }
 
 export async function searchCampaignLocations(text: string) {

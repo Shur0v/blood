@@ -98,6 +98,15 @@ test('campaign CSV and the picker agree on reviewed areas even without provider 
     const imported = verifyLocationProof(result.selection.token, staffId);
     assert.deepEqual(imported?.registrationArea, picked?.registrationArea);
     assert.equal(imported?.city, 'Dhaka');
+    const mirpur = await verifiedCampaignLocation('মিরপুর-১১, ঢাকা', staffId);
+    assert.equal(mirpur.status, 'verified');
+    const proof = verifyLocationProof(mirpur.selection.token, staffId);
+    assert.equal(proof?.registrationArea?.name, 'Mirpur 11');
+    assert.deepEqual(proof?.campaignPoint, { lat: 23.81567, lng: 90.36613 });
+    const nested = await verifiedCampaignLocation('আশুলিয়া, সাভার, ঢাকা', staffId);
+    assert.equal(nested.status, 'verified');
+    assert.equal(nested.selection.label, 'Ashulia, Savar, Dhaka, Bangladesh');
+    assert.notEqual((await verifiedCampaignLocation('Ashulia, Chattogram', staffId)).status, 'verified');
     assert.equal(verifyLocationProof(result.selection.token, randomUUID()), null);
     assert.notEqual((await verifiedCampaignLocation('Banasree, Cumilla, Bangladesh', staffId)).status, 'verified');
     for (const [input, area] of [
