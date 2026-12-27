@@ -2,9 +2,10 @@
 
 import usePublicNetwork from './usePublicNetwork';
 import usePublicAds from "./usePublicAds";
-import React, { useEffect, useState } from "react";
-import { motion } from "motion/react";
-import { ArrowRight, Bell, Droplet, Heart, Send, ShieldCheck, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Bell, Droplet, Send, ShieldCheck } from "lucide-react";
+import { PublicSection, SectionLabel } from "./SectionElements";
+import s from "./PublicSections.module.css";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -115,120 +116,63 @@ export default function SocialMedia() {
   }, [adsConfig]);
 
   return (
-    <section aria-labelledby="community-heading" className="mx-auto max-w-7xl px-4 py-12 sm:py-16">
-      <motion.div
-        initial={{ y: 40, opacity: 0 }}
-        whileInView={{ y: 0, opacity: 1 }}
-        viewport={{ once: true }}
-        className="public-light-panel overflow-hidden rounded-[28px] border border-slate-200 bg-[#fafbfc] p-6 text-slate-900 shadow-[0_16px_60px_-32px_rgba(15,23,42,0.18)] sm:rounded-[36px] sm:p-10 lg:p-14"
-      >
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-12">
-          <div className="flex min-w-0 flex-col items-start">
-            <div className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold tracking-wide text-rose-700">
-              <Users className="h-4 w-4" />
-              {communityData.joinCommunityTitle}
+    <PublicSection heading="community-heading" className={s.community}>
+      <div className={s.spread}>
+        <div className={s.invitation} data-enter="">
+          <SectionLabel>{communityData.joinCommunityTitle}</SectionLabel>
+          <h2 id="community-heading" className={s.title}>
+            Be a Hero. <em>Save a Life.</em>
+          </h2>
+          <p className={s.body}>{communityData.joinCommunityDescription}</p>
+          <div className={s.benefits}>
+            <div>
+              <Bell size={24} strokeWidth={1.6} aria-hidden="true" />
+              <strong>{communityData.joinCommunityAlertsTitle}</strong>
+              <p>{communityData.joinCommunityAlertsDesc}</p>
             </div>
-
-            <div className="mb-5 flex items-start gap-4">
-              <h2 id="community-heading" className="max-w-xl text-3xl font-bold leading-[1.12] tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
-                Be a Hero.
-                <span className="block text-rose-700">Save a Life.</span>
-              </h2>
-              <Heart className="mt-2 hidden h-7 w-7 shrink-0 text-rose-700 sm:block" />
-            </div>
-
-            <p className="mb-7 max-w-xl text-sm leading-7 text-slate-600 sm:text-base">
-              {communityData.joinCommunityDescription}
-            </p>
-
-            <div className="mb-8 grid w-full min-w-0 gap-3 sm:grid-cols-3">
-              <CommunityFeature
-                icon={<Users className="h-5 w-5" />}
-                title={network?network.totalListingCount.toLocaleString()+' donor listings worldwide':'Global community'}
-                desc={communityData.joinCommunityMembersDesc}
-              />
-              <CommunityFeature
-                icon={<Bell className="h-5 w-5" />}
-                title={communityData.joinCommunityAlertsTitle}
-                desc={communityData.joinCommunityAlertsDesc}
-              />
-              <CommunityFeature
-                icon={<ShieldCheck className="h-5 w-5" />}
-                title="Confirm details"
-                desc="Check directly before travel"
-              />
-            </div>
-
-            <motion.a
-              href={communityData.joinCommunityTelegramUrl || "#"}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ scale: 1.02, y: -1 }}
-              whileTap={{ scale: 0.98 }}
-              className="group mb-5 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700 sm:w-auto sm:px-6"
-            >
-              <Send className="h-4 w-4 shrink-0 rotate-[-20deg] transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-              Join Now on Telegram
-              <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
-            </motion.a>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="flex -space-x-2">
-                {[1, 2, 3, 4].map((i) => (
-                  <Image
-                    key={i}
-                    src={`https://i.pravatar.cc/100?u=${i + 10}`}
-                    alt="Illustrative community avatar"
-                    width={32}
-                    height={32}
-                    className="h-8 w-8 rounded-full border-2 border-white object-cover shadow-sm"
-                    loading="lazy"
-                  />
-                ))}
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="text-xs leading-5 text-slate-600">
-                  {network?network.totalListingCount.toLocaleString()+' donor listings worldwide':'A shared network for local connections'}
-                </span>
-                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-                  Confirm availability directly
-                </span>
-              </div>
+            <div>
+              <ShieldCheck size={24} strokeWidth={1.6} aria-hidden="true" />
+              <strong>Confirm details</strong>
+              <p>Check directly before travel</p>
             </div>
           </div>
-
-          <motion.div
-            initial={{ x: 40, opacity: 0 }}
-            whileInView={{ x: 0, opacity: 1 }}
-            viewport={{ once: true }}
-            className={`relative min-w-0 overflow-hidden rounded-[24px] border border-slate-200 shadow-sm ${
-              communityImageBannerAd
-                ? "min-h-[260px] bg-black"
-                : "min-h-[260px] sm:min-h-[360px] lg:min-h-[440px]"
-            }`}
+          <a
+            href={communityData.joinCommunityTelegramUrl || "#"}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={s.action}
           >
-            {communityImageBannerAd ? (
-              <CommunityImageBannerAdSlot
-                ad={communityImageBannerAd}
-                onFail={() => {
-                  setCommunityImageBannerAd(null);
-                }}
-              />
-            ) : (
-              <Image
-                src="https://blog.hocking.edu/hubfs/Images/Stock%20images/blood-donation_custom-4a7ebcf0e0864084e9035d1ddc48b84d884b12e8-s900-c85.jpg"
-                alt="Blood donor giving blood"
-                fill
-                sizes="(max-width: 1024px) 100vw, 44vw"
-                className="object-cover object-center transition-transform duration-700 hover:scale-105"
-                loading="lazy"
-              />
-            )}
-          </motion.div>
+            <Send size={17} aria-hidden="true" />
+            Join Now on Telegram
+            <ArrowUpRight size={19} aria-hidden="true" />
+          </a>
+          <p className={s.availability}>Confirm availability directly</p>
         </div>
-      </motion.div>
-    </section>
+        <div className={communityImageBannerAd ? s.ad : s.photo}>
+          {communityImageBannerAd ? (
+            <CommunityImageBannerAdSlot
+              ad={communityImageBannerAd}
+              onFail={() => setCommunityImageBannerAd(null)}
+            />
+          ) : (
+            <Image
+              src="/exhibition/volunteer.webp"
+              alt="A volunteer in a red shirt at a community event"
+              fill
+              sizes="(max-width: 799px) 100vw, (max-width: 1280px) 48vw, 600px"
+              className={s.portrait}
+              loading="lazy"
+            />
+          )}
+          <div className={s.caption} data-enter="">
+            <p className={s.count}>
+              {network ? <><strong>{network.totalListingCount.toLocaleString()}</strong> donor listings worldwide</> : "Global community"}
+            </p>
+            <p>{communityData.joinCommunityMembersDesc}</p>
+          </div>
+        </div>
+      </div>
+    </PublicSection>
   );
 }
 
@@ -282,20 +226,6 @@ function CommunityImageBannerAdSlot({
   return (
     <div className="flex h-full w-full items-center justify-center bg-black p-2">
       <div id={containerId} style={{ width: `${ad.bannerWidth}px`, minHeight: `${ad.bannerHeight}px` }} className="max-w-full overflow-hidden" />
-    </div>
-  );
-}
-
-function CommunityFeature({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
-  return (
-    <div className="flex min-w-0 flex-col items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-700">
-        {icon}
-      </div>
-      <div className="min-w-0">
-        <h4 className="text-sm font-semibold leading-6 text-slate-900">{title}</h4>
-        <p className="mt-1 text-xs leading-5 text-slate-600">{desc}</p>
-      </div>
     </div>
   );
 }

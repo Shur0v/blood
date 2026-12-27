@@ -1,9 +1,9 @@
 "use client";
 
-import {HomeText} from './HomepageContentContext';
+import { HomeText } from "./HomepageContentContext";
 import { useEffect, useState } from "react";
-import { motion } from "motion/react";
-import { ChevronDown, HelpCircle } from "lucide-react";
+import { PublicSection, SectionLabel } from "./SectionElements";
+import s from "./PublicSections.module.css";
 
 type FaqItem = {
   id: string;
@@ -53,46 +53,46 @@ export default function FaqSection() {
   }, []);
 
   return (
-    <section aria-labelledby="faq-heading" className="mx-auto max-w-7xl px-4 py-12 sm:py-16">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="public-light-panel overflow-hidden rounded-[28px] border border-slate-200 bg-[#fafbfc] text-slate-900 shadow-[0_16px_60px_-32px_rgba(15,23,42,0.18)] sm:rounded-[36px]"
-      >
-        <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14 lg:p-14">
-          <div>
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold tracking-wide text-rose-700"><HelpCircle className="h-4 w-4 shrink-0" /> Here to help</p>
-            <h2 id="faq-heading" className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl"><HomeText name="faqTitle">Frequently asked<br className="hidden lg:block" /> questions.</HomeText></h2>
-            <p className="mt-4 max-w-sm text-sm leading-7 text-slate-600 sm:text-base"><HomeText name="faqText">Quick answers about donation, safety, and platform rules.</HomeText></p>
-          </div>
-          <div className="min-w-0 space-y-3">
-            {items.map((item) => {
-              const open = openId === item.id;
-              return (
-                <div key={item.id} className={`overflow-hidden rounded-2xl border bg-white transition-colors ${open ? "border-rose-200 shadow-sm" : "border-slate-200 hover:border-rose-200"}`}>
-                  <h3>
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      aria-controls={`faq-answer-${item.id}`}
-                      id={`faq-question-${item.id}`}
-                      onClick={() => setOpenId(open ? null : item.id)}
-                      className="group flex min-h-16 w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-rose-50/50 sm:px-6"
-                    >
-                      <span className="text-sm font-semibold leading-6 text-slate-900 sm:text-base">{item.question}</span>
-                      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${open ? "bg-rose-50 text-rose-700" : "bg-slate-50 text-slate-500 group-hover:bg-rose-50 group-hover:text-rose-700"}`}><ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : "rotate-0"}`} /></span>
-                    </button>
-                  </h3>
-                  <div id={`faq-answer-${item.id}`} hidden={!open} aria-labelledby={`faq-question-${item.id}`}>
-                    {open && <p className="border-t border-slate-100 px-5 pb-5 pt-4 text-sm leading-7 text-slate-600 sm:px-6">{item.answer}</p>}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+    <PublicSection heading="faq-heading" className={s.faq}>
+      <div className={`${s.wrap} ${s.columns}`}>
+        <div data-enter="">
+          <SectionLabel>Here to help</SectionLabel>
+          <h2 id="faq-heading" className={s.title}>
+            <HomeText name="faqTitle">Frequently asked <em>questions.</em></HomeText>
+          </h2>
+          <p className={s.body}><HomeText name="faqText">Quick answers about donation, safety, and platform rules.</HomeText></p>
         </div>
-      </motion.div>
-    </section>
+        <div className={s.questions} data-enter="">
+          {items.map((item, i) => {
+            const open = openId === item.id;
+            return (
+              <div key={item.id} className={s.item}>
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={`faq-answer-${item.id}`}
+                    id={`faq-question-${item.id}`}
+                    onClick={() => setOpenId(open ? null : item.id)}
+                  >
+                    <span className={s.index} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                    <span>{item.question}</span>
+                    <span className={s.plus} aria-hidden="true" />
+                  </button>
+                </h3>
+                <div
+                  id={`faq-answer-${item.id}`}
+                  className={s.answer}
+                  aria-hidden={!open}
+                  aria-labelledby={`faq-question-${item.id}`}
+                >
+                  <div><p className={s.body}>{item.answer}</p></div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </PublicSection>
   );
 }
