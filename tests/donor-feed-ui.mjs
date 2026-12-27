@@ -14,6 +14,7 @@ const { default: React, act } = await import('react'); globalThis.React = React;
 const { createRoot } = await import('react-dom/client');
 const { PathnameContext } = await import('next/dist/shared/lib/hooks-client-context.shared-runtime.js');
 const { default: Hero } = await import('../src/components/Hero.tsx');
+const { default: CityLandingDonorGrid } = await import('../src/components/CityLandingDonorGrid.tsx');
 let fail = false;
 let paginate=false;
 const calls = [];
@@ -27,11 +28,19 @@ globalThis.fetch = async input => {
     if (fail) throw new Error('Synthetic network outage');
     const country=url.searchParams.get('country');
     const city=url.searchParams.get('search')||url.searchParams.get('viewerCity')||'Odisha';
-    return Response.json({success:true,data:country==='Anguilla'?[]:[{id:url.searchParams.has('cursor')?'donor-2':'donor-1',name:country==='India'?`${city} volunteer`:'Bangladesh volunteer',mobile:'+8801000000000',blood_group:url.searchParams.get('bloodGroup')||'O+',location_city:country==='India'?city:'Dhaka',location_country:country,source_type:'MANUAL'}],pagination:{nextCursor:paginate&&!url.searchParams.has('cursor')?'next-page':null,total:paginate?2:1},meta:{globalActiveDonors:10946,globalTotal:11472}});
+    return Response.json({success:true,data:country==='Anguilla'?[]:[{id:url.searchParams.has('cursor')?'donor-2':'donor-1',name:country==='India'?`${city} volunteer`:'Bangladesh volunteer',mobile:'+8801000000000',blood_group:url.searchParams.get('bloodGroup')||'O+',location_city:country==='India'?city:'Dhaka',location_country:country,source_type:country==='Bangladesh'?'REGISTERED':'MANUAL',contact_notice:country==='Bangladesh'?(url.searchParams.has('cursor')?'waiting':'limited'):null}],pagination:{nextCursor:paginate&&!url.searchParams.has('cursor')?'next-page':null,total:paginate?2:1},meta:{globalActiveDonors:10946,globalTotal:11472}});
   }
   return Response.json({success:true,data:{adsRuntimeEnabled:false,adUnits:[]}});
 };
 const root = createRoot(document.getElementById('root'));
+async function checkNoticeInDetails(card, expected) {
+  assert.ok(card);
+  assert.doesNotMatch(document.body.textContent, /আগে যোগাযোগ করে সময় নিশ্চিত করুন|রক্তদানের সময় হয়নি/);
+  await act(async()=>card.click());
+  assert.equal(document.querySelector('[role="dialog"] [lang="bn"]')?.textContent,expected);
+  await act(async()=>document.querySelector('button[aria-label="Close donor details"]').click());
+  assert.equal(document.querySelector('[role="dialog"]'),null);
+}
 const render = async props => act(async()=>{root.render(React.createElement(PathnameContext.Provider,{value:'/'},React.createElement(Hero,props)));await new Promise(resolve=>setTimeout(resolve,30));});
 localStorage.setItem('bloodnet_donor_country_v1','Anguilla');
 await render({key:'home'});
@@ -43,6 +52,7 @@ assert.equal(document.querySelector('.tabular-nums').textContent,'10946','Homepa
 await act(async()=>{localStorage.setItem('bloodnet_donor_country_v1','Bangladesh');window.dispatchEvent(new CustomEvent('bloodnet-donor-country',{detail:'Bangladesh'}));await new Promise(resolve=>setTimeout(resolve,30));});
 assert.match(document.body.textContent,/Bangladesh volunteer/);
 assert.doesNotMatch(document.body.textContent,/Bangladesh volunteerDonor/);
+await checkNoticeInDetails(document.querySelector('[data-analytics-component="Blood Donor Card Open"]'),'আগে যোগাযোগ করে সময় নিশ্চিত করুন');
 await render({key:'odisha',forcedCountry:'India',initialCity:'Odisha',initialGroup:'O+',headingLevel:2});
 await act(async()=>{await new Promise(resolve=>setTimeout(resolve,30));});
 const params=calls.at(-1);
@@ -74,6 +84,7 @@ await act(async()=>{document.querySelector('button[data-analytics-component="Blo
 assert.equal(calls.at(-1).get('cursor'),'next-page');assert.equal(calls.at(-1).get('search'),'Dhaka');assert.equal(calls.at(-1).get('preferSearch'),'true');assert.equal(calls.at(-1).has('bloodGroup'),false);
 assert.equal(calls.at(-1).get('mix'),'groups','Load more keeps the same server ordering as the first page');
 assert.equal(calls.at(-1).get('mixSeed'),mixSeed);
+await checkNoticeInDetails(document.querySelectorAll('[data-analytics-component="Blood Donor Card Open"]')[1],'রক্তদানের সময় হয়নি');
 paginate=false;
 fail=true;
 await render({key:'outage'});
@@ -88,5 +99,7 @@ assert.ok(!document.body.textContent.includes('No matching donor entries'));
 fail=false;
 await act(async()=>{[...document.querySelectorAll('button')].find(button=>button.textContent.includes('Retry donor search')).click();await new Promise(resolve=>setTimeout(resolve,30));});
 assert.match(document.body.textContent,/Bangladesh volunteer/);
+await act(async()=>root.render(React.createElement(CityLandingDonorGrid,{mode:'blood',country:'Bangladesh',city:'Dhaka',area:'Uttara'})));
+await checkNoticeInDetails(document.querySelector('[role="button"]'),'আগে যোগাযোগ করে সময় নিশ্চিত করুন');
 await act(async()=>root.unmount());dom.window.close();
 console.log('Donor feed passed: all eight Chennai/Chandigarh groups use the route city search; All groups and pagination retain it; country selection, shared cards, cached recovery and retry remain intact.');

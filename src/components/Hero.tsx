@@ -1,5 +1,5 @@
 "use client";
-import DonationNotice, { type ContactNotice } from "./DonationNotice";
+import type { ContactNotice } from "./DonationNotice";
 import { discoverDonors } from '../lib/donorDiscovery';
 import { BLOOD_DONOR_SOURCES } from '../lib/bloodDonorSources';
 
@@ -484,7 +484,6 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
                       <div className="mt-0.5 flex flex-col text-[10px] font-medium text-gray-600">
                         <span className="truncate">{donor.maskedPhone}</span>
                         <span className="truncate opacity-70">{donor.location}</span>
-                      <DonationNotice notice={donor.contactNotice} />
                       </div>
                     </div>
                   </div>
