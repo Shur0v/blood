@@ -2732,7 +2732,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/Hero.tsx",
     "methods": [],
-    "sha256": "88e464bd2ce0122705e09e926b95d55a2d149953e4a24a7622a79e3a39503201"
+    "sha256": "b018f9cf62c694630723692b082180d67bda7a3f8e1f038f4291af050b0d55a4"
   },
   {
     "kind": "module",
