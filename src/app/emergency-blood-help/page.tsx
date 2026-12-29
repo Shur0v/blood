@@ -33,11 +33,12 @@ async function searchData() {
   const parents = coverage.countries.flatMap(c=>c.locations).filter(p=>p.bloodPath);
   for (const p of parents) {
     const bn = p.country==='Bangladesh';
-    const aliases = bn ? [districtName(p.city,true),oldNames[p.city],'বাংলাদেশ'].filter(Boolean) : [];
+    const aliases = bn ? [districtName(p.city,true),p.englishName,p.district,oldNames[p.city],'বাংলাদেশ'].filter(Boolean) : [];
     places.push({ name:p.city, context:[p.district!==p.city?p.district:null,p.country].filter(Boolean).join(', '),
       path:p.bloodPath!, groups:p.bloodGroups, aliases, nested:false });
     for(const area of p.areas) {
-      const local = bn && p.city==='Dhaka' ? dhaka.get(area.name) || [] : [];
+      const local = new Set(bn && p.city==='Dhaka' ? dhaka.get(area.name) || [] : []);
+      if (area.localName) local.add(area.localName);
       places.push({ name:area.name, context:p.city+', '+p.country, path:area.path,
         groups:Object.keys(area.groups), aliases:[...local,...aliases], nested:true });
     }

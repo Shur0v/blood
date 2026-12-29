@@ -11,6 +11,19 @@
     "f54991bb59ccd7ba5b18995ebea2f5c1121345f4ea38a7ca2ff009bc02ae22c1": "Gazipur City Corporation, Gazipur"
   },
   "labels": {
+    "চন্দনীমহল": {
+      "type": "locality",
+      "district": "Khulna",
+      "englishName": "Chandanimahal"
+    },
+    "চন্দনীমহল / Khalishpur": {
+      "type": "locality",
+      "localName": "খালিশপুর"
+    },
+    "চন্দনীমহল / Senhati": {
+      "type": "locality",
+      "localName": "সেনহাটি"
+    },
     "Abdulpur": {
       "type": "locality",
       "district": "Natore",

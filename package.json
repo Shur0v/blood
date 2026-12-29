@@ -27,6 +27,7 @@
     "test:profile-ui": "tsx tests/profile-ui-check.mjs",
     "test:security": "tsx --test tests/security.test.ts",
     "test:seo": "tsx --test tests/seo-content.test.ts",
+    "seo:audit-places": "tsx src/backend/scripts/auditPlaces.ts",
     "seo:submit": "tsx src/backend/scripts/submitIndexNow.ts",
     "seo:audit-public-blogs": "tsx src/backend/scripts/auditPublicBlogSeo.ts",
     "seo:audit-blogs": "tsx src/backend/scripts/auditBlogSeo.ts",

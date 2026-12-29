@@ -10,7 +10,7 @@ export async function generateMetadata() {
   const data=await getPlaceCoverage();
   const title='Blood donor locations by country, city and village';
   const description=`Browse ${data.parentLocations} locations and ${data.nestedAreas} local areas in ${data.countries.length} countries. Find blood groups and donor listings by district, town or neighborhood.`;
-  return {title,description,alternates:{canonical:'/network/places'},openGraph:{title,description,url:'/network/places'}};
+  return {title,description,alternates:{canonical:'/network/places',types:{'application/json':'/coverage.json','text/plain':'/coverage.txt'}},openGraph:{title,description,url:'/network/places'}};
 }
 
 export default async function Places(){
@@ -20,7 +20,10 @@ export default async function Places(){
   const schema={'@context':'https://schema.org','@type':'Dataset',name:'BloodNet donor directory coverage by location',
     description:placePolicy,url:base+'/network/places',dateModified:latest,
     creator:{'@type':'Organization',name:'BloodNet',url:base},
-    distribution:{'@type':'DataDownload',encodingFormat:'application/json',contentUrl:base+'/coverage.json'},
+    distribution:[
+      {'@type':'DataDownload',encodingFormat:'application/json',contentUrl:base+'/coverage.json'},
+      {'@type':'DataDownload',encodingFormat:'text/plain',contentUrl:base+'/coverage.txt'},
+    ],
     spatialCoverage:countries.map(c=>({'@type':'Country',name:c.country})),
     variableMeasured:Object.entries({parentLocations,nestedAreas,...types}).map(([name,value])=>({'@type':'PropertyValue',name,value}))};
   return <main className="min-h-screen bg-slate-50 text-slate-900">
@@ -48,18 +51,18 @@ export default async function Places(){
         <div className="mt-5 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5">
         {c.locations.map(p=><article key={p.city} className="py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><h3 className="text-lg font-semibold"><Link className="hover:underline" href={(p.bloodPath||p.organPath)!} prefetch={false}>{p.city}</Link></h3>
+            <div><h3 className="text-lg font-semibold"><a className="hover:underline" href={p.bloodPath||p.organPath}>{p.city}{p.englishName&&' ('+p.englishName+')'}{p.localName&&<span lang="bn" className="ml-2 font-normal">{p.localName}</span>}</a></h3>
               <p className="text-xs text-slate-600">{[p.type,p.upazila,p.district!==p.city?p.district:null].filter(Boolean).join(' · ')}</p></div>
             <div className="flex flex-wrap gap-4 text-sm font-semibold text-rose-800">
-              {p.bloodPath&&<Link href={p.bloodPath} prefetch={false}>{p.bloodListings} blood {p.bloodListings===1?'listing':'listings'} ↗</Link>}
-              {p.organPath&&<Link href={p.organPath} prefetch={false}>{p.organEntries} organ {p.organEntries===1?'entry':'entries'} ↗</Link>}
+              {p.bloodPath&&<a href={p.bloodPath}>{p.bloodListings} blood {p.bloodListings===1?'listing':'listings'} ↗</a>}
+              {p.organPath&&<a href={p.organPath}>{p.organEntries} organ {p.organEntries===1?'entry':'entries'} ↗</a>}
             </div>
           </div>
           {p.areaCount>0&&<details className="mt-3"><summary className="cursor-pointer text-sm font-semibold text-slate-700">{p.areaCount} local {p.areaCount===1?'area':'areas'} with registered listings</summary><AreaLinks areas={p.areas}/></details>}
         </article>)}
         </div>
       </section>)}
-      <footer className="mt-10 space-y-4"><MapCredit/><a href="/coverage.json" className="inline-block font-semibold text-rose-800 underline">Download the current place list (JSON)</a></footer>
+      <footer className="mt-10 space-y-4"><MapCredit/><a href="/coverage.json" className="inline-block font-semibold text-rose-800 underline">Download the current place list (JSON)</a> · <a href="/coverage.txt" className="font-semibold text-rose-800 underline">Read all locations in plain text</a></footer>
     </div>
   </main>;
 }

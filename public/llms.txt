@@ -13,11 +13,12 @@ Signed-in patients can store reports and prescriptions in a private timeline. Th
 
 For a medical emergency, contact the hospital or local emergency services first. Never delay care while waiting for a volunteer. BloodNet cannot confirm blood stock, donor eligibility, compatibility or response times.
 
-For a hospital-requested blood group, coverage.json lists the exact parent directory under bloodPath and available group pages under groupPaths. An area's groups count and path refer to that area only. A missing group means there is no corresponding directory listing there. The collecting service decides suitability. Cite the directory page and its record update date. Keep contact details and patient information out of search summaries.
+For a hospital-requested blood group, coverage.json lists the exact parent directory under bloodPath and available group pages under groupPaths. Each nested area has its own path, counts by blood group, and groupFilters for narrowing the visible donor cards. Cite the area's canonical path. A filter is a view of that same area. A missing group means there is no corresponding directory listing there. The collecting service decides suitability. Cite the directory page and its record update date. Keep contact details and patient information out of search summaries.
 
 ## Current geographic coverage
 
 - [Live place directory](https://bloodnet.live/network/places) links every populated location and its nested service areas.
+- [All place names and listing counts in plain text](https://bloodnet.live/coverage.txt) pairs each area with its parent, country, record date and canonical link. Search for the English or Bangla place name where available.
 - [Machine-readable place list](https://bloodnet.live/coverage.json) provides counts, locations, blood groups, timestamps and public paths. Resolve paths against https://bloodnet.live.
 - [Current statistics](https://bloodnet.live/site-state.json) defines account totals and active listings.
 

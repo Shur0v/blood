@@ -2,9 +2,12 @@ import { cache } from 'react';
 import { Prisma } from '@prisma/client';
 import { getPrisma } from '../config/db';
 import { getPublicBaseUrl } from '../config/env';
-import { toLocationSlug } from '../utils/locationSlug';
+import { asciiLocationSlug, toLocationSlug } from '../utils/locationSlug';
 import { donorLocationPath, getDonorLocations, type DonorLocation } from './donorLocations';
 import { bloodGroupToSlug, BLOOD_GROUPS } from '@/src/lib/seoRouting';
+import { districtName } from '@/src/connected/areas';
+import names from '../data/bdUpazilaNames.json';
+import dhaka from '../data/dhakaPlaces.json';
 import admin from '../data/bdLocalities.json';
 import places from '../data/bdCoverage.json';
 import { FALLBACK_CITY_DATA } from '../data/locationFallbacks';
@@ -12,15 +15,33 @@ import { FALLBACK_CITY_DATA } from '../data/locationFallbacks';
 // Public map labels only. Bangladesh administrative names from BBS/OCHA 2023,
 // populated place classes from OpenStreetMap contributors via Geofabrik.
 // The lookup enriches active records only. It never creates inventory.
-type Geography = { type: string; district?: string; upazila?: string };
+type Geography = { type: string; district?: string; upazila?: string; localName?: string; englishName?: string };
 const labels = new Map<string, Geography>(Object.entries(places.labels));
-for (const {district,area} of admin) {
-  labels.set(district+' / '+area, { district, type: area.endsWith('City Corporation') ? 'city corporation' : 'upazila' });
+const districts = new Map(admin.map(({district}) => [district.toLowerCase(),district]));
+const dhakaNames = new Map(dhaka.map(place => [place.area, place.aliases.find(a => /\p{Script=Bengali}/u.test(a))]));
+// Crosswalk by BBS code, never by an ambiguous name shared by several districts.
+// https://bangladesh.gov.bd/views/upazila-list (Bangladesh National Portal)
+for (const {district,area,code} of admin) {
+  const city = area.endsWith('City Corporation');
+  const direction = area.includes(' South ') ? ' দক্ষিণ' : area.includes(' North ') ? ' উত্তর' : '';
+  const localName = city ? districtName(district,true) + direction + ' সিটি কর্পোরেশন' : names[code];
+  labels.set(district+' / '+area, { district, type: city ? 'city corporation' : 'upazila', localName });
 }
 const mappedCities = new Set(FALLBACK_CITY_DATA.map(c=>c.country+'/'+c.city));
 function geography(country:string,city:string,area?:string):Geography {
-  const adminLabel=country.toLowerCase()==='bangladesh' && labels.get(area ? city+' / '+area : city);
-  if(adminLabel)return adminLabel;
+  if (country.toLowerCase()==='bangladesh') {
+    const name = area || city;
+    const label = labels.get(area ? city+' / '+area : city);
+    const district = districts.get(city.toLowerCase());
+    if (!area && district) {
+      return {type:'district', district:city, ...label, localName:districtName(district,true)};
+    }
+    const localName = area && city==='Dhaka' ? dhakaNames.get(area) : undefined;
+    if (localName) return {type:'locality', ...label, localName:label?.localName || localName};
+    if (label) return label;
+    if (/ Union$/i.test(name)) return {type:'union'};
+    if (/ (?:Paurashava|Pourashava|Municipality)$/i.test(name)) return {type:'municipality'};
+  }
   if(!area && (mappedCities.has(country+'/'+city) || city.endsWith(' City')))return {type:'city'};
   return {type:'locality'};
 }
@@ -90,7 +111,7 @@ const key=(country:string,city:string)=>JSON.stringify([fold(country),fold(city)
 export const placePolicy='A parent location is a country and a city, town, village or district label in the directory. Nested areas are counted within their parent. Counts describe directory pages. The same volunteer can serve more than one place. Map classifications are partial. Unclassified labels appear as localities. Different spellings may have separate pages. Active listings do not guarantee immediate availability.';
 
 function areaSlug(name:string) {
-  const slug=toLocationSlug(name.normalize('NFKD').replace(/\p{M}/gu,''));
+  const slug=asciiLocationSlug(name.normalize('NFKD').replace(/\p{M}/gu,''));
   return slug || 'local-'+Buffer.from(fold(name)).toString('hex');
 }
 export function buildCoverage(locations:DonorLocation[], rows:AreaRow[]) {
@@ -110,13 +131,16 @@ export function buildCoverage(locations:DonorLocation[], rows:AreaRow[]) {
     areas.set(normalized,item);
   }
   const parents=locations.map(row=>{
-    const areas=Array.from(byCity.get(key(row.country,row.city))?.values() ?? []).sort((a,b)=>a.name.localeCompare(b.name,'en'));
+    const areas=Array.from((row.bloodCount ? byCity.get(key(row.country,row.city))?.values() : undefined) ?? []).sort((a,b)=>a.name.localeCompare(b.name,'en'));
     const bloodPath=row.bloodCount?donorLocationPath(row,'blood'):undefined;
     const used=new Set<string>();
     for(const area of areas){
       const slug=areaSlug(area.name);
-      area.path=bloodPath+'/areas/'+(used.has(slug)?slug+'-'+Buffer.from(fold(area.name)).toString('hex'):slug);
-      used.add(slug);
+      let unique = slug;
+      if (used.has(unique)) unique += '-' + Buffer.from(fold(area.name)).toString('hex');
+      while (used.has(unique)) unique += '-2';
+      area.path=bloodPath+'/areas/'+unique;
+      used.add(unique);
     }
     return {
       country:row.country,city:row.city,...geography(row.country,row.city),bloodPath,
@@ -152,5 +176,5 @@ export async function locationAreas(country:string,city:string){
 export function coverageSummary(coverage:ReturnType<typeof buildCoverage>) {
   const {countries,...counts}=coverage;
   return {...counts,definition:placePolicy,directory:getPublicBaseUrl()+'/network/places',
-    data:getPublicBaseUrl()+'/coverage.json',countries:countries.map(({locations,...country})=>country)};
+    data:getPublicBaseUrl()+'/coverage.json',text:getPublicBaseUrl()+'/coverage.txt',countries:countries.map(({locations,...country})=>country)};
 }

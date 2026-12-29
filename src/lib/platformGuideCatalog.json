@@ -3488,7 +3488,7 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/blood-donors/[country]/[city]/areas/[area]/page.tsx",
     "methods": [],
-    "sha256": "84aaf6b8f960d2b6c204fbcdf8c43d8028b30cb22f462320da11408a192f4593"
+    "sha256": "97b64c8fa6060d0ba8ef927ae2d928383dad0ac6750b76d9fe3c2aeca151d957"
   },
   {
     "kind": "page",
@@ -3596,7 +3596,16 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/coverage.json/route.ts",
     "methods": [],
-    "sha256": "cc69ff073188d29a44ff67dbd16f60047a00d693d0f6215f74648455966f0e47"
+    "sha256": "71005884fa5e8a0af48808b538abea7024e030ecd73dbc3000d3eb999f4267a5"
+  },
+  {
+    "kind": "page",
+    "name": "/coverage.txt",
+    "flow": "platform",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/coverage.txt/route.ts",
+    "methods": [],
+    "sha256": "a8d5bf83aa07419adf74582db60cdffcd7d4e33b85554db7e740a18cf0224dd4"
   },
   {
     "kind": "page",
@@ -3641,7 +3650,7 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/emergency-blood-help/page.tsx",
     "methods": [],
-    "sha256": "580151078c1dfdd0dd46209eeaa00e864e52c27f71c602c6845a1f0c49ff82fc"
+    "sha256": "62e0bfb3c01841f4640cc08d4fddffe57a59c3708e60085c5232a3dbe2111fbb"
   },
   {
     "kind": "page",
@@ -3821,7 +3830,7 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/network/places/page.tsx",
     "methods": [],
-    "sha256": "534a65e96499096adfb2c6072ef613ee48d35b515222e95c5cac227d1b6b3a8e"
+    "sha256": "435e6d016264525edea9fe7fccf4a543584ab185dc4f96ea312bd5f1469b0ec5"
   },
   {
     "kind": "page",
@@ -4442,7 +4451,7 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/site-state.txt/route.ts",
     "methods": [],
-    "sha256": "12e4afdc03fa55c17a8619fd34a713b2b592b565744d5998ca8d7b40acbf98cc"
+    "sha256": "14e4ed3defb66b7948b810b8127c88c8f502cf3ebee8ca05f3f995851cdd9a39"
   },
   {
     "kind": "page",
@@ -4955,7 +4964,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/placeCoverage.ts",
     "methods": [],
-    "sha256": "1a0bae0b8322c05165763208acc9579c5834d610b1773214b8fe7b63849d1e9c"
+    "sha256": "70a3f58f38494314ea06e14c06d6b606b3d99149aa2a655e1d380a0e4e7c5514"
   },
   {
     "kind": "service",

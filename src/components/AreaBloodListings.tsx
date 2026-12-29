@@ -18,6 +18,7 @@ export default function AreaBloodListings({country,city,area,groups}: Props) {
   const missing = group && !groups.includes(group);
   return <>
     <div className="mx-auto max-w-7xl px-4 pb-5">
+      {groups.map(g=><span key={g} id={'group='+bloodGroupToSlug(g)} className="block scroll-mt-24" aria-hidden="true"/>)}
       <label className="flex flex-wrap items-center gap-3 font-semibold">Filter listings in {area}
         <select className="rounded-lg border border-slate-400 bg-white px-3 py-2 text-slate-950"
           disabled={group===null} value={group || ''} onChange={event=>{

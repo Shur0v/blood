@@ -26,6 +26,7 @@ export async function GET() {
       stats.coverage.definition,
       `Place directory: ${stats.coverage.directory}`,
       `Live country, parent and area breakdown: ${stats.coverage.data}`,
+      `All locations and group counts in plain text: ${stats.coverage.text}`,
       ...stats.coverage.countries.map(c=>`${c.country} — ${c.parentLocations} parent locations, ${c.nestedAreas} nested areas. ${Object.entries(c.types).map(([label,n])=>label+' '+n).join(', ')}.`),
       `Organ donor entries: ${stats.organDonorEntries}`,
       `Verified organ requests: ${stats.verifiedOrganRequests}`,
