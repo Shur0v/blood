@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import nextEnv from '@next/env';
+import { getIndividualListingTotal } from '../services/seoData';
 import { getPrisma } from '../config/db';
 import { getPublicBaseUrl } from '../config/env';
 import type { buildCoverage } from '../services/placeCoverage';
@@ -33,12 +34,15 @@ function sitemap(xml:string) {
 // Deliberately independent of the directory slug, area and sitemap pipelines.
 // The query returns aggregate counts only. Never print unmatched raw labels.
 async function main() {
-  const [json,txt,html,cityXml,areaXml,networkXml,stats,index,robots] = await Promise.all([
+  const [json,txt,html,cityXml,areaXml,networkXml,stats,index,robots,mainXml] = await Promise.all([
     '/coverage.json','/coverage.txt','/network/places','/sitemap-location.xml','/sitemap-areas.xml',
-    '/sitemap-network.xml','/site-state.json','/sitemap-index.xml','/robots.txt',
+    '/sitemap-network.xml','/site-state.json','/sitemap-index.xml','/robots.txt','/sitemap.xml',
   ].map(get));
+  const mainPaths=new Set([...mainXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname));
   const data:Coverage = JSON.parse(json);
-  const summary = JSON.parse(stats).publicNetwork.coverage;
+  const network = JSON.parse(stats).publicNetwork;
+  const summary = network.coverage;
+  assert.equal(await getIndividualListingTotal(),network.individualBloodListings,'Overall total must count each active individual listing once');
   const cities=sitemap(cityXml),areas=sitemap(areaXml),countries=sitemap(networkXml);
   const links=new Set([...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1]));
   const textLinks=new Set(txt.split('\n').map(line=>line.split(' | ').at(-1)));
@@ -65,6 +69,10 @@ async function main() {
       if(p.bloodPath)check(p.bloodPath,cities);
       if(p.organPath)check(p.organPath,cities);
       for(const group of p.bloodGroups){
+        const city=p.bloodPath!.split('/').at(-1);
+        for (const link of ['/city/'+city,'/blood/'+city,'/blood/'+bloodGroupToSlug(group)+'/'+city]) {
+          assert(mainPaths.has(link),'Missing city search page '+link);
+        }
         const path=p.bloodPath+'/'+bloodGroupToSlug(group);
         assert.equal(p.groupPaths[group],path);
         assert(cities.delete(path),'Missing or duplicate group path '+path);

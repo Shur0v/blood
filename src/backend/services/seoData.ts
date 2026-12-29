@@ -54,8 +54,6 @@ export interface OrganRequestSeoRow {
   updated_at?: Date | null;
 }
 
-const toNumber = (value: bigint | number | string | null | undefined) => Number(value ?? 0);
-
 const normalizedUserOrgan = Prisma.sql`CASE
   WHEN LOWER(TRIM(op.organ_type)) IN ('kidney', 'kidneys') THEN 'Kidney'
   WHEN LOWER(TRIM(op.organ_type)) IN ('liver') THEN 'Liver'
@@ -82,7 +80,7 @@ END`;
 
 export const getBloodDonorsByGroupAndCity = cache(async (bloodGroup: BloodGroup, citySlug: string) => {
   // Use the exact same slug mapping that produced the sitemap (e.g. Cox's Bazar).
-  const cityNames = [...new Set((await getCityBloodSummary(citySlug)).map(row => row.city))];
+  const cityNames = [...new Set((await getCityBloodSummary(citySlug)).map(row => row.city.toLowerCase()))];
   if (!cityNames.length) return [];
   const prisma = getPrisma();
   return prisma.$queryRaw<PublicDonorSeoRow[]>(Prisma.sql`
@@ -103,13 +101,13 @@ export const getBloodDonorsByGroupAndCity = cache(async (bloodGroup: BloodGroup,
       LEFT JOIN LATERAL (
         SELECT usc.city, usc.country
         FROM "UserServiceCity" usc
-        WHERE usc.user_id = u.id AND usc.city IN (${Prisma.join(cityNames)})
+        WHERE usc.user_id = u.id AND LOWER(TRIM(usc.city)) IN (${Prisma.join(cityNames)})
         ORDER BY usc.created_at ASC
         LIMIT 1
       ) sc ON TRUE
       WHERE u.is_active_donor = true
         AND u.blood_group = ${bloodGroup}
-        AND COALESCE(sc.city, u.location_city) IN (${Prisma.join(cityNames)})
+        AND LOWER(TRIM(COALESCE(sc.city, u.location_city))) IN (${Prisma.join(cityNames)})
 
       UNION ALL
 
@@ -127,34 +125,47 @@ export const getBloodDonorsByGroupAndCity = cache(async (bloodGroup: BloodGroup,
       FROM "ManualBloodDonor" mbd
       WHERE mbd.is_active_donor = true
         AND mbd.blood_group = ${bloodGroup}
-        AND mbd.location_city IN (${Prisma.join(cityNames)})
+        AND LOWER(TRIM(mbd.location_city)) IN (${Prisma.join(cityNames)})
     ) donors
     ORDER BY donors.updated_at DESC
     LIMIT 48;
   `);
 });
 
-export const getBloodGroupCityCounts = cache(async (): Promise<CityBloodCount[]> => {
-  const prisma = getPrisma();
-  return prisma.$queryRaw<CityBloodCount[]>`
-    SELECT city, country, blood_group, SUM(total)::bigint AS total, MAX(updated_at) AS updated_at
-    FROM (
-      SELECT COALESCE(sc.city, u.location_city) AS city, COALESCE(sc.country, u.location_country) AS country, u.blood_group, COUNT(DISTINCT u.id)::bigint AS total, MAX(u.updated_at) AS updated_at
-      FROM "User" u
-      LEFT JOIN LATERAL (
-        SELECT usc.city, usc.country FROM "UserServiceCity" usc WHERE usc.user_id = u.id ORDER BY usc.created_at ASC LIMIT 1
-      ) sc ON TRUE
-      WHERE u.is_active_donor = true
-      GROUP BY COALESCE(sc.city, u.location_city), COALESCE(sc.country, u.location_country), u.blood_group
-      UNION ALL
-      SELECT mbd.location_city AS city, mbd.location_country AS country, mbd.blood_group, COUNT(*)::bigint AS total, MAX(mbd.created_at) AS updated_at
-      FROM "ManualBloodDonor" mbd
-      WHERE mbd.is_active_donor = true
-      GROUP BY mbd.location_city, mbd.location_country, mbd.blood_group
-    ) rows
-    GROUP BY city, country, blood_group
-    ORDER BY total DESC, country ASC, city ASC;
-  `;
+// Primary and service locations share a listing ID. One person can serve
+// several cities but must count only once in a city or a wider total.
+const individualLocations = Prisma.sql`
+  SELECT 'user:' || id AS listing,location_city AS city,location_country AS country,blood_group,updated_at
+  FROM "User" WHERE is_active_donor
+  UNION ALL
+  SELECT 'user:' || u.id,s.city,s.country,u.blood_group,GREATEST(u.updated_at,s.created_at)
+  FROM "UserServiceCity" s JOIN "User" u ON u.id=s.user_id WHERE u.is_active_donor
+  UNION ALL
+  SELECT 'manual:' || id,location_city,location_country,blood_group,created_at
+  FROM "ManualBloodDonor" WHERE is_active_donor
+`;
+
+export const getBloodGroupCityCounts = cache(async (): Promise<CityBloodCount[]> =>
+  getPrisma().$queryRaw<CityBloodCount[]>(Prisma.sql`
+    SELECT MIN(TRIM(city)) AS city,MIN(TRIM(country)) AS country,blood_group,
+      COUNT(DISTINCT listing)::bigint AS total,MAX(updated_at) AS updated_at
+    FROM (${individualLocations}) entries
+    WHERE TRIM(city)<>'' AND TRIM(country)<>''
+    GROUP BY LOWER(TRIM(city)),LOWER(TRIM(country)),blood_group
+    ORDER BY total DESC,country,city
+  `)
+);
+
+export const getIndividualListingTotal = cache(async (group?: BloodGroup,country?: string,cities?: string[])=>{
+  if (cities && !cities.length) return 0;
+  const [row]=await getPrisma().$queryRaw<{n:number}[]>(Prisma.sql`
+    SELECT COUNT(DISTINCT listing)::int AS n FROM (${individualLocations}) entries
+    WHERE TRIM(city)<>'' AND TRIM(country)<>''
+    ${group?Prisma.sql`AND blood_group=${group}`:Prisma.empty}
+    ${country?Prisma.sql`AND LOWER(TRIM(country))=LOWER(${country})`:Prisma.empty}
+    ${cities?Prisma.sql`AND LOWER(TRIM(city)) IN (${Prisma.join(cities.map(s=>s.toLowerCase()))})`:Prisma.empty}
+  `);
+  return row.n;
 });
 
 export const getCityBloodSummary = async (citySlug: string) => {
@@ -178,7 +189,7 @@ export const getNetworkStats = async (country?: string, citySlug?: string) => {
   const cities = new Set(filtered.map((row) => `${row.country}::${row.city}`));
   const bloodGroups = new Set(filtered.map((row) => row.blood_group));
   return {
-    totalDonors: filtered.reduce((sum, row) => sum + toNumber(row.total), 0),
+    totalDonors: await getIndividualListingTotal(undefined,country,citySlug ? [...new Set(filtered.map(r=>r.city))] : undefined),
     countries: countries.size,
     cities: cities.size,
     bloodGroups: Array.from(bloodGroups),

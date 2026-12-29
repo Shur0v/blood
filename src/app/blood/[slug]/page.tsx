@@ -5,7 +5,7 @@ import {indiaDirectoryArea,indiaSearchCopy} from '@/src/lib/indiaLocal';
 import {usaDirectorySearchCopy} from '@/src/lib/usaSeo';
 import type { Metadata } from "next";
 import { BloodGroupSeoPage, CityBloodSeoPage } from "@/src/components/ProgrammaticBloodSeoPage";
-import { getBloodGroupSummary, getCityBloodSummary } from "@/src/backend/services/seoData";
+import { getIndividualListingTotal, getBloodGroupSummary, getCityBloodSummary } from "@/src/backend/services/seoData";
 import { bloodGroupFromSlug, cityFromSlug } from "@/src/lib/seoRouting";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   try {
     if (bloodGroup) {
       const rows = await getBloodGroupSummary(bloodGroup);
-      const total = rows.reduce((sum, row) => sum + Number(row.total ?? 0), 0);
+      const total = await getIndividualListingTotal(bloodGroup);
       return {
         title: `${bloodGroup} Blood Donors by City | Find Active Donor Support`,
         description: `Browse ${Number(total).toLocaleString()} ${bloodGroup} blood donor entries by active city. Find urgent ${bloodGroup} blood donor support through BloodNet.`,

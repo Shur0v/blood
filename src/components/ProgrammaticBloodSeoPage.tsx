@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   getBloodDonorsByGroupAndCity,
-  getBloodGroupSummary,
+  getIndividualListingTotal, getBloodGroupSummary,
   getCityBloodSummary,
   type CityBloodCount,
 } from "@/src/backend/services/seoData";
@@ -110,7 +110,7 @@ export async function BloodGroupSeoPage({ bloodGroup }: { bloodGroup: BloodGroup
   if (!rows.length) notFound();
 
   const cities = uniqueCities(rows);
-  const total = rows.reduce((sum, row) => sum + Number(row.total ?? 0), 0);
+  const total = await getIndividualListingTotal(bloodGroup);
   const lastUpdated = rows.reduce<Date | null>((latest, row) => {
     if (!row.updated_at) return latest;
     return !latest || row.updated_at > latest ? row.updated_at : latest;
@@ -131,7 +131,7 @@ export async function BloodGroupSeoPage({ bloodGroup }: { bloodGroup: BloodGroup
         <h1 className="mt-4 text-4xl font-semibold md:text-6xl">{bloodGroup} Blood Donors by City</h1>
         <p className="mt-5 max-w-3xl text-lg font-semibold leading-8 text-gray-600">
           Browse cities where BloodNet has active {bloodGroup} donor entries. Each city page includes donor counts,
-          country context, emergency guidance, related blood groups, and privacy-safe contact information.
+          country context and emergency guidance. A listing can serve several cities and counts once in the overall total.
         </p>
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
           <StatCard label={`${bloodGroup} donor entries`} value={formatCount(total)} />

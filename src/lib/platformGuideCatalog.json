@@ -3497,7 +3497,7 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/blood/[slug]/page.tsx",
     "methods": [],
-    "sha256": "b07e38f7d3c245e6e4fa7f90f23cc8655fa46dd8173f45c49ca754e0f07478cd"
+    "sha256": "57211b0bfcd7b8b43b0c07d8ac341d2ddad470a4b142194145b1b329290e2561"
   },
   {
     "kind": "page",
@@ -5108,7 +5108,7 @@
     "access": "Internal server module",
     "source": "src/backend/services/seoData.ts",
     "methods": [],
-    "sha256": "d45164e0e13eb5d267731fdd838840c6888c8a654df23672e186324723916ec1"
+    "sha256": "b4b6e49073b623779841fc2b6eda7cfd8172188edded2b6bd6585dd4e067b3f4"
   },
   {
     "kind": "service",
