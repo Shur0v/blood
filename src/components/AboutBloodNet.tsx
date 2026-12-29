@@ -55,7 +55,7 @@ export default function AboutBloodNet({ onTermsClick }: AboutBloodNetProps) {
           <div data-enter="">
             <SectionLabel>About BloodNet</SectionLabel>
             <h2 id="about-bloodnet-title" className={s.title}>
-              <HomeText name="aboutTitle">A trusted network. <em>A shared hope.</em></HomeText>
+              <HomeText name="aboutTitle">A trusted network. <em className="heading-accent">A shared hope.</em></HomeText>
             </h2>
             <p className={s.lead}>
               <HomeText name="aboutSubtitle">Building the world&apos;s most trusted blood and organ donor network.</HomeText>

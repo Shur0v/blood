@@ -387,6 +387,8 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
     return out;
   }, [hasLoadedMoreOnce, inlineBannerAd, hideInlineBanner, donors, activeGroup, normalizedSearch]);
 
+  const Heading = headingLevel === 1 ? "h1" : "h2";
+
   return (
     <section data-pakistan-component={pakistanLocal?"search":undefined} data-india-component={indiaLocal?"search":undefined} data-us-component={usaEdition?"search":undefined} id={regionalSections||presentation==="regional"?"regional-donor-search":undefined} data-region-section={regionalSections||presentation==="regional"?"2":undefined} className={(presentation==="regional"?"regional-donor-search ":"")+"relative flex min-h-screen flex-col items-center justify-center px-4 pt-20 pb-32"}>
       <div className="absolute top-1/4 left-1/4 hidden h-64 w-64 rounded-full bg-primary-dark/10 blur-[100px] md:block" />
@@ -412,9 +414,13 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
               </div>
             </motion.div>
 
-            {contentOverride?.heading ? (headingLevel===1?<h1 className="mb-6 text-4xl font-bold tracking-tight text-gray-900 md:text-6xl">{contentOverride.heading}</h1>:<h2 className={presentation==="regional"?"region-search-title":"mb-6 text-4xl font-bold tracking-tight text-gray-900 md:text-6xl"}>{contentOverride.heading}</h2>) : presentation==="regional" ? <h2 className="region-search-title">Find a donor.<br/><span>Start nearby.</span></h2> : headingLevel === 1 ? <h1 className="mb-6 text-4xl font-bold tracking-tight text-gray-900 md:text-6xl">
-              Every Drop <span className="text-primary-dark">Counts</span>.
-            </h1> : <h2 className="mb-6 text-4xl font-bold tracking-tight text-gray-900 md:text-6xl">Every Drop <span className="text-primary-dark">Counts</span>.</h2>}
+            {presentation === "regional" && !contentOverride?.heading ? (
+              <h2 className="region-search-title">Find a donor.<br/><span>Start nearby.</span></h2>
+            ) : (
+              <Heading className={presentation === "regional" && headingLevel === 2 ? "region-search-title" : "mb-6 text-4xl font-bold tracking-tight text-gray-900 md:text-6xl"}>
+                {contentOverride?.heading || <>Every Drop <em className="heading-accent text-primary-dark">Counts.</em></>}
+              </Heading>
+            )}
 
             <p className="mx-auto mb-8 max-w-2xl text-base text-gray-500">
               {contentOverride?.description||(presentation==="regional"?`Search ${initialCity||forcedCountry||"local"} entries by blood group or name. Local matches come first, with broader suggestions when needed. Confirm availability directly.`:"Join our premium community of life-savers. Connect with donors instantly and manage blood stocks with our futuristic medical dashboard.")}

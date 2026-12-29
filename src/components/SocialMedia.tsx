@@ -121,7 +121,7 @@ export default function SocialMedia() {
         <div className={s.invitation} data-enter="">
           <SectionLabel>{communityData.joinCommunityTitle}</SectionLabel>
           <h2 id="community-heading" className={s.title}>
-            Be a Hero. <em>Save a Life.</em>
+            Be a Hero. <em className="heading-accent">Save a Life.</em>
           </h2>
           <p className={s.body}>{communityData.joinCommunityDescription}</p>
           <div className={s.benefits}>

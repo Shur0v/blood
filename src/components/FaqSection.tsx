@@ -58,7 +58,7 @@ export default function FaqSection() {
         <div data-enter="">
           <SectionLabel>Here to help</SectionLabel>
           <h2 id="faq-heading" className={s.title}>
-            <HomeText name="faqTitle">Frequently asked <em>questions.</em></HomeText>
+            <HomeText name="faqTitle">Frequently asked <em className="heading-accent">questions.</em></HomeText>
           </h2>
           <p className={s.body}><HomeText name="faqText">Quick answers about donation, safety, and platform rules.</HomeText></p>
         </div>

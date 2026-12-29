@@ -65,7 +65,7 @@ export default function ContactUsSection() {
       <div className={`${s.wrap} ${s.columns}`}>
         <div data-enter="">
           <SectionLabel>Get in touch</SectionLabel>
-          <h2 id="contact-heading" className={s.title}>Contact us. <em>We’re listening.</em></h2>
+          <h2 id="contact-heading" className={s.title}>Contact us. <em className="heading-accent">We’re listening.</em></h2>
           <p className={s.body}>Send your email and message. We will review and reply quickly.</p>
           <PaperPlane />
         </div>
