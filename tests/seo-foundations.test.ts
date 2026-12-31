@@ -46,3 +46,24 @@ test('IndexNow deduplicates public URLs and rejects private data, foreign hosts 
   }
   assert.throws(() => indexNowUrls('https://bloodnet.live', []));
 });
+
+test('sitemap entries are unique and keep the latest known modification date', async () => {
+  const url = 'https://bloodnet.live/blood';
+  const xml = await renderUrlSetXml([
+    { url, lastModified: new Date('2026-01-01') },
+    { url },
+    { url, lastModified: new Date('2026-02-01') },
+  ]).text();
+  assert.equal(xml.match(/<loc>/g)?.length, 1);
+  assert.match(xml, /2026-02-01T00:00:00.000Z/);
+});
+
+test('invalid blood group slugs cannot resolve inherited object keys', async () => {
+  const { bloodGroupFromSlug, bloodGroupToSlug } = await import('../src/lib/seoRouting');
+  for (const value of ['constructor', '__proto__', 'toString', 'invalid']) {
+    assert.equal(bloodGroupFromSlug(value), null);
+    assert.equal(bloodGroupToSlug(value), null);
+  }
+  assert.equal(bloodGroupFromSlug('O-NEGATIVE'), 'O-');
+  assert.equal(bloodGroupToSlug('AB+'), 'ab-positive');
+});

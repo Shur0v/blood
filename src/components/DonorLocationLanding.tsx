@@ -31,7 +31,10 @@ export async function donorLocationMetadata(params: LocationParams, mode: 'blood
   if(row&&bloodGroup){const count=(await getLocationBloodGroupCounts(row.country,row.city))[bloodGroup]||0;row={...row,bloodCount:count,bloodGroups:[bloodGroup]};}
   if (!row || !(mode === 'blood' ? row.bloodCount : row.organCount)) return { title: 'Donor location not found', robots: { index: false, follow: true } };
   const usaCopy=row.country.toLowerCase()==='united states'?usaDirectorySearchCopy(row.city,mode,bloodGroup):null;
-  const title = usaCopy?.title || `${bloodGroup?bloodGroup+' ':''}${mode === 'blood' ? 'Blood' : 'Organ'} donors in ${row.city}, ${row.country}`;
+  const readableGroup = bloodGroup ? bloodGroup.replace('+', ' Positive').replace('-', ' Negative') : undefined;
+  const title = usaCopy?.title || (readableGroup
+    ? `${readableGroup} (${bloodGroup}) Blood Donors in ${row.city}, ${row.country}`
+    : `${mode === 'blood' ? 'Blood' : 'Organ'} Donors in ${row.city}, ${row.country}`);
   const coverage = mode==='blood' ? await locationAreas(params.country,params.city) : undefined;
   const areas = coverage?.areas.filter(a=>!bloodGroup||a.groups[bloodGroup]) || [];
   const description = coverage && (params.country==='bangladesh' || areas.length) ?

@@ -20,11 +20,11 @@ export const SLUG_TO_BLOOD_GROUP = Object.fromEntries(
 ) as Record<string, BloodGroup>;
 
 export const bloodGroupFromSlug = (slug: string): BloodGroup | null =>
-  SLUG_TO_BLOOD_GROUP[slug.toLowerCase()] ?? null;
+  Object.hasOwn(SLUG_TO_BLOOD_GROUP, slug.toLowerCase()) ? SLUG_TO_BLOOD_GROUP[slug.toLowerCase()] : null;
 
 export const bloodGroupToSlug = (group: string): string | null => {
   const normalized = group.toUpperCase().replace(/\s+/g, "") as BloodGroup;
-  return BLOOD_GROUP_TO_SLUG[normalized] ?? null;
+  return Object.hasOwn(BLOOD_GROUP_TO_SLUG, normalized) ? BLOOD_GROUP_TO_SLUG[normalized] : null;
 };
 
 export const bloodGroupReadable = (group: string): string => group.toUpperCase().replace(/\s+/g, "");

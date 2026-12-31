@@ -1,0 +1,609 @@
+{
+  "checkedAt": "2026-12-31T20:55:40.207Z",
+  "origin": "https://bloodnet.live",
+  "maps": [
+    {
+      "sitemap": "/sitemap.xml",
+      "status": 200,
+      "count": 4124,
+      "duplicates": 0
+    },
+    {
+      "sitemap": "/sitemap-main.xml",
+      "status": 200,
+      "count": 21,
+      "duplicates": 0
+    },
+    {
+      "sitemap": "/sitemap-categories.xml",
+      "status": 200,
+      "count": 11,
+      "duplicates": 0
+    },
+    {
+      "sitemap": "/sitemap-regions.xml",
+      "status": 200,
+      "count": 5,
+      "duplicates": 0
+    },
+    {
+      "sitemap": "/sitemap-blog.xml",
+      "status": 200,
+      "count": 100,
+      "duplicates": 0
+    },
+    {
+      "sitemap": "/sitemap-images.xml",
+      "status": 200,
+      "count": 1,
+      "duplicates": 0
+    },
+    {
+      "sitemap": "/sitemap-location.xml",
+      "status": 200,
+      "count": 2543,
+      "duplicates": 0
+    },
+    {
+      "sitemap": "/sitemap-areas.xml",
+      "status": 200,
+      "count": 750,
+      "duplicates": 0
+    },
+    {
+      "sitemap": "/sitemap-guides.xml",
+      "status": 200,
+      "count": 13,
+      "duplicates": 0
+    },
+    {
+      "sitemap": "/sitemap-network.xml",
+      "status": 200,
+      "count": 26,
+      "duplicates": 0
+    },
+    {
+      "sitemap": "/sitemap-donors.xml",
+      "status": 200,
+      "count": 29,
+      "duplicates": 0
+    }
+  ],
+  "uniqueSitemapURLs": 6456,
+  "URLsRepeatedAcrossSitemaps": 1163,
+  "priorityCount": 20,
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live"
+      ],
+      "title": "BloodNet | Save Lives - Global Blood & Organ Donation Network",
+      "h1": [
+        "Every Drop Counts."
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap.xml",
+        "/sitemap-main.xml",
+        "/sitemap-images.xml"
+      ]
+    },
+    {
+      "path": "/emergency-blood-help",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/emergency-blood-help"
+      ],
+      "title": "Urgent blood donor search by area and blood group | BloodNet",
+      "h1": [
+        "Need blood urgently?"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap.xml",
+        "/sitemap-categories.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/dhaka",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/dhaka"
+      ],
+      "title": "Blood donors in Dhaka, Bangladesh | BloodNet",
+      "h1": [
+        "Blood donors in Dhaka, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap.xml",
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/dhaka/o-positive",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/dhaka/o-positive"
+      ],
+      "title": "O+ Blood donors in Dhaka, Bangladesh | BloodNet",
+      "h1": [
+        "O+ Blood donors in Dhaka, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/dhaka/b-positive",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/dhaka/b-positive"
+      ],
+      "title": "B+ Blood donors in Dhaka, Bangladesh | BloodNet",
+      "h1": [
+        "B+ Blood donors in Dhaka, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/dhaka/a-positive",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/dhaka/a-positive"
+      ],
+      "title": "A+ Blood donors in Dhaka, Bangladesh | BloodNet",
+      "h1": [
+        "A+ Blood donors in Dhaka, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/dhaka/ab-positive",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/dhaka/ab-positive"
+      ],
+      "title": "AB+ Blood donors in Dhaka, Bangladesh | BloodNet",
+      "h1": [
+        "AB+ Blood donors in Dhaka, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/dhaka/o-negative",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/dhaka/o-negative"
+      ],
+      "title": "O- Blood donors in Dhaka, Bangladesh | BloodNet",
+      "h1": [
+        "O- Blood donors in Dhaka, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/dhaka/b-negative",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/dhaka/b-negative"
+      ],
+      "title": "B- Blood donors in Dhaka, Bangladesh | BloodNet",
+      "h1": [
+        "B- Blood donors in Dhaka, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/dhaka/ab-negative",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/dhaka/ab-negative"
+      ],
+      "title": "AB- Blood donors in Dhaka, Bangladesh | BloodNet",
+      "h1": [
+        "AB- Blood donors in Dhaka, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/chattogram",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/chattogram"
+      ],
+      "title": "Blood donors in Chattogram, Bangladesh | BloodNet",
+      "h1": [
+        "Blood donors in Chattogram, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap.xml",
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/chattogram/o-positive",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/chattogram/o-positive"
+      ],
+      "title": "O+ Blood donors in Chattogram, Bangladesh | BloodNet",
+      "h1": [
+        "O+ Blood donors in Chattogram, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/chattogram/b-positive",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/chattogram/b-positive"
+      ],
+      "title": "B+ Blood donors in Chattogram, Bangladesh | BloodNet",
+      "h1": [
+        "B+ Blood donors in Chattogram, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/chattogram/a-positive",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/chattogram/a-positive"
+      ],
+      "title": "A+ Blood donors in Chattogram, Bangladesh | BloodNet",
+      "h1": [
+        "A+ Blood donors in Chattogram, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/chattogram/ab-positive",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/chattogram/ab-positive"
+      ],
+      "title": "AB+ Blood donors in Chattogram, Bangladesh | BloodNet",
+      "h1": [
+        "AB+ Blood donors in Chattogram, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/chattogram/b-negative",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/chattogram/b-negative"
+      ],
+      "title": "B- Blood donors in Chattogram, Bangladesh | BloodNet",
+      "h1": [
+        "B- Blood donors in Chattogram, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/cumilla",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/cumilla"
+      ],
+      "title": "Blood donors in Cumilla, Bangladesh | BloodNet",
+      "h1": [
+        "Blood donors in Cumilla, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap.xml",
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/cumilla/o-positive",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/cumilla/o-positive"
+      ],
+      "title": "O+ Blood donors in Cumilla, Bangladesh | BloodNet",
+      "h1": [
+        "O+ Blood donors in Cumilla, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/cumilla/b-positive",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/cumilla/b-positive"
+      ],
+      "title": "B+ Blood donors in Cumilla, Bangladesh | BloodNet",
+      "h1": [
+        "B+ Blood donors in Cumilla, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/cumilla/a-positive",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/cumilla/a-positive"
+      ],
+      "title": "A+ Blood donors in Cumilla, Bangladesh | BloodNet",
+      "h1": [
+        "A+ Blood donors in Cumilla, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/cumilla/ab-positive",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/cumilla/ab-positive"
+      ],
+      "title": "AB+ Blood donors in Cumilla, Bangladesh | BloodNet",
+      "h1": [
+        "AB+ Blood donors in Cumilla, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood/dhaka",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood/dhaka"
+      ],
+      "title": "Blood Donors in Dhaka | Urgent Blood and Organ Donation Support | BloodNet",
+      "h1": [
+        "Blood Donors in Dhaka"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap.xml"
+      ]
+    },
+    {
+      "path": "/city/dhaka",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/city/dhaka"
+      ],
+      "title": "Blood Donors in Dhaka | Urgent Blood and Organ Donation Support | BloodNet",
+      "h1": [
+        "Blood Donors in Dhaka"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap.xml"
+      ]
+    },
+    {
+      "path": "/blood/o-negative/dhaka",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood/o-negative/dhaka"
+      ],
+      "title": "O- blood donors in Dhaka, Bangladesh | BloodNet",
+      "h1": [
+        "Urgent O- Blood Donors in Dhaka"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/india/dhaka",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/india/dhaka"
+      ],
+      "title": "Blood donor directory in Dhaka | BloodNet",
+      "h1": [
+        "Blood donor directory in Dhaka"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap.xml",
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/chittagong",
+      "status": 200,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live/blood-donors/bangladesh/chittagong"
+      ],
+      "title": "Blood donors in Chittagong, Bangladesh | BloodNet",
+      "h1": [
+        "Blood donors in Chittagong, Bangladesh"
+      ],
+      "hasDescription": true,
+      "robots": [
+        "index, follow"
+      ],
+      "sitemapMembership": [
+        "/sitemap.xml",
+        "/sitemap-location.xml"
+      ]
+    },
+    {
+      "path": "/blood-donors/bangladesh/comilla",
+      "status": 404,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live"
+      ],
+      "title": "BloodNet | Save Lives - Global Blood & Organ Donation Network",
+      "h1": [],
+      "hasDescription": true,
+      "robots": [
+        "noindex"
+      ],
+      "sitemapMembership": []
+    },
+    {
+      "path": "/blood-donors/bangladesh/invalid-location-qa",
+      "status": 404,
+      "redirect": null,
+      "canonical": [
+        "https://bloodnet.live"
+      ],
+      "title": "BloodNet | Save Lives - Global Blood & Organ Donation Network",
+      "h1": [],
+      "hasDescription": true,
+      "robots": [
+        "noindex"
+      ],
+      "sitemapMembership": []
+    }
+  ]
+}
