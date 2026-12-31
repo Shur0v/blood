@@ -1,0 +1,22 @@
+[Unit]
+Description=Clean up superseded BloodNet build artifacts
+After=network.target nginx.service bloodnet-pm2.service
+ConditionPathExists=/usr/local/lib/bloodnet-storage/retention.py
+ConditionPathExists=/var/lib/bloodnet-static/.deploy.lock
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B -u /usr/local/lib/bloodnet-storage/retention.py --apply
+WorkingDirectory=/usr/local/lib/bloodnet-storage
+TimeoutStartSec=30min
+Nice=18
+IOSchedulingClass=idle
+CPUQuota=40%
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes

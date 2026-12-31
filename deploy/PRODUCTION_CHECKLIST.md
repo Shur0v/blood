@@ -1,5 +1,7 @@
 # BloodNet VPS Production Checklist (bloodnet.live)
 
+See [build retention](storage/README.md) for disk checks, cleanup previews and the optional daily timer.
+
 ## 1) One-time server setup
 ```bash
 sudo apt update && sudo apt upgrade -y

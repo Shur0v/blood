@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily BloodNet build retention and disk usage check
+
+[Timer]
+OnCalendar=*-*-* 04:17:00 UTC
+Persistent=true
+AccuracySec=1m
+Unit=bloodnet-storage.service
+
+[Install]
+WantedBy=timers.target
