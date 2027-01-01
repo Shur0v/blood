@@ -4,7 +4,7 @@ import { discoverDonors } from '../lib/donorDiscovery';
 import { BLOOD_DONOR_SOURCES } from '../lib/bloodDonorSources';
 
 import usePublicAds from "./usePublicAds";
-import { motion, useMotionValue, useTransform, animate } from "motion/react";
+import { motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Star } from "lucide-react";
 import DonorModal from "./DonorModal";
@@ -12,6 +12,9 @@ import useDonorRegion from "./useDonorRegion";
 import { maskPhoneTail } from "../lib/phoneMask";
 import FooterBottomBannerAd from "./FooterBottomBannerAd";
 import DonorBloodFilters from "./DonorBloodFilters";
+import Link from "next/link";
+import { trackPilot } from "../lib/organicPilotClient";
+import { isLocalPilotDonor } from "../lib/organicPilot";
 
 
 interface Donor {
@@ -21,6 +24,8 @@ interface Donor {
   maskedPhone: string;
   group: string;
   location: string;
+  city: string;
+  country: string;
   verificationStatus?: string | null;
   hemoglobin?: string | null;
   contactNotice?: ContactNotice;
@@ -113,30 +118,16 @@ function MixedDonorBannerCard({ ad, onFail }: { ad: InlineBannerAdUnit; onFail: 
 
 const DONOR_GRID_AD_SLOTS = 4;
 
-export default function Hero({ forcedCountry, initialCity = '', initialGroup = null, headingLevel = 1, presentation = "default", regionalSections = false, contentOverride, usaEdition=false, indiaLocal=false, pakistanLocal=false, pakistanResults, usaResults }: { forcedCountry?: string; initialCity?: string; initialGroup?: string | null; headingLevel?: 1 | 2; presentation?: "default" | "regional"; regionalSections?: boolean; usaEdition?:boolean; indiaLocal?:boolean; pakistanLocal?:boolean; pakistanResults?:{title?:string;text?:string;variant?:string}; usaResults?:{title?:string;text?:string;variant?:string}; contentOverride?: {heading?:string;description?:string} }) {
+export default function Hero({ forcedCountry, initialCity = '', initialGroup = null, headingLevel = 1, presentation = "default", initialDonorTotal = null, regionalSections = false, contentOverride, usaEdition=false, indiaLocal=false, pakistanLocal=false, pakistanResults, usaResults }: { forcedCountry?: string; initialCity?: string; initialGroup?: string | null; headingLevel?: 1 | 2; presentation?: "default" | "regional"; initialDonorTotal?: number | null; regionalSections?: boolean; usaEdition?:boolean; indiaLocal?:boolean; pakistanLocal?:boolean; pakistanResults?:{title?:string;text?:string;variant?:string}; usaResults?:{title?:string;text?:string;variant?:string}; contentOverride?: {heading?:string;description?:string} }) {
   const resultContent=pakistanLocal?pakistanResults:usaResults;
   const adsConfig = usePublicAds();
   const showIndividualDonorTotal = presentation === 'default';
-  const readServerRenderedDonorTotal = () => {
-    if (!showIndividualDonorTotal) return 0;
-    if (typeof window !== "undefined") {
-      const value = Number((window as Window & { __BLOODNET_PUBLIC_STATS__?: { individualBloodListings?: number } }).__BLOODNET_PUBLIC_STATS__?.individualBloodListings);
-      if (Number.isFinite(value) && value > 0) return value;
-    }
-    if (typeof document === "undefined") return 0;
-    const raw = document
-      .getElementById("bloodnet-public-stats")
-      ?.getAttribute("data-active-blood-donors");
-    const value = raw ? Number(raw) : 0;
-    return Number.isFinite(value) && value > 0 ? value : 0;
-  };
-
   const [activeGroup, setActiveGroup] = useState<string | null>(initialGroup);
   const [searchQuery, setSearchQuery] = useState(initialCity);
   const [retryAttempt, setRetryAttempt] = useState(0);
   const [selectedDonor, setSelectedDonor] = useState<Donor | null>(null);
   const [donors, setDonors] = useState<Donor[]>([]);
-  const [totalActiveDonors, setTotalActiveDonors] = useState(readServerRenderedDonorTotal);
+  const [totalActiveDonors, setTotalActiveDonors] = useState<number | null>(initialDonorTotal);
   const [isDonorApiDown, setIsDonorApiDown] = useState(false);
   const [isInitialDonorLoad, setIsInitialDonorLoad] = useState(true);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -147,9 +138,16 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
   const [hasLoadedMoreOnce, setHasLoadedMoreOnce] = useState(false);
 
 
-  const count = useMotionValue(0);
-  const rounded = useTransform(count, (latest) => Math.round(latest));
 
+
+  useEffect(() => {
+    try {
+      for (let index = localStorage.length - 1; index >= 0; index--) {
+        const key = localStorage.key(index);
+        if (key?.startsWith('bloodnet_public_donors_cache:')) localStorage.removeItem(key);
+      }
+    } catch { /* Private browsing may restrict storage access. */ }
+  }, []);
   const normalizedSearch = searchQuery.trim();
   const viewerGeo = useDonorRegion(forcedCountry);
   const [loadedCountry, setLoadedCountry] = useState('');
@@ -157,9 +155,11 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
   const effectiveQuery=useRef<URLSearchParams|null>(null);
   const regionKey=viewerGeo.country||'global';
   const localReady = Boolean(viewerGeo.resolved) && loadedCountry === regionKey;
+  const pilotInitialSearch = Boolean(initialCity && forcedCountry && normalizedSearch.toLowerCase()===initialCity.toLowerCase() && activeGroup===initialGroup);
+  const matchesInitialCity = (donor:Donor) => Boolean(initialCity && forcedCountry && donor.sourceType!=='COMMUNITY' && isLocalPilotDonor(donor,initialCity,forcedCountry,initialGroup));
+  const localCount = pilotInitialSearch ? donors.filter(matchesInitialCity).length : 0;
+  useEffect(()=>{ if(initialCity && forcedCountry) trackPilot('organic_landing'); },[initialCity,forcedCountry]);
   const indiaEdition = forcedCountry?.trim().toLowerCase() === 'india';
-  const cacheVersion = showIndividualDonorTotal ? 'v9-global-individual' : (indiaEdition ? 'v9-india-18' : 'v8');
-  const donorCacheKey = `bloodnet_public_donors_cache:${cacheVersion}:${viewerGeo.country}:${initialCity || viewerGeo.city || ''}:${activeGroup || 'all'}:${normalizedSearch}`;
   const donorRequests = useRef<AbortController | null>(null);
   const mixSeed = useRef('');
   const buildBaseParams = () => {
@@ -199,31 +199,14 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
       maskedPhone: maskPhoneTail(row.mobile),
       group: row.blood_group || "★",
       location: `${row.location_city}, ${row.location_country}`,
+      city: row.location_city,
+      country: row.location_country,
       verificationStatus: row.verification_status ?? null,
       hemoglobin: row.hemoglobin ?? null,
       contactNotice: row.contact_notice,
       lastDonationDate: row.last_donation_date ?? null,
       sourceType: row.source_type,
     }));
-
-  const hydrateFromCache = () => {
-    try {
-      const raw = localStorage.getItem(donorCacheKey);
-      if (!raw) {
-        return false;
-      }
-      const parsed = JSON.parse(raw) as { donors: Donor[]; totalActiveDonors: number };
-      if (Array.isArray(parsed.donors) && typeof parsed.totalActiveDonors === "number") {
-        setDonors(parsed.donors);
-        setLoadedCountry(regionKey);
-        setTotalActiveDonors(parsed.totalActiveDonors);
-        return true;
-      }
-      return false;
-    } catch {
-      return false;
-    }
-  };
 
   const hydrateFromSiteState = async (signal?: AbortSignal) => {
     if (!showIndividualDonorTotal) return false;
@@ -242,23 +225,6 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
       return false;
     }
   };
-
-  const persistCache = (nextDonors: Donor[], nextTotal: number) => {
-    try {
-      localStorage.setItem(
-        donorCacheKey,
-        JSON.stringify({ donors: nextDonors, totalActiveDonors: nextTotal })
-      );
-    } catch {
-      // ignore storage errors
-    }
-  };
-
-  useEffect(() => {
-    const controls = animate(count, totalActiveDonors, { duration: 1.2, ease: "easeOut" });
-    return controls.stop;
-  }, [count, totalActiveDonors]);
-
 
   useEffect(() => {
     const controller = new AbortController();
@@ -282,23 +248,22 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
         const mapped = mapRows(payload.data || []);
 
         setDonors(mapped);
+        if(pilotInitialSearch)trackPilot(mapped.some(matchesInitialCity)?"local_result_shown":"no_local_result");
         setLoadedCountry(regionKey);
         setNextCursor(payload.pagination?.nextCursor ?? null);
         const nextTotal = showIndividualDonorTotal
           ? payload.meta?.globalActiveDonors
-          : payload.meta?.globalTotal ?? payload.pagination?.total ?? 0;
-        if (typeof nextTotal === 'number') {
+          : payload.meta?.globalTotal ?? payload.pagination?.total;
+        if (typeof nextTotal === 'number' && Number.isSafeInteger(nextTotal) && nextTotal >= 0) {
           setTotalActiveDonors(nextTotal);
-          persistCache(mapped, nextTotal);
+
         }
         setIsDonorApiDown(false);
         setIsInitialDonorLoad(false);
       } catch (error) {
         if (controller.signal.aborted) return;
         setIsDonorApiDown(true);
-        // Statistics contain counts, not cards. Restore the scoped card cache
-        // independently rather than letting a successful count hide it.
-        hydrateFromCache();
+        if(pilotInitialSearch)trackPilot("results_load_error");
         await hydrateFromSiteState(controller.signal);
         if (controller.signal.aborted) return;
         setIsInitialDonorLoad(false);
@@ -399,12 +364,27 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
           className="glass relative mx-auto mb-12 w-full max-w-4xl overflow-hidden rounded-[8px] p-10 text-center shadow-2xl"
         >
           <div className="relative z-10">
+            {presentation === "regional" && !contentOverride?.heading ? (
+              <h2 className="region-search-title">Find a donor.<br/><span>Start nearby.</span></h2>
+            ) : (
+              <Heading className={presentation === "regional" && headingLevel === 2 ? "region-search-title" : "mb-6 text-4xl font-bold tracking-tight text-gray-900 md:text-6xl"}>
+                {contentOverride?.heading || <>Find a blood donor <em className="heading-accent text-primary-dark">near the hospital.</em></>}
+              </Heading>
+            )}
+
+            <p className="mx-auto mb-8 max-w-2xl text-base text-gray-500">
+              {contentOverride?.description||(presentation==="regional"?`Search ${initialCity||forcedCountry||"local"} entries by blood group or name. Local matches come first, with broader suggestions when needed. Confirm availability directly.`:"Search volunteer blood donor listings by location and blood group. Check contact preferences and confirm availability before travelling.")}
+            </p>
+
+            <div className="mx-auto w-full max-w-5xl">{discoveryNotice&&<p role="status" className="sr-only">{discoveryNotice}</p>}<DonorBloodFilters activeGroup={activeGroup} onGroupChange={setActiveGroup} searchQuery={searchQuery} onSearchChange={setSearchQuery} placeholder="Search city or donor name…" analyticsPrefix="Blood" /></div>
+            {presentation==="default" && <Link href="/emergency-blood-help" className="mt-4 inline-block text-sm font-semibold text-primary-dark underline">Need blood urgently? Find local help</Link> }
+            <div>
             <motion.div
-              data-region-counter={presentation==="regional"?"true":undefined} className="mb-10 inline-flex flex-col items-center rounded-[8px] bg-gray-900 p-1.5 shadow-2xl"
+              data-region-counter={presentation==="regional"?"true":undefined} className="mt-6 inline-flex flex-col items-center rounded-[8px] bg-gray-900 p-1.5 shadow-2xl"
             >
               <div className="flex min-w-[160px] items-center justify-center rounded-[6px] bg-white py-4">
                 <motion.span className="text-5xl font-semibold tabular-nums tracking-tighter text-gray-900">
-                  {rounded}
+                  {totalActiveDonors === null ? <span aria-label="Donor count unavailable" className="text-2xl">—</span> : totalActiveDonors.toLocaleString("en-US")}
                 </motion.span>
               </div>
               <div className="px-4 py-2">
@@ -413,20 +393,7 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
                 </span>
               </div>
             </motion.div>
-
-            {presentation === "regional" && !contentOverride?.heading ? (
-              <h2 className="region-search-title">Find a donor.<br/><span>Start nearby.</span></h2>
-            ) : (
-              <Heading className={presentation === "regional" && headingLevel === 2 ? "region-search-title" : "mb-6 text-4xl font-bold tracking-tight text-gray-900 md:text-6xl"}>
-                {contentOverride?.heading || <>Every Drop <em className="heading-accent text-primary-dark">Counts.</em></>}
-              </Heading>
-            )}
-
-            <p className="mx-auto mb-8 max-w-2xl text-base text-gray-500">
-              {contentOverride?.description||(presentation==="regional"?`Search ${initialCity||forcedCountry||"local"} entries by blood group or name. Local matches come first, with broader suggestions when needed. Confirm availability directly.`:"Join our premium community of life-savers. Connect with donors instantly and manage blood stocks with our futuristic medical dashboard.")}
-            </p>
-
-            <div className="mx-auto w-full max-w-5xl">{discoveryNotice&&<p role="status" className="sr-only">{discoveryNotice}</p>}<DonorBloodFilters activeGroup={activeGroup} onGroupChange={setActiveGroup} searchQuery={searchQuery} onSearchChange={setSearchQuery} placeholder="Search city or donor name…" analyticsPrefix="Blood" /></div>
+            </div>
           </div>
 
           <div className="absolute inset-0 -z-10 opacity-[0.03]">
@@ -434,6 +401,11 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
           </div>
         </motion.div>
 
+        {pilotInitialSearch && localReady && !isInitialDonorLoad && !isDonorApiDown && donors.length>0 &&
+          <p role="status" className="mx-auto mb-4 max-w-7xl px-4 text-sm text-slate-700">
+            {localCount ? localCount+' local entries in this batch.' : 'No exact local entries in this batch.'} {donors.length>localCount?'Other locations are also shown. Confirm the location and availability on each card.':''}
+            {!localCount && forcedCountry==='Bangladesh' && <span lang="bn" className="block mt-1">এই এলাকায় নির্বাচিত গ্রুপের কোনো রক্তদাতার তথ্য এখন পাওয়া যাচ্ছে না। একই গ্রুপের জন্য কাছাকাছি এলাকায় খুঁজুন।</span>}
+          </p>}
         {!viewerGeo.resolved || isInitialDonorLoad || !localReady ? (
           <div data-pakistan-component={pakistanLocal?"results":undefined} data-india-component={indiaLocal?"results":undefined} data-us-component={usaEdition?"results":undefined} data-pakistan-result-variant={pakistanLocal?resultContent?.variant:undefined} data-india-result-variant={indiaLocal?resultContent?.variant:undefined} data-us-result-variant={usaEdition?resultContent?.variant:undefined} data-region-section={regionalSections||presentation==="regional"?"3":undefined} data-pakistan-section={forcedCountry?.toLowerCase()==="pakistan"&&presentation==="regional"?"4":undefined} className="mx-auto min-h-[320px] max-w-4xl rounded-[8px] border border-white/40 bg-white/20 p-8 text-center text-sm font-semibold text-gray-700">
             Loading nearby active donors...
@@ -528,7 +500,7 @@ export default function Hero({ forcedCountry, initialCity = '', initialGroup = n
         </div>
       </div>
 
-      <DonorModal entryLabelsOnly={usaEdition||indiaLocal||pakistanLocal} donor={localReady ? selectedDonor : null} onClose={() => setSelectedDonor(null)} />
+      <DonorModal entryLabelsOnly={usaEdition||indiaLocal||pakistanLocal} donor={localReady ? selectedDonor : null} onContactAttempt={()=>{if(pilotInitialSearch&&selectedDonor&&matchesInitialCity(selectedDonor))trackPilot("local_contact_tap");}} onClose={() => setSelectedDonor(null)} />
     </section>
   );
 }

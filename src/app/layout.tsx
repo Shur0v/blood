@@ -164,7 +164,7 @@ export default async function RootLayout({
         </SiteNavigationProvider>
         <Script
           id="simple-analytics"
-          data-ignore-pages="/claim-donor,/private,/private/*,/admin,/admin/*,/admin-dashboard,/admin-dashboard/*,/dashboard,/dashboard/*"
+          data-ignore-metrics="querykeys,referrer,utm" data-ignore-pages="/blood-donors/*,/emergency-blood-help,/profile,/profile/*,/account,/account/*,/claim-donor,/private,/private/*,/admin,/admin/*,/admin-dashboard,/admin-dashboard/*,/dashboard,/dashboard/*"
           src="https://scripts.simpleanalyticscdn.com/latest.js"
           strategy="afterInteractive"
         />

@@ -1110,3 +1110,19 @@ model PartnerBudgetEntry {
   reference String @unique
   createdAt DateTime @default(now())
 }
+
+model OrganicPilotDaily {
+  day      DateTime @db.Date
+  page_key String
+  stage    String
+  count    Int      @default(0)
+
+  @@id([day, page_key, stage])
+}
+
+model OrganicPilotReceipt {
+  digest     String   @id
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([created_at])
+}

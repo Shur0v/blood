@@ -78,6 +78,7 @@ export async function BloodGroupCitySeoPage({ bloodGroup, citySlug }: { bloodGro
   const usaCopy=country.toLowerCase()==='pakistan'?pakistanDirectorySearchCopy(city,bloodGroup):country.toLowerCase()==='india'?indiaSearchCopy(indiaDirectoryArea(city),bloodGroup):country.toLowerCase()==='united states'?usaDirectorySearchCopy(city,'blood',bloodGroup):null;
   const design=(await getRegionalContent(country,city))?.design,context={country,city,group:bloodGroup};
   const localRows = cityRows.filter(row => row.country === country);
+  const alternateCountries = [...new Map(cityRows.filter(row=>row.blood_group===bloodGroup).map(row=>[row.country,row])).values()];
   const groupCount = localRows.filter(row => row.blood_group === bloodGroup).reduce((sum, row) => sum + Number(row.total ?? 0), 0);
   const coverage=country==='Bangladesh'?await locationAreas('bangladesh',citySlug):undefined;
   const cityTotal = localRows.reduce((sum, row) => sum + Number(row.total ?? 0), 0);
@@ -97,11 +98,11 @@ export async function BloodGroupCitySeoPage({ bloodGroup, citySlug }: { bloodGro
           <StatCard label="Blood groups in city" value={new Set(localRows.map(row=>row.blood_group)).size} />
           <StatCard label="Last updated" value={formatDate(lastUpdated)} />
         </div>
-        {coverage&&<AreaSummary areas={coverage.areas} city={city} group={bloodGroup}/>}
+        {alternateCountries.length>1&&<nav aria-label="Choose a country" className="mt-4 flex flex-wrap gap-3"><p className="w-full font-medium">This city name is used in multiple countries. Choose the correct location.</p>{alternateCountries.map(row=><Link className="underline" key={row.country} href={"/blood-donors/"+cityToSlug(row.country)+"/"+cityToSlug(row.city)+"/"+bloodGroupToSlug(bloodGroup)}>{row.city}, {row.country}</Link>)}</nav>}
         <div className="mt-6"><RegionalAuthActions appearance="original"/></div>
       </section>
   );
-  return <RegionalCityExperience country={country} city={city} group={bloodGroup} canonicalPath={`/blood/${bloodGroupToSlug(bloodGroup)}/${citySlug}`} title={usaCopy?.title||`Urgent ${bloodGroup} Blood Donors in ${city}`} introduction={introduction} nativeAds={country.toLowerCase()!=='nepal'}/>;
+  return <RegionalCityExperience country={country} city={city} group={bloodGroup} canonicalPath={`/blood/${bloodGroupToSlug(bloodGroup)}/${citySlug}`} title={usaCopy?.title||`Urgent ${bloodGroup} Blood Donors in ${city}`} introduction={introduction} afterSearch={coverage&&<section className="mx-auto max-w-7xl px-4 pb-8"><AreaSummary areas={coverage.areas} city={city} group={bloodGroup}/></section>} nativeAds={country.toLowerCase()!=='nepal'}/>;
 
 }
 
@@ -165,6 +166,7 @@ export async function CityBloodSeoPage({ citySlug, canonicalPath }: { citySlug: 
   const usaCopy=country.toLowerCase()==='pakistan'?pakistanDirectorySearchCopy(city):country.toLowerCase()==='india'?indiaSearchCopy(indiaDirectoryArea(city)):country.toLowerCase()==='united states'?usaDirectorySearchCopy(city,'blood'):null;
   const design=(await getRegionalContent(country,city))?.design,context={country,city};
   const localRows = rows.filter(row=>row.country===country);
+  const alternateCountries = [...new Map(rows.map(row=>[row.country,row])).values()];
   const total = localRows.reduce((sum, row) => sum + Number(row.total ?? 0), 0);
   const coverage=country==='Bangladesh'?await locationAreas('bangladesh',citySlug):undefined;
   const available = new Set(localRows.map((row) => row.blood_group));
@@ -185,10 +187,10 @@ export async function CityBloodSeoPage({ citySlug, canonicalPath }: { citySlug: 
           <StatCard label="Blood groups listed" value={available.size} />
           <StatCard label="Last updated" value={formatDate(lastUpdated)} />
         </div>
-        {coverage&&<AreaSummary areas={coverage.areas} city={city}/>}
+        {alternateCountries.length>1&&<nav aria-label="Choose a country" className="mt-4 flex flex-wrap gap-3"><p className="w-full font-medium">This city name is used in multiple countries. Choose the correct location.</p>{alternateCountries.map(row=><Link className="underline" key={row.country} href={"/blood-donors/"+cityToSlug(row.country)+"/"+cityToSlug(row.city)}>{row.city}, {row.country}</Link>)}</nav>}
         <div className="mt-6"><RegionalAuthActions appearance="original"/></div>
       </section>
   );
-  return <RegionalCityExperience country={country} city={city} canonicalPath={canonicalPath||`/city/${citySlug}`} title={usaCopy?.title||`Blood Donors in ${city}`} introduction={introduction} nativeAds={country.toLowerCase()!=='nepal'}/>;
+  return <RegionalCityExperience country={country} city={city} canonicalPath={canonicalPath||`/city/${citySlug}`} title={usaCopy?.title||`Blood Donors in ${city}`} introduction={introduction} afterSearch={coverage&&<section className="mx-auto max-w-7xl px-4 pb-8"><AreaSummary areas={coverage.areas} city={city}/></section>} nativeAds={country.toLowerCase()!=='nepal'}/>;
 
 }

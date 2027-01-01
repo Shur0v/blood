@@ -26,10 +26,11 @@ import type {CSSProperties} from 'react';
 import { locationCommentary } from '@/src/backend/services/donorResearch';
 
 export type LocationParams = { country: string; city: string };
+const isPilotCity = (params: LocationParams) => params.country === 'bangladesh' && ['dhaka','chattogram','cumilla'].includes(params.city);
 export async function donorLocationMetadata(params: LocationParams, mode: 'blood'|'organ', bloodGroup?:string): Promise<Metadata> {
   let row = await findDonorLocation(params.country, params.city);
   if(row&&bloodGroup){const count=(await getLocationBloodGroupCounts(row.country,row.city))[bloodGroup]||0;row={...row,bloodCount:count,bloodGroups:[bloodGroup]};}
-  if (!row || !(mode === 'blood' ? row.bloodCount : row.organCount)) return { title: 'Donor location not found', robots: { index: false, follow: true } };
+  if (!row || (!(mode === 'blood' ? row.bloodCount : row.organCount) && !(mode==='blood' && bloodGroup && isPilotCity(params)))) return { title: 'Donor location not found', robots: { index: false, follow: true } };
   const usaCopy=row.country.toLowerCase()==='united states'?usaDirectorySearchCopy(row.city,mode,bloodGroup):null;
   const readableGroup = bloodGroup ? bloodGroup.replace('+', ' Positive').replace('-', ' Negative') : undefined;
   const title = usaCopy?.title || (readableGroup
@@ -45,15 +46,16 @@ export async function donorLocationMetadata(params: LocationParams, mode: 'blood
   const indiaCopy=row.country.toLowerCase()==='pakistan'?await pakistanDirectoryMetadata(row.city,bloodGroup,mode):row.country.toLowerCase()==='india'?await indiaDirectoryMetadata(row.city,bloodGroup,mode):null;
   if(indiaCopy&&mode==='organ'&&row.organs.length)indiaCopy.description+=' Recorded categories: '+row.organs.join(', ')+'.';
   const path = donorLocationPath(row, mode)+(bloodGroup?`/${bloodGroupToSlug(bloodGroup)}`:'');
-  return { title:indiaCopy?.title||title, description:indiaCopy?.description||description, alternates: { canonical: path }, robots: { index: true, follow: true },
+  return { title:indiaCopy?.title||title, description:indiaCopy?.description||description, alternates: { canonical: path }, robots: { index: mode!=='blood'||row.bloodCount>0, follow: true },
     openGraph: { title:indiaCopy?.title||title, description:indiaCopy?.description||description, url: path, type: 'website', images: ['/opengraph-image'] },
     twitter: { card: 'summary_large_image', title:indiaCopy?.title||title, description:indiaCopy?.description||description, images: ['/opengraph-image'] } };
 }
 
 export default async function DonorLocationLanding({params,mode,bloodGroup}:{params:LocationParams;mode:'blood'|'organ';bloodGroup?:string}) {
   let row = await findDonorLocation(params.country, params.city);
+  const availableGroups = row?.bloodGroups || [];
   if(row&&bloodGroup){const count=(await getLocationBloodGroupCounts(row.country,row.city))[bloodGroup]||0;row={...row,bloodCount:count,bloodGroups:[bloodGroup]};}
-  if (!row || !(mode === 'blood' ? row.bloodCount : row.organCount)) notFound();
+  if (!row || (!(mode === 'blood' ? row.bloodCount : row.organCount) && !(mode==='blood' && bloodGroup && isPilotCity(params)))) notFound();
   if(row.country.toLowerCase()==='india')return <IndiaLocalExperience area={indiaDirectoryArea(row.city)} city={row.city} group={bloodGroup} mode={mode} path={donorLocationPath(row,mode)+(bloodGroup?'/'+bloodGroupToSlug(bloodGroup):'')} legacy/>;
   if(row.country.toLowerCase()==='pakistan')return <PakistanLocalExperience area={pakistanDirectoryArea(row.city)} city={row.city} group={bloodGroup} mode={mode} path={donorLocationPath(row,mode)+(bloodGroup?'/'+bloodGroupToSlug(bloodGroup):'')} legacy/>;
   const count = mode === 'blood' ? row.bloodCount : row.organCount;
@@ -74,13 +76,23 @@ export default async function DonorLocationLanding({params,mode,bloodGroup}:{par
         {coverage.englishName&&<p className="mt-4 text-lg">{coverage.englishName}, {coverage.district}</p>}
         {coverage.localName&&<p lang="bn" className="mt-4 text-lg">{coverage.localName} জেলার {bloodGroup} রক্তদাতার তালিকা</p>}
         <p className="mt-4 text-sm font-medium text-slate-700">{[coverage.type,coverage.upazila,coverage.district!==row.city?coverage.district:null].filter(Boolean).join(' · ')} · <Link href={"/network/places#"+params.country} className="text-rose-800 underline">All {row.country} locations</Link></p>
-        <AreaSummary city={row.city} areas={coverage.areas} group={bloodGroup}/>
+
         {!coverage.areaCount&&coverage.district&&<div className="mt-3"><MapCredit/></div>}
       </>}
-      {mode==='blood'&&<div className="mt-6"><RegionalAuthActions appearance="original"/></div>}
+      {mode==='blood'&&<a href="#regional-donor-search" className="mt-5 inline-block font-semibold text-rose-800 underline">Find donors in {row.city}{bloodGroup ? ' (' + bloodGroup + ')' : ''}</a>}
     </section>
   );
-  if(mode==='blood')return <RegionalCityExperience country={row.country} city={row.city} group={bloodGroup} canonicalPath={donorLocationPath(row,'blood')+(bloodGroup?'/'+bloodGroupToSlug(bloodGroup):'')} title={title} introduction={introduction}/>;
+  if(mode==='blood')return <RegionalCityExperience country={row.country} city={row.city} group={bloodGroup} canonicalPath={donorLocationPath(row,'blood')+(bloodGroup?'/'+bloodGroupToSlug(bloodGroup):'')} title={title} introduction={introduction} afterSearch={
+    <section aria-label="More local donor searches" className="mx-auto max-w-7xl px-4 pb-12">
+      <h2 className="text-xl font-semibold">Blood donor directories in {row.city}</h2>
+      <nav aria-label="Blood groups" className="mt-4 flex flex-wrap gap-3">
+        {bloodGroup && <Link className="underline" href={donorLocationPath(row,'blood')}>All blood groups</Link>}
+        {availableGroups.filter(group=>bloodGroupToSlug(group)).map(group=><Link key={group} aria-current={bloodGroup===group?'page':undefined} className="rounded-lg border border-slate-200 px-4 py-2 font-medium" href={donorLocationPath(row,'blood')+'/'+bloodGroupToSlug(group)}>{group}</Link>)}
+      </nav>
+      {coverage&&<AreaSummary city={row.city} areas={coverage.areas} group={bloodGroup}/>}
+      <div className="mt-5"><RegionalAuthActions appearance="original"/></div>
+    </section>
+  }/>;
   const nearby = (await getDonorLocations()).filter(other => other.country === row.country && other.city !== row.city && other.organCount).slice(0,24);
   const preview = await getLocationDonorPreview(row.country,row.city,mode,bloodGroup);
   const india=row.country.toLowerCase()==='india',pakistan=row.country.toLowerCase()==='pakistan',usa=row.country.toLowerCase()==='united states',indiaColors=(india||pakistan||usa)?resolveRegionalDesign(row.country,(await getRegionalContent(row.country,row.city))?.design).colors:null;

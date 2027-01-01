@@ -20,6 +20,7 @@ interface DonorModalProps {
   donor: Donor | null;
   entryLabelsOnly?:boolean;
   onClose: () => void;
+  onContactAttempt?: () => void;
 }
 
 const buildDialTarget = (rawPhone: string) => {
@@ -39,7 +40,7 @@ const buildDialTarget = (rawPhone: string) => {
   return trimmed;
 };
 
-export default function DonorModal({ donor, onClose, entryLabelsOnly=false }: DonorModalProps) {
+export default function DonorModal({ donor, onClose, entryLabelsOnly=false, onContactAttempt }: DonorModalProps) {
   const dialogRef=useRef<HTMLDivElement>(null),closeAction=useRef(onClose),headingId=useId();
   closeAction.current=onClose;
   useEffect(()=>{
@@ -141,15 +142,16 @@ export default function DonorModal({ donor, onClose, entryLabelsOnly=false }: Do
 
               {/* Action Buttons */}
               <div className="flex w-full flex-col gap-3">
-                <motion.a data-analytics-component="Donor Contact"
+                {/^[+]?[0-9]{3,15}$/.test(dialTarget) ? <motion.a data-analytics-component="Donor Contact"
                   href={`tel:${dialTarget}`}
+                  onClick={onContactAttempt}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   className="flex w-full items-center justify-center gap-3 rounded-2xl bg-primary-dark py-4 text-lg font-bold text-white shadow-lg shadow-primary-dark/20 transition-all hover:bg-primary-dark/90"
                 >
                   <Phone className="h-5 w-5" />
                   Call Now
-                </motion.a>
+                </motion.a> : <p className="text-sm text-slate-600">This listing has no published phone contact.</p>}
               </div>
 
               {isVerified && (

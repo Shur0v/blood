@@ -6,7 +6,7 @@ if (!base || !['127.0.0.1', 'localhost'].includes(new URL(base).hostname)) throw
 const read = async path => { const response = await fetch(base+path); assert.equal(response.status, 200, path); return { response, text:await response.text() }; };
 const home = await read('/');
 const homeMarkup = home.text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
-for (const content of ['Every Drop', 'How it Works', 'A trusted network.', 'Frequently asked', 'Privacy Policy (Full)', '/guides/protect-medical-records', 'Search donation guides']) assert.ok(homeMarkup.includes(content), `Initial HTML missing ${content}`);
+for (const content of ['Find a blood donor', 'How it Works', 'A trusted network.', 'Frequently asked', 'Privacy Policy (Full)', '/guides/protect-medical-records', 'Search donation guides']) assert.ok(homeMarkup.includes(content), `Initial HTML missing ${content}`);
 assert.equal(home.response.headers.get('x-powered-by'), null);
 assert.match(home.text, /<html[^>]+lang="en"/);
 assert.ok(!home.response.headers.get('x-robots-tag')?.includes('noindex'));

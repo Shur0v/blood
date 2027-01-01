@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
 const origin = new URL(process.env.SEO_TEST_BASE_URL || 'https://bloodnet.live');
 const canonicalOrigin = 'https://bloodnet.live';
@@ -14,7 +14,12 @@ const priority = ['/emergency-blood-help', ...Object.entries(cities).flatMap(([c
 const comparisons = ['/blood/dhaka','/city/dhaka','/blood/o-negative/dhaka',
   '/blood-donors/india/dhaka','/blood-donors/bangladesh/chittagong',
   '/blood-donors/bangladesh/comilla','/blood-donors/bangladesh/invalid-location-qa'];
-const paths = ['/', ...priority, ...comparisons];
+const reserve = [
+  '/blood-donors/bangladesh/dhaka/a-negative',
+  ...['o-negative','ab-negative','a-negative'].map(group=>'/blood-donors/bangladesh/chattogram/'+group),
+  ...['o-negative','b-negative','ab-negative','a-negative'].map(group=>'/blood-donors/bangladesh/cumilla/'+group),
+];
+const paths = ['/', ...priority, ...reserve, ...comparisons];
 
 async function read(path) {
   const response = await fetch(new URL(path, origin), {
@@ -76,10 +81,47 @@ for (const path of paths) {
     console.log(path, response.status, canonical.join(', '));
   } catch (error) { pages.push({ path, error: error.name }); }
 }
-const report = { checkedAt: new Date().toISOString(), origin: origin.origin, maps,
+const inventoryFile = new URL('../docs/organic-seo-url-review.csv', import.meta.url);
+const inventory = (await readFile(inventoryFile, 'utf8')).trim().split(/\r?\n/).slice(1);
+const inventoryStatus = { sets: inventory.length, crossCountry: 0, qualifiedMissingFromSitemaps: 0 };
+for (const row of inventory) {
+  const fields = [...row.matchAll(/"((?:""|[^"])*)"(?:,|$)/g)].map(match=>match[1].replace(/""/g, '"'));
+  const qualified = fields[4];
+  if (!qualified?.startsWith('/blood-donors/bangladesh/')) throw new Error('Invalid inventory row');
+  if (fields[3] === 'Check countries') inventoryStatus.crossCountry++;
+  if (!sitemapMembership.has(canonicalOrigin+qualified)) inventoryStatus.qualifiedMissingFromSitemaps++;
+}
+const report = { inventoryStatus, checkedAt: new Date().toISOString(), origin: origin.origin, maps,
   uniqueSitemapURLs: sitemapMembership.size,
   URLsRepeatedAcrossSitemaps: [...sitemapMembership.values()].filter(value => value.length > 1).length,
   priorityCount: priority.length, pages };
-const output = process.argv[2];
+const strict = process.argv.includes('--strict');
+const output = process.argv.slice(2).find(value=>!value.startsWith('--'));
 if (output) await writeFile(output, JSON.stringify(report, null, 2) + '\n');
 else console.log(JSON.stringify(report, null, 2));
+
+if (strict) {
+  const failures = [];
+  for (const map of maps) {
+    if (map.status!==200 || map.duplicates) failures.push('Sitemap '+map.sitemap+' failed validation');
+  }
+  for (const page of pages.filter(row=>priority.includes(row.path))) {
+    if (page.status!==200 || page.canonical?.length!==1 || page.canonical[0]!==canonicalOrigin+page.path ||
+        !page.title || page.h1?.length!==1 || !page.hasDescription ||
+        !page.sitemapMembership?.length || page.robots?.some(rule=>/\bnoindex\b/i.test(rule))) {
+      failures.push('Priority page failed validation '+page.path);
+    }
+  }
+  for (const page of pages.filter(row=>reserve.includes(row.path))) {
+    if (page.status!==200 || page.canonical?.length!==1 || page.canonical[0]!==canonicalOrigin+page.path) {
+      failures.push('Reserve page failed validation '+page.path);
+    }
+  }
+  if (new Set(pages.filter(row=>priority.includes(row.path)).map(row=>row.title)).size!==priority.length) {
+    failures.push('Priority page titles are not unique');
+  }
+  const invalid=pages.find(row=>row.path.endsWith('/invalid-location-qa'));
+  if (invalid?.status!==404) failures.push('Invalid location must return HTTP 404');
+  for (const failure of failures) console.error(failure);
+  if(failures.length)process.exitCode=1;
+}

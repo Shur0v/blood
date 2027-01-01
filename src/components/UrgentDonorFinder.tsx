@@ -1,11 +1,13 @@
 'use client';
+import {trackPilot} from '@/src/lib/organicPilotClient';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Search } from 'lucide-react';
 import { BLOOD_GROUPS, type BloodGroup } from '@/src/lib/seoRouting';
 import { resultPath, searchIndex, searchPlaces, type SearchPlace } from '@/src/lib/urgentSearch';
 
 export default function UrgentDonorFinder({ places }: { places: SearchPlace[] }) {
+  useEffect(()=>{trackPilot('organic_landing');},[]);
   const [query,setQuery] = useState('');
   const [group,setGroup] = useState<BloodGroup | ''>('');
   const [limit,setLimit] = useState(6);

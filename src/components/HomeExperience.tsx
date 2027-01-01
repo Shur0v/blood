@@ -135,7 +135,7 @@ const readCachedJson = <T,>(key: string): T | null => {
   }
 };
 
-export function HomeExperience({ forcedCountry, locationDirectory, regionalFooter, homepageContent=null, sliderContent, regionalHeroContent }: { regionalHeroContent?:{heading?:string;description?:string}; sliderContent?:React.ReactNode; homepageContent?: HomepageConfig|null;
+export function HomeExperience({ forcedCountry, locationDirectory, regionalFooter, homepageContent=null, sliderContent, regionalHeroContent, initialDonorTotal }: { initialDonorTotal?:number|null; regionalHeroContent?:{heading?:string;description?:string}; sliderContent?:React.ReactNode; homepageContent?: HomepageConfig|null;
  forcedCountry?: string; locationDirectory?: React.ReactNode; regionalFooter?:React.ReactNode } = {}) {
   const pathname = usePathname();
   const router = useRouter();
@@ -478,7 +478,7 @@ export function HomeExperience({ forcedCountry, locationDirectory, regionalFoote
 
         {!isProfileView && currentPage === "home" && (
           <HomepageContentProvider value={homepageContent}>
-            <Hero forcedCountry={forcedCountry} contentOverride={homepageContent?{heading:homepageContent.copy.heroHeading,description:homepageContent.copy.heroDescription}:regionalHeroContent} />
+            <Hero forcedCountry={forcedCountry} initialDonorTotal={initialDonorTotal} contentOverride={homepageContent?{heading:homepageContent.copy.heroHeading,description:homepageContent.copy.heroDescription}:regionalHeroContent} />
             <div className="mx-auto mt-2 w-full max-w-7xl px-4">
               <ManagedNativeAdSlot slotKey="native-ad-1" />
             </div>

@@ -801,6 +801,17 @@
   },
   {
     "kind": "api",
+    "name": "/api/analytics/organic-pilot",
+    "flow": "measurement",
+    "access": "Public or endpoint-specific guard",
+    "source": "src/app/api/analytics/organic-pilot/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "sha256": "7aa76b506a2fdb7e8dd1ecc86f405859f81d714fd13abb0ba9a1853022066edb"
+  },
+  {
+    "kind": "api",
     "name": "/api/auth/admin/login",
     "flow": "security",
     "access": "Public or endpoint-specific guard",
@@ -2052,6 +2063,24 @@
   },
   {
     "kind": "model",
+    "name": "OrganicPilotDaily",
+    "flow": "measurement",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "e881015f67a3cd351511465e9b9595fe8562db69677f58b1cb9266bee5f63913"
+  },
+  {
+    "kind": "model",
+    "name": "OrganicPilotReceipt",
+    "flow": "measurement",
+    "access": "Server-managed; record-level publication/authorization",
+    "source": "prisma/schema.prisma",
+    "methods": [],
+    "sha256": "fe4afffc2213cdafbd8e91f7b1ccedbb363b92a2c4d54afb9e6e603130c15b56"
+  },
+  {
+    "kind": "model",
     "name": "OtpVerification",
     "flow": "registration",
     "access": "Server-managed; record-level publication/authorization",
@@ -2354,7 +2383,7 @@
     "access": "Reviewed supporting implementation",
     "source": "deploy/PRODUCTION_CHECKLIST.md",
     "methods": [],
-    "sha256": "3831c94821aa400795f54dc1ecd30211729336da03e38bbe8e208aa0297b9db1"
+    "sha256": "cc4c932f4e32af1cf31a68bbb35f95e8f92bc05599f13c23fa056f6b922c08fa"
   },
   {
     "kind": "module",
@@ -2498,7 +2527,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/app/layout.tsx",
     "methods": [],
-    "sha256": "3deb70f3d7ff5ffcb1645e126f4cf50ba94be05ccd8485d25dbf7e72ec05824f"
+    "sha256": "d9fd685940eb3b9c793deebeaf71abd562b05a9995d0c5cd6b9c740ded79156e"
   },
   {
     "kind": "module",
@@ -2732,7 +2761,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/Hero.tsx",
     "methods": [],
-    "sha256": "b328ef86b907e1fada7aaed4e5ee01b3c03ad18a49f30e556c3db0f0b545796d"
+    "sha256": "2b9c853fd49545a204dd2c47cc9f56aa735b019b505eb6a36dd84aac7147db2d"
   },
   {
     "kind": "module",
@@ -2966,7 +2995,7 @@
     "access": "Reviewed supporting implementation",
     "source": "src/components/regional/RegionalCityExperience.tsx",
     "methods": [],
-    "sha256": "4cf75caa5853f2b758676584024848dbd4a94b389a46817f08d86f1ed346de46"
+    "sha256": "e47513bd3e95bedfdc4ef6d8febf8ff53a84722c0f45602e159cd7f122528ba6"
   },
   {
     "kind": "module",
@@ -3344,7 +3373,7 @@
     "access": "Public or endpoint-specific guard",
     "source": "src/app/page.tsx",
     "methods": [],
-    "sha256": "9e944dbca54edb8df78a6d2137a80d4f61182fa6eb74773587bedac3ce4fa4f1"
+    "sha256": "460187df1b40242766c47fe4d5f734c0fb2bd3fa1c5d441993829be0e1022947"
   },
   {
     "kind": "page",
